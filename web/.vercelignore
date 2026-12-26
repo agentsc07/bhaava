@@ -1,0 +1,5 @@
+.env*
+.next
+.impeccable
+node_modules
+test

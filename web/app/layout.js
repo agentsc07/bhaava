@@ -8,7 +8,7 @@ const text = Mukta({ weight: ["400", "600"], subsets: ["latin", "devanagari"], v
 const telugu = Ramabhadra({ weight: "400", subsets: ["telugu"], variable: "--font-telugu", preload: false });
 const teluguText = Anek_Telugu({ weight: ["400", "600"], subsets: ["telugu"], variable: "--font-telugu-text", preload: false });
 
-export const metadata = { title: "Andaaz", description: "Ads guess who you are. Ours asks how you are." };
+export const metadata = { title: "Andaaz", description: "Ads guess who you are. Ours asks how you are.", robots: { index: false } };
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#17151c" };
 
 export default function Layout({ children }) {

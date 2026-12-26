@@ -1,9 +1,11 @@
 import campaign from "../../campaign.json";
 import { fromLetters, fromSpeech, fromTyped, TYPED } from "../language";
 import { allowed } from "../limit";
+import { door } from "../../access";
 import { liveLine } from "../live";
 import { call, json, seal } from "../sarvam";
 
+export const maxDuration = 15;
 const DEADLINE_MS = 2500; // after this the tappable lines take over
 const LIVE_MS = 1800; // after this an approved opening plays instead
 const MAX_BYTES = 1_000_000;
@@ -56,6 +58,7 @@ const TOPIC = about(campaign.topics), SORROW = about(campaign.comforts);
 
 // The ad calls this when the viewer chooses to talk, so the first reply does not wait for a cold connection.
 export async function GET(request) {
+  if (door(request) !== "open") return new Response(null, { status: 401 });
   if (!allowed(request)) return new Response(null, { status: 429 });
   await call("/v2/models", {}, AbortSignal.timeout(DEADLINE_MS)).then((r) => r.arrayBuffer()).catch(() => {});
   return new Response(null, { status: 204 });
@@ -76,6 +79,7 @@ async function transcribe(audio, signal) {
 // Answers in two lines of JSON: the mood at once, so the stall can change, then the live reaction if it passed its checks.
 export async function POST(request) {
   const started = Date.now();
+  if (door(request) !== "open") return Response.json({ result: null, reason: "locked" }, { status: 401 });
   // Judged by the declared size, before any of the upload is read.
   const size = Number(request.headers.get("content-length"));
   if (!size) return Response.json({ result: null, reason: "size missing" }, { status: 411 });

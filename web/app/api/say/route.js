@@ -1,11 +1,14 @@
 import campaign from "../../campaign.json";
 import { allowed } from "../limit";
+import { door } from "../../access";
 import { call, json, unseal } from "../sarvam";
 
+export const maxDuration = 15;
 const LONGEST_MS = 8000; // covers the whole clip, so a voice that stalls halfway is cut off too
 
 // Speaks one checked live line, streaming so it starts in under half a second.
 export async function GET(request) {
+  if (door(request) !== "open") return new Response(null, { status: 401 });
   let line;
   try { line = unseal(new URL(request.url).searchParams.get("t") ?? ""); }
   catch { return new Response(null, { status: 403 }); }
