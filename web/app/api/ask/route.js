@@ -27,7 +27,7 @@ const suits = (list) => ({
 // Our own tap lines already say how someone feels, so there the best fit only has to lead.
 const best = ({ probabilities: p }, tapped) => {
   const [first, second] = Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a]);
-  return p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.75) ? first : null;
+  return p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.7) ? first : null;
 };
 // They must also have said something particular. “Good” or “busy” alone is no reason to suggest anything.
 const particular = ({ probabilities: p }) => p.none < 0.1 && Object.entries(p).filter(([key]) => key !== "none").map(([, n]) => n).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0) >= 0.8;
