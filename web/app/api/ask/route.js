@@ -23,7 +23,12 @@ const suits = (list) => ({
   instructions: "A neighbourhood shop may suggest one item to this person. Which one best suits what they said about their day? Judge only by their words, never by guessing who they are, and never by their health or religion. Never pick an item that contains something they say they are allergic to or cannot have.",
   criteria: { ...Object.fromEntries(list.map(({ product: p }) => [p.id, `${p.name.en}, ${p.detail.en.toLowerCase()}. Suits: ${p.fits}`])), none: "They want one particular thing that is not on this list, such as ice cream or medicine, or say they do not want anything to eat or drink" },
 });
-const best = ({ probabilities: p }) => (p.none >= 0.5 ? null : Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a])[0]);
+// A product clearly fits only when one, or two alike, stand out from the rest. On vague replies the weight spreads over everything.
+// Our own tap lines already say how someone feels, so there the best fit only has to lead.
+const best = ({ probabilities: p }, tapped) => {
+  const [first, second] = Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a]);
+  return p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.75) ? first : null;
+};
 const sure = (answer, least) => (answer && answer.choice !== "none" && answer.probabilities[answer.choice] >= least ? answer.choice : null);
 
 async function prism(state, questions, signal) {
@@ -39,14 +44,14 @@ async function transcribe(audio, signal) {
   spend("ad", "listen", (audio.size * 8) / 32_000).catch(() => {}); // replies are recorded at about 32 kbit/s
   return { heard: heard.transcript?.trim(), spokenIn: heard.transcript ? fromSpeech(heard) : "en" };
 }
-const face = (shop) => ({ id: shop.id, name: shop.name, look: shop.look, keeper: shop.keeper });
+const face = (data, shop) => ({ id: shop.id, name: shop.name, look: shop.look, keeper: shop.keeper, brand: data.brands.find((b) => b.id === shop.brand)?.name });
 
 // Suggests one product: records that it was shown, and seals what the later steps need so the browser can carry it but not read or change it.
 async function suggest(data, pick, { mood, lang, site, area, heard, seen, reason }) {
   const { shop, product, campaign } = pick;
   await Promise.all([batch([["update shops set shown = shown + 1 where id=?", [shop.id]], ["update campaigns set spent = spent + 1 where id=?", [campaign.id]]]), count("suggested", { product: product.id, shop: shop.id, lang, site })]);
   return {
-    shop: face(shop), product: { id: product.id, icon: product.icon, name: product.name },
+    shop: face(data, shop), product: { id: product.id, icon: product.icon, name: product.name },
     ask: clipIn(data, shop, mood === "comfort" ? "house" : "ask", mood === "comfort" ? "offerHelp" : product.id, mood, lang),
     shut: clipIn(data, shop, "house", "shut", null, lang),
     context: seal({ use: "ad", heard, mood, lang, site, area, reason, shop: shop.id, product: product.id, seen: [...seen, product.id] }, CONTEXT_MS),
@@ -62,10 +67,11 @@ export async function POST(request) {
   if (!(await allowed(request))) return Response.json({ result: null, reason: "too many" }, { status: 429 });
   const sent = await request.formData().catch(() => new FormData()), get = (key) => String(sent.get(key) ?? "");
   const audio = sent.get("audio"), tap = Object.hasOwn(TAPS, get("tap")) ? TAPS[get("tap")] : null, step = get("step");
-  const site = SITES.includes(get("site")) ? get("site") : "music", was = LANGS.includes(get("lang")) ? get("lang") : "en", area = get("area").slice(0, 40), typed = tap ? tap[was] : get("text").trim().slice(0, 200);
-  let order = [], context = null;
+  const site = SITES.includes(get("site")) ? get("site") : "music", was = LANGS.includes(get("lang")) ? get("lang") : "en", area = get("area").slice(0, 40), typed = tap ? tap.en : get("text").trim().slice(0, 200);
+  let order = [], context = null, before = null;
   try { order = JSON.parse(get("order")).filter(Array.isArray).slice(0, 50); } catch {}
   try { context = unseal(get("context")); if (context.use !== "ad") context = null; } catch {}
+  try { before = unseal(get("again")); if (before.use !== "again") before = null; } catch {}
   const spoken = audio instanceof Blob && audio.size > 0;
   if (step === "else" || step === "answer" ? !context : !spoken && !typed) return Response.json({ result: null, reason: "bad reply" }, { status: 400 });
 
@@ -81,24 +87,31 @@ export async function POST(request) {
           const stop = () => send({ result: "last", line: clipIn(data, shop, "house", "last", null, context.lang) });
           if (context.seen.length >= 2 || !left.length || context.mood === "comfort") return stop();
           const { product } = await prism({ question: FEELING.asked, reply: context.heard }, { product: suits(left) }, signal);
-          const pick = product.choice === "none" ? null : nearest(left, product.choice, order);
+          const next = best(product), pick = next && nearest(left, next, order);
           if (!pick) return stop();
           return send({ result: "suggest", mood: context.mood, lang: context.lang, ...(await suggest(data, pick, context)) });
         }
         // The list of what could be shown is worked out while the reply is still being heard.
         const [{ heard, spokenIn }, { data, list }] = await Promise.all([spoken ? transcribe(audio, signal) : { heard: typed }, step === "answer" ? {} : candidates({ area, site })]);
-        if (!heard) return send({ result: null, reason: "nothing heard" });
         if (step === "answer") {
+          if (!heard) return send({ result: null, reason: "nothing heard" });
           const { reply } = await prism({ question: ANSWER.asked, reply: heard }, { reply: { type: "choice", instructions: ANSWER.instructions, criteria: ANSWER.criteria } }, signal);
           return send({ result: ANSWER.decide(reply.probabilities, reply.choice) });
         }
+        // Unclear once: ask again. Unclear twice: close kindly. Nothing is ever suggested on a guess.
+        const unsure = (lang, said, line = "bye") => send(before ? { result: "none", lang, line: clipIn(data, null, "house", line, null, lang) }
+          : { result: "again", lang, line: clipIn(data, null, "house", "again", null, lang), again: seal({ use: "again", heard: said }, CONTEXT_MS) });
+        if (!heard) return unsure(was, "");
+        // A second reply is read together with the first, so a loss mentioned once is not forgotten.
+        const said = [before?.heard, heard].filter(Boolean).join(". ");
         let lang = tap || was !== "en" ? was : spoken ? spokenIn : fromLetters(heard);
-        const answers = await prism({ question: FEELING.asked, reply: heard }, {
+        const answers = await prism({ question: FEELING.asked, reply: said }, {
           feeling: { type: "choice", instructions: FEELING.instructions, criteria: FEELING.criteria }, reason: REASON, wish: WISH, thing: THING, health: HEALTH,
           ...(list.length && { product: suits(list.filter((c, i) => list.findIndex((d) => d.product.id === c.product.id) === i)) }), ...(!lang && { language: TYPED }),
         }, signal);
         lang ??= fromTyped(answers.language);
-        const feeling = tap ? tap.mood : FEELING.decide(answers.feeling.probabilities, answers.feeling.choice), fit = answers.product ? best(answers.product) : null, wish = sure(answers.wish, 0.6);
+        const moods = answers.feeling.probabilities, read = FEELING.decide(moods, answers.feeling.choice), stops = read === "danger" || read === "leave";
+        const feeling = tap && !(before && stops) ? tap.mood : !stops && FEELING.heavy(moods) ? null : read, fit = answers.product ? best(answers.product, tap && !before) : null, wish = sure(answers.wish, 0.6);
         await count("answered", { lang, site });
         if (feeling === "danger" || feeling === "leave") return send({ result: feeling, lang });
         if (feeling === "comfort") {
@@ -108,14 +121,13 @@ export async function POST(request) {
           if (!pick) return send({ result: "leave", lang });
           return send({ result: "suggest", mood: "comfort", lang, react: clipIn(data, pick.shop, "house", "comfort", null, lang), ...(await suggest(data, pick, { mood: "comfort", lang, site, area, heard: "", seen: [], reason: "comfort" })) });
         }
-        // They asked for something nobody here sells: say so kindly, and count only which kind of thing it was.
-        if (!fit && wish) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [wish]]]);
-        if (!fit && !feeling && !wish) return send({ result: null, reason: "unsure" });
-        const pick = fit && nearest(list, fit, order);
-        if (!pick) return send({ result: "none", lang, line: clipIn(data, null, "house", "none", null, lang) });
-        const mood = feeling ?? "straight", said = sure(answers.reason, 0.6);
-        const reaction = liveLine(heard, "", lang, AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)]), pick.shop).catch((error) => { if (process.env.ANDAAZ_DEBUG) console.log("no live line:", error.message); return null; });
-        send({ result: "suggest", mood, lang, label: answers.health.probabilities.yes >= 0.4, thing: sure(answers.thing, 0.7), react: clipIn(data, pick.shop, "house", mood, null, lang), ...(await suggest(data, pick, { mood, lang, site, area, heard, seen: [], reason: said ?? "other" })) });
+        // They asked for something nobody here sells: count only which kind of thing it was.
+        if (!before && !fit && wish) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [wish]]]);
+        const pick = feeling && fit && nearest(list, fit, order);
+        if (!pick) return unsure(lang, heard, feeling ? "none" : "bye");
+        const mood = feeling, reason = sure(answers.reason, 0.6);
+        const reaction = liveLine(said, "", lang, AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)]), pick.shop).catch((error) => { if (process.env.ANDAAZ_DEBUG) console.log("no live line:", error.message); return null; });
+        send({ result: "suggest", mood, lang, label: answers.health.probabilities.yes >= 0.4, thing: sure(answers.thing, 0.7), react: clipIn(data, pick.shop, "house", mood, null, lang), ...(await suggest(data, pick, { mood, lang, site, area, heard: said, seen: [], reason: reason ?? "other" })) });
         const text = await reaction;
         send({ live: text && { text, token: seal({ text, mood, lang, shop: pick.shop.id }) } });
       } catch (error) {

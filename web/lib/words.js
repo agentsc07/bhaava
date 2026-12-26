@@ -21,6 +21,7 @@ export const OPENINGS = {
 };
 // who: "host" speaks before a shop is chosen, "shop" after.
 export const HOUSE = {
+  again: { who: "host", mood: "gentle", en: "I want to be sure I understood. Tell me a little more about today?", hi: "ठीक से समझना चाहते हैं। आज के बारे में थोड़ा और बताइए?", te: "సరిగ్గా అర్థం చేసుకోవాలని ఉంది. ఈ రోజు గురించి ఇంకొంచెం చెప్తారా?" },
   none: { who: "host", mood: "gentle", en: "Nothing here fits today, so I won’t push. Take care.", hi: "आज के लिए यहाँ कुछ ठीक नहीं बैठ रहा, तो रहने देते हैं। अपना ख़याल रखिए।", te: "ఈ రోజుకి సరిపోయేది ఏదీ లేదు, కాబట్టి వదిలేద్దాం. జాగ్రత్తగా ఉండండి." },
   bye: { who: "host", mood: "comfort", en: "Nothing to sell, then. Take care of yourself.", hi: "तो फिर आज कुछ नहीं बेचेंगे। अपना ख़याल रखिए।", te: "సరే, ఈ రోజు ఏమీ అమ్మము. మీరు జాగ్రత్తగా ఉండండి." },
   gentle: { who: "shop", mood: "gentle", en: "That’s a long day, that is.", hi: "लंबा दिन रहा, है ना?", te: "రోజంతా అలసిపోయారు కదా?" },

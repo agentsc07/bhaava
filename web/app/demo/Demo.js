@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SITE_AREA } from "../ask/words";
 import { APPS } from "./content";
 import { Music, News, Story, Video } from "./apps";
 import { Icon } from "./art";
@@ -26,6 +27,7 @@ export default function Demo({ fonts }) {
   const [states, setStates] = useState(() => Object.fromEntries(Object.keys(APPS).map((k) => [k, fresh(k)])));
   const [phase, setPhase] = useState("before"); // before, ad, leaving, after
   const [wait, setWait] = useState(WAIT);
+  const [shut, setShut] = useState(false); // no shop is open, or every ad is paused: the slot stays empty
   const frame = useRef(null), screen = useRef(null), asked = useRef(false), held = useRef(false);
 
   const app = APPS[id], state = states[id], Screen = SCREENS[id];
@@ -61,7 +63,7 @@ export default function Demo({ fonts }) {
     return () => clearInterval(timer);
   }, [inAd, phase, state.on, change, items]);
 
-  useEffect(() => { if (phase === "before" && wait === 0) setPhase("ad"); }, [phase, wait]);
+  useEffect(() => { if (phase === "before" && wait === 0) open(); }, [phase, wait]);
 
   // Held still during an ad, so passing 20:00 cannot restart it half way.
   useEffect(() => {
@@ -82,7 +84,13 @@ export default function Demo({ fonts }) {
     screen.current.style.setProperty("--bottom", share(box.bottom - at.bottom));
   }, []);
 
-  const start = () => { asked.current = true; aim(); setPhase("ad"); };
+  // Asks first whether there is anything to show, so a closed street never opens an empty ad.
+  const open = async () => {
+    const got = await fetch(`/api/start?site=${id}&slot=${when}`).then((r) => r.json(), () => null), at = localStorage.getItem("andaaz:place") ?? SITE_AREA[id];
+    const some = Boolean(got && !got.paused && got.areas?.some((a) => a.id === at));
+    setShut(!some); setPhase(some ? "ad" : "after");
+  };
+  const start = () => { asked.current = true; aim(); open(); };
   const end = useCallback(() => { aim(); setPhase((now) => (now === "ad" ? "leaving" : now)); }, [aim]);
 
   useEffect(() => {
@@ -110,7 +118,7 @@ export default function Demo({ fonts }) {
   const choose = (next) => {
     if (next === id && !inAd) return;
     asked.current = false;
-    setId(next); setPhase("before"); setWait(WAIT);
+    setId(next); setShut(false); setPhase("before"); setWait(WAIT);
   };
 
   const action = inAd ? "Close the ad" : phase === "after" ? "Replay the ad break" : "Skip to the ad break";
@@ -118,7 +126,7 @@ export default function Demo({ fonts }) {
 
   const slot = (
     <div className="slot">
-      <p role="status">{phase === "after" ? app.back : ""}</p>
+      <p role="status">{phase === "after" ? (shut ? "No shop is open right now, so there is no ad." : app.back) : ""}</p>
       {phase !== "after" && <p>{inAd ? "Ad break" : state.on ? `Ad break in ${Math.ceil(wait)} s` : "Paused"}<small>The shops are invented</small></p>}
       <button onClick={start}>{phase === "after" ? "Replay the ad break" : "Skip to the ad break"}</button>
     </div>
@@ -127,7 +135,7 @@ export default function Demo({ fonts }) {
   const spot = (
     <aside className="spot" aria-label="Advertisement">
       <b>Ad</b>
-      <p role="status">{phase === "after" ? app.back : ""}</p>
+      <p role="status">{phase === "after" ? (shut ? "No shop is open right now, so there is no ad." : app.back) : ""}</p>
       {phase !== "after" && <p>A shopkeeper near you would like to ask you something.</p>}
       <button data-play onClick={start}>{phase === "after" ? "Replay the ad" : "Open the ad"}</button>
       <small>Silent until you tap. The shops are invented.</small>

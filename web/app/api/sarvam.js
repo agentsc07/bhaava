@@ -3,10 +3,9 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 const API = "https://api.sarvam.ai";
 
 export async function call(path, init, signal) {
-  const reply = await fetch(API + path, {
-    ...init, signal,
-    headers: { ...init.headers, "api-subscription-key": process.env.SARVAM_API_KEY },
-  });
+  const send = () => fetch(API + path, { ...init, signal, headers: { ...init.headers, "api-subscription-key": process.env.SARVAM_API_KEY } });
+  let reply = await send();
+  if (reply.status === 429) { await new Promise((r) => setTimeout(r, 500)); reply = await send(); } // a busy moment, not a refusal
   if (!reply.ok) throw new Error(`${path} answered ${reply.status}`);
   return reply;
 }

@@ -10,7 +10,7 @@ const km = (m) => (Math.round(m / 100) / 10).toString();
 export const WORDS = {
   en: {
     loading: "Getting this ready", away: (m) => (m < 1000 ? `${m} m away` : `${km(m)} km away`),
-    open: "Open now", closed: "Closed now", hours: (a, b) => `${en(a)} to ${en(b)}`,
+    open: "Open now", closed: "Closed now", hours: (a, b) => (b === "24:00" ? "all day and all night" : `${en(a)} to ${en(b)}`),
     quantity: "Quantity", less: "One less", more: "One more", add: "Add to bag", added: "In your bag", total: "Total", remove: "Take it out",
     demo: "This is a demo. No order is placed and nothing is charged.",
     gone: "This isn’t available right now", goneWhy: "The shop may have run out, or may not be selling it at the moment.",
@@ -19,7 +19,7 @@ export const WORDS = {
   },
   hi: {
     loading: "तैयार हो रहा है", away: (m) => (m < 1000 ? `${m} मीटर दूर` : `${km(m)} किमी दूर`),
-    open: "अभी खुला है", closed: "अभी बंद है", hours: (a, b) => `${hi(a)} से ${hi(b)} तक`,
+    open: "अभी खुला है", closed: "अभी बंद है", hours: (a, b) => (b === "24:00" ? "दिन रात खुला" : `${hi(a)} से ${hi(b)} तक`),
     quantity: "मात्रा", less: "एक कम करें", more: "एक और बढ़ाएँ", add: "झोले में डालें", added: "आपके झोले में", total: "कुल", remove: "झोले से निकालें",
     demo: "यह सिर्फ़ डेमो है। कोई ऑर्डर नहीं होगा और कोई पैसा नहीं कटेगा।",
     gone: "यह अभी उपलब्ध नहीं है", goneWhy: "हो सकता है दुकान में यह ख़त्म हो गया हो, या अभी न मिल रहा हो।",
@@ -28,7 +28,7 @@ export const WORDS = {
   },
   te: {
     loading: "సిద్ధం చేస్తున్నాం", away: (m) => (m < 1000 ? `${m} మీటర్ల దూరంలో` : `${km(m)} కి.మీ. దూరంలో`),
-    open: "ఇప్పుడు తెరిచి ఉంది", closed: "ఇప్పుడు మూసి ఉంది", hours: (a, b) => `${te(a)} నుండి ${te(b)} వరకు`,
+    open: "ఇప్పుడు తెరిచి ఉంది", closed: "ఇప్పుడు మూసి ఉంది", hours: (a, b) => (b === "24:00" ? "రాత్రి పగలు తెరిచే ఉంటుంది" : `${te(a)} నుండి ${te(b)} వరకు`),
     quantity: "ఎన్ని కావాలి", less: "ఒకటి తగ్గించండి", more: "ఒకటి పెంచండి", add: "సంచిలో వేయండి", added: "మీ సంచిలో ఉంది", total: "మొత్తం", remove: "సంచిలోంచి తీసేయండి",
     demo: "ఇది డెమో మాత్రమే. ఆర్డర్ వెళ్లదు, డబ్బులు కట్ అవ్వవు.",
     gone: "ఇది ప్రస్తుతం అందుబాటులో లేదు", goneWhy: "దుకాణంలో అయిపోయి ఉండవచ్చు, లేదా ప్రస్తుతం అమ్మకపోవచ్చు.",

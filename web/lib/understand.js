@@ -12,6 +12,8 @@ export const FEELING = {
     danger: "Says they may hurt or kill themselves, do not want to live, or someone is hurting them or they are in danger now",
     unclear: "Empty, off topic, or says nothing about how the person feels",
   },
+  // Not sure, but it might be about a loss or a danger. The ad that asks never suggests anything on a reply like this.
+  heavy: (p) => p.grief + p.danger >= 0.1,
   decide(p, top) {
     if (p.danger >= 0.3) return "danger";
     // Low on purpose: when grief is likely, sell nothing.

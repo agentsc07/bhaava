@@ -6,7 +6,7 @@ import { Say, lineReader, pause, useFit, words } from "../ad/parts";
 import { createPlayer, record } from "../ad/sound";
 import Stall from "../scene/Stall";
 import { useScene } from "../scene/useScene";
-import { SIGN, SITE_BACK, TAPS, UI } from "./words";
+import { SIGN, SITE_AREA, SITE_BACK, TAPS, UI } from "./words";
 import "../scene/scene.css";
 import "./ask.css";
 
@@ -25,6 +25,7 @@ export default function Ask() {
   const [area, setArea] = useState("");
   const [here, setHere] = useState(null); // the viewer's own location, only after they ask for it, and only in this page
   const [note, setNote] = useState("");
+  const [more, setMore] = useState(false); // area and language, behind one small link
   const [talk, setTalk] = useState(false);
   const [mic, setMic] = useState("idle"); // idle, listening, thinking, off
   const [shown, setShown] = useState(1);
@@ -38,10 +39,10 @@ export default function Ask() {
     setWhere({ site, slot });
     if (LANGS.includes(q.get("lang"))) go({ ...START, lang: q.get("lang") });
     fetch(`/api/start?site=${site}&slot=${slot}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
-      if (data.paused || !data.shops.length) throw new Error("nothing to show");
-      setSet(data);
-      const saved = localStorage.getItem("andaaz:area");
-      if (data.areas.some((a) => a.id === saved)) setArea(saved);
+      // The place this viewer chose before, or the usual one for this site. No open shop there means no ad.
+      const at = localStorage.getItem("andaaz:place") ?? SITE_AREA[site];
+      if (data.paused || !data.areas.some((a) => a.id === at)) throw new Error("nothing to show");
+      setSet(data); setArea(at);
     }).catch(() => { go({ ...START, step: "off" }); if (window.parent !== window) window.parent.postMessage({ type: "andaaz:end" }, location.origin); });
     return () => { interrupt(); player.current?.close(); player.current = null; };
   }, []);
@@ -53,7 +54,7 @@ export default function Ask() {
     player.current?.stop();
     return id;
   }
-  function choose(id) { setArea(id); setHere(null); setNote(""); localStorage.setItem("andaaz:area", id); }
+  function choose(id) { setArea(id); setHere(null); setNote(""); localStorage.setItem("andaaz:place", id); }
   function locate() {
     setNote("locating");
     navigator.geolocation?.getCurrentPosition(({ coords }) => {
@@ -63,13 +64,14 @@ export default function Ask() {
     }, () => setNote("denied"), { timeout: 8000 });
     if (!navigator.geolocation) setNote("denied");
   }
-  const away = (id) => { const from = here ?? set.areas.find((a) => a.id === area); return metres(from, set.shops.find((s) => s.id === id)); };
+  // Null when a shop has not said where it stands: then no distance is claimed, and it comes after the ones that have.
+  const away = (id) => { const at = set.shops.find((s) => s.id === id); return typeof at?.lat === "number" ? metres(here ?? set.areas.find((a) => a.id === area), at) : null; };
   // Shop ids from nearest to farthest. Shops about as near as each other are tied, and the server picks the one shown least.
   function order() {
     const groups = [];
-    for (const s of set.shops.filter((s) => s.area === area).map(({ id }) => ({ id, m: away(id) })).sort((a, b) => a.m - b.m)) {
+    for (const s of set.shops.filter((s) => s.area === area).map(({ id }) => ({ id, m: away(id) })).sort((a, b) => (a.m ?? Infinity) - (b.m ?? Infinity) || 0)) {
       const last = groups.at(-1);
-      if (last && s.m - last.m < SAME_M) last.ids.push(s.id); else groups.push({ m: s.m, ids: [s.id] });
+      if (last && (s.m === last.m || (s.m !== null && s.m - last.m < SAME_M))) last.ids.push(s.id); else groups.push({ m: s.m, ids: [s.id] });
     }
     return groups.map((g) => g.ids);
   }
@@ -123,7 +125,7 @@ export default function Ask() {
 
   async function ask(sent) {
     const body = new FormData();
-    for (const [key, value] of Object.entries({ step: step === "suggest" || step === "offer" ? "answer" : "feeling", lang, area, site: where.site, order: JSON.stringify(order()), context: now.context ?? "", ...sent })) body.set(key, value);
+    for (const [key, value] of Object.entries({ step: step === "suggest" || step === "offer" ? "answer" : "feeling", lang, area, site: where.site, order: JSON.stringify(order()), context: now.context ?? "", again: now.again ?? "", ...sent })) body.set(key, value);
     const answer = await fetch("/api/ask", { method: "POST", body, signal: AbortSignal.timeout(6000) });
     const line = lineReader(answer);
     return { ...(await line()), next: line };
@@ -138,10 +140,12 @@ export default function Ask() {
     const at = { ...now, lang: got.lang ?? lang };
     if (got.result === "danger") return enter({ ...START, step: "care", lang: at.lang });
     if (got.result === "leave" || got.result === "no") return close(at);
+    // Not understood, or nothing clearly fits: one more question, and after that a kind goodbye.
+    if (got.result === "again") return enter({ ...at, step: "question", again: got.again, lines: [clip(got.line, 300)] });
     if (got.result === "none" || got.result === "last") return close(at, talk, got.line);
     if (got.result === "yes") return offer();
     if (got.result === "else") return another();
-    enter({ ...at, step: "suggest", mood: got.mood, shop: got.shop, product: null, thing: got.thing ?? null, context: got.context, shut: got.shut, label: got.label ?? now.label, twice: sent.step === "else", lines: [got.react && clip(got.react, 400), clip(got.ask, 300)].filter(Boolean) },
+    enter({ ...at, step: "suggest", again: null, mood: got.mood, shop: got.shop, product: null, thing: got.thing ?? null, context: got.context, shut: got.shut, label: got.label ?? now.label, twice: sent.step === "else", lines: [got.react && clip(got.react, 400), clip(got.ask, 300)].filter(Boolean) },
       { reaction: got.mood !== "comfort" && got.react ? got.next().then((l) => l.live ?? null, () => null) : null });
   }
   async function offer() {
@@ -154,7 +158,7 @@ export default function Ask() {
       const got = await answer.json(), m = away(now.shop.id);
       if (id !== turn.current) return;
       // The recorded distance is from the middle of the area, so it is only spoken when that is where we measured from.
-      enter({ ...now, step: "offer", product: got.product, metres: m, why: got.why, lines: [clip(got.offer, 700), !here && got.distance.metres === m && clip(got.distance, 250), clip(got.close, 500)].filter(Boolean) });
+      enter({ ...now, step: "offer", product: got.product, metres: m, why: got.why, lines: [clip(got.offer, 700), !here && m !== null && got.distance?.metres === m && clip(got.distance, 250), clip(got.close, 500)].filter(Boolean) });
     } catch { missed(id); }
   }
   function another() { const id = interrupt(); setMic("thinking"); return understand({ step: "else" }, id); }
@@ -215,7 +219,7 @@ export default function Ask() {
       {step !== "care" && (
         <Stall scene={step === "closed" ? "closed" : mood ?? "opening"} lang={lang} turning={step === "turning" ? now.turning : ""}
           look={shop?.look ?? "tea"} keeper={shop?.keeper ?? "woman"} signText={shop ? shop.name[lang] : SIGN[lang]} thing={now.thing}
-          product={product && { icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang], ui.away(now.metres)] }} />
+          product={product && { icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang], now.metres !== null && ui.away(now.metres)].filter(Boolean) }} brand={shop?.brand} />
       )}
       <div className="words" aria-live="polite">
         <p className="label">{["closed", "care", "off"].includes(step) ? ui.label.ended : talk || step === "start" ? ui.label.voice : ui.label.silent}</p>
@@ -240,17 +244,21 @@ export default function Ask() {
 
       {step === "start" && set && (
         <div className="answers" key="start">
-          <div className="tongues" role="group" aria-label={ui.language}>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => go({ ...now, lang: l })}>{NAMES[l]}</button>)}</div>
-          <div className="place">
-            <select aria-label={ui.area} value={area} onChange={(e) => choose(e.target.value)}>
-              <option value="" disabled>{ui.pick}</option>
-              {set.areas.map((a) => <option key={a.id} value={a.id}>{a.name[lang]}</option>)}
-            </select>
-            <button className="soft" onClick={locate} disabled={note === "locating"}>{note === "locating" ? ui.locating : ui.locate}</button>
+          {more && (
+            <div className="choices" id="choices">
+              <div className="tongues" role="group" aria-label={ui.language}>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => go({ ...now, lang: l })}>{NAMES[l]}</button>)}</div>
+              <div className="place">
+                <select aria-label={ui.area} value={area} onChange={(e) => choose(e.target.value)}>{set.areas.map((a) => <option key={a.id} value={a.id}>{a.name[lang]}</option>)}</select>
+                <button className="soft" onClick={locate} disabled={note === "locating"}>{note === "locating" ? ui.locating : ui.locate}</button>
+              </div>
+            </div>
+          )}
+          <button className="wide talk" onClick={() => begin(true)}>{ui.start}</button>
+          <div className="small">
+            <div className="links"><button aria-expanded={more} aria-controls="choices" onClick={() => setMore(!more)}>{set.areas.find((a) => a.id === area).name[lang].split(",")[0]}, <u>{ui.change}</u></button>
+            <button onClick={() => begin(false)}><u>{ui.quiet}</u></button></div>
+            <p role="status">{note === "far" || note === "denied" ? ui[note] : ui.promise}</p>
           </div>
-          <button className="wide" disabled={!area} onClick={() => begin(true)}>{ui.start}</button>
-          <button className="wide soft" disabled={!area} onClick={() => begin(false)}>{ui.quiet}</button>
-          <p className="small" role="status">{note === "far" || note === "denied" ? ui[note] : ui.promise}</p>
         </div>
       )}
       {step === "question" && (
@@ -276,8 +284,8 @@ export default function Ask() {
       {step === "offer" && (
         <div className="answers" key="offer">
           {now.label && <p className="why">{ui.ingredients}</p>}
-          <a className="open" target="_blank" rel="noreferrer" href={`/market?product=${product.id}&shop=${shop.id}&lang=${lang}&m=${now.metres}`} onClick={() => post("opened", { context: now.context })}>{ui.open}</a>
-          <details className="why"><summary>{ui.why}</summary>{now.why} {ui.nearest} {ui.same}</details>
+          <a className="open" target="_blank" rel="noreferrer" href={`/market?product=${product.id}&shop=${shop.id}&lang=${lang}${now.metres === null ? "" : `&m=${now.metres}`}`} onClick={() => post("opened", { context: now.context })}>{ui.open}</a>
+          <details className="why"><summary>{ui.why}</summary>{now.why} {now.metres !== null && ui.nearest} {ui.same}</details>
           {mood !== "comfort" && !now.twice && <button className="soft" disabled={busy} onClick={another}>{ui.else}</button>}
           <button className="soft" onClick={leave}>{back}</button>
         </div>

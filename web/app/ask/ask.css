@@ -13,3 +13,7 @@
 .ask details.why { flex:1 1 30%; padding:0; font-size:15px; } .ask details.why[open] { flex-basis:100%; order:-1; padding:0 14px 12px; }
 .ask .why summary { display:grid; place-items:center; min-height:52px; padding:4px 10px; list-style:none; text-align:center; cursor:pointer; font-weight:600; line-height:1.25; } .ask .why summary::-webkit-details-marker { display:none; } .ask details.why[open] summary { min-height:44px; justify-items:start; padding-left:0; }
 .ask .why summary:focus-visible { outline:3px solid var(--lamp); outline-offset:3px; border-radius:12px; }
+
+/* One tap starts it. Everything else is a small link under the button */
+.links { display:flex; justify-content:space-between; gap:8px; } .ask .small p { margin:0 0 4px; } .stage .answers .links button { flex:0 1 auto; min-height:44px; padding:4px 0; background:none; color:var(--cream); font-weight:500; text-align:start; } .stage .answers .links button:hover { background:none; color:#fff; } .links u { text-underline-offset:3px; }
+.choices { flex:1 1 100%; display:grid; gap:8px; }

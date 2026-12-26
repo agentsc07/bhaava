@@ -18,7 +18,7 @@ export async function POST(request) {
   const distance = clipIn(data, shop, "distance", null, null, lang);
   return Response.json({
     product: { id: product.id, icon: product.icon, name: product.name, detail: product.detail, price: product.price },
-    offer: clipIn(data, shop, "offer", product.id, mood, lang), distance: { ...distance, metres: Number(distance.ref) }, close: clipIn(data, shop, "house", "close", null, lang),
+    offer: clipIn(data, shop, "offer", product.id, mood, lang), distance: distance && { ...distance, metres: Number(distance.ref) }, close: clipIn(data, shop, "house", "close", null, lang),
     why: (reason === "comfort" ? REASON_ASKED_FIRST : REASONS[reason] ?? REASON_OTHER)[lang], own: Boolean(shop.own),
   }, { headers: { "cache-control": "no-store" } });
 }
