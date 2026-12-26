@@ -22,7 +22,7 @@ test("a spoken reply switches only when speech recognition agrees", () => {
 test("live lines cannot sell, pity or advise in any language", () => {
   const no = {
     en: ["Poor thing, long day.", "Have some chai now."],
-    hi: ["एक चाय हो जाए?", "मुफ़्त में मिलेगा!", "बेचारे आप, थक गए।", "अब चिंता मत कीजिए।", "क़ीमत वही है।", "Exams ख़त्म हो गए!"],
+    hi: ["एक चाय हो जाए?", "मुफ़्त में मिलेगा!", "बेचारे आप, थक गए।", "अब चिंता मत कीजिए।", "क़ीमत वही है।", "Exams ख़त्म हो गए!", "मीटिंग की टेंशन! जल्दी पहुँचो।"],
     te: ["ఒక చాయ్ తాగండి.", "ధర చాలా తక్కువ.", "పాపం, అలసిపోయారు.", "బాధపడకండి, సరేనా.", "ఇప్పుడే కొనండి.", "exams అయిపోయాయా?"],
   };
   const yes = {
