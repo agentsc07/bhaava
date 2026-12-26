@@ -56,9 +56,9 @@
 [data-scene=cheerful] .bulb-on { opacity:1; transition:opacity .25s linear calc(var(--i) * .11s); }
 [data-scene=cheerful] .window { opacity:1; } [data-scene=cheerful] .arm { transform:rotate(-19deg); }
 
-/* Straight: everything holds still except the price board */
+/* Straight: everything holds still. The price board turns only after a yes, as in every mood */
 [data-scene=straight] .hush { opacity:.58; } [data-scene=straight] :is(.steam path,.rain) { animation-play-state:paused; }
-[data-scene=straight] .board { transform:translateX(-18px) scale(1.42); } [data-scene=straight] .price { opacity:1; transition-delay:.25s; }
+[data-scene=straight][data-offer=true] .board { transform:translateX(-18px) scale(1.42); }
 
 /* Comfort: the kettle goes down, an umbrella opens over your stool */
 [data-scene=comfort] :is(.sky-wet,.stool,.umbrella) { opacity:1; } [data-scene=comfort] .sky-wet { opacity:.86; }
