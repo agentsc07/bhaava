@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 const load = (file) => import(pathToFileURL(resolve(file)));
 const { all } = await load("lib/db.js"), words = await load("lib/words.js"), ask = await load("app/ask/words.js"), market = await load("app/market/words.js"), shop = await load("app/shop/words.js");
 const LANGS = ["en", "hi", "te"], rows = [];
-const say = (v) => (typeof v === "function" ? (() => { try { const s = v(3, 4); return typeof s === "string" ? s : null; } catch { return null; } })() : typeof v === "string" || typeof v === "number" ? String(v) : null);
+const say = (v) => (typeof v === "function" ? (() => { try { const s = v(3, 4, "…"); return typeof s === "string" ? s : null; } catch { return null; } })() : typeof v === "string" || typeof v === "number" ? String(v) : null);
 // Finds {en, hi, te} at any depth, then walks the three side by side.
 function together(part, [en, hi, te]) {
   if (en === undefined || en === null) return;
@@ -25,6 +25,10 @@ for (const l of await all("select product, kind, group_concat(lang || char(31) |
 find("Buttons in the ad", [ask.SIGN, ask.TAPS, ask.UI, ask.SITE_BACK]);
 for (const v of Object.values(market)) find("The food app page", v);
 for (const v of Object.values(shop)) find("The shopkeeper's page", v);
+// Lines with a blank are shown with an example in it.
+const { SLOTS } = await load("app/scene/pieces.js"), { WORDS } = await load("app/join/words.js"), SAMPLE = { step: ["2", "7", "…"], late: ["2:00"], count: [3], left: [40], ready: [12, 45] };
+const filled = (v, key) => (typeof v === "function" ? v(...(SAMPLE[key] ?? ["Chai Adda"])) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, inner]) => [k, filled(inner, k)])) : v);
+find("Pieces of a stall", SLOTS); find("Joining a brand", filled(WORDS));
 
 const safe = (s) => (s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
 let n = 0, last = "";
