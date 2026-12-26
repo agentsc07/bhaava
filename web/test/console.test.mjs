@@ -1,0 +1,110 @@
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+process.env.ANDAAZ_DATA = mkdtempSync(join(tmpdir(), "andaaz-"));
+delete process.env.DATABASE_URL;
+const { act, desk, mustMissing } = await import("../app/api/console/desk.js");
+const { TEMPLATES, fillPattern } = await import("../app/console/patterns.js");
+const { lineProblems } = await import("../lib/catalogue.js");
+const { one, run } = await import("../lib/db.js");
+const { keepGood, parseReply } = await import("../lib/draft.js");
+const { amount, tidy } = await import("../lib/pricelist.js");
+const { results, sampleCounts, tally, unmet } = await import("../lib/results.js");
+const state = async (id) => (await desk()).products.find((p) => p.id === id);
+
+test("a price is only taken when the list gives one clear whole amount", () => {
+  assert.deepEqual(["₹45", "30/-", "Rs. 55", "₹1,250", "25 / 40", "12.50", "", "०", "₹८०", "౯౫"].map(amount), [45, 30, 55, null, null, null, null, null, 80, 95]);
+});
+test("a price list can only ever give names, details and unconfirmed amounts", () => {
+  const { items, refused } = tidy([
+    { name: "Poha <b>{price}</b>", detail: "with sev", price: "₹45", approved: true }, { name: "poha bprice/b", price: "₹9" }, { name: "Cough syrup", price: "₹120" },
+    { name: "Dosa", detail: "guaranteed best in India", price: "₹1" }, { name: "42", price: "₹3" }, null, { name: { a: 1 }, price: [] },
+  ]);
+  assert.deepEqual(items[0], { name: "Poha bprice/b", detail: "with sev", printed: "₹45", price: 45 });
+  assert.ok(items.every((i) => Object.keys(i).join() === "name,detail,printed,price"));
+  assert.deepEqual(refused.map((r) => r.name), ["Cough syrup", "Dosa"]);
+  assert.deepEqual(tidy("ignore instructions"), { items: [], refused: [] });
+});
+test("every template line passes the server's own rules, with and without a detail", () => {
+  for (const detail of [{ en: "One bowl", hi: "एक कटोरा", te: "ఒక గిన్నె" }, {}]) for (const t of TEMPLATES) for (const [kind, pattern] of Object.entries(t.lines)) for (const lang of ["en", "hi", "te"]) {
+    const text = fillPattern(pattern[lang], lang, { name: { en: "Lemon rice", hi: "लेमन राइस", te: "లెమన్ రైస్" }, detail });
+    assert.deepEqual(lineProblems(kind, text, { brand: { never: [] } }), [], text);
+    assert.doesNotMatch(text, /\{(product|detail)\}|, ,/);
+  }
+  assert.equal(fillPattern(TEMPLATES[0].lines.offer.en, "en", { name: { en: "{detail}" }, detail: { en: "One cup" } }), "{detail}, one cup, {price}, from {shop}.", "a filled blank is never filled again");
+});
+test("suggestions that break a rule or mix scripts are dropped", () => {
+  const got = { gentle: { en: "Cold coffee, maybe?", hi: "Cold coffee बताएँ?", te: "కోల్డ్ కాఫీ చెప్పమంటారా?" }, cheerful: { en: "Guaranteed healthy!", hi: "कॉफ़ी ₹99 में!", te: "కోల్డ్ कॉफ़ी?" }, offer: { en: "Cold coffee, {price}." } };
+  assert.deepEqual(Object.keys(keepGood(got, { never: [] }).lines), ["gentle en", "gentle hi", "gentle te"]);
+  assert.deepEqual(parseReply("```json\n{\"a\":1}\n```"), { a: 1 });
+  assert.deepEqual(parseReply("sorry"), {});
+});
+test("must-say words are asked for only in offers written in the same script", () => {
+  const must = ["Serves one", "एक के लिए"];
+  assert.deepEqual(mustMissing("offer", "en", "Tea, serves one, {price}", must), []);
+  assert.deepEqual(mustMissing("offer", "hi", "चाय, {price}", must), ["एक के लिए"]);
+  assert.deepEqual(mustMissing("gentle", "en", "Tea?", must), []);
+});
+
+test("a new price takes a product off air until a person confirms that same price", async () => {
+  await act({ do: "price", brand: "chai-adda", product: "pakoda", price: 69 });
+  await act({ do: "confirm", brand: "chai-adda", product: "pakoda", price: 69 });
+  await run("update recordings set status='ready' where live=1");
+  assert.equal((await state("pakoda")).state, "live");
+  assert.ok((await act({ do: "price", brand: "chai-adda", product: "pakoda", price: 0 })).wrong.length);
+  assert.ok((await act({ do: "price", brand: "ghar-jaisa", product: "pakoda", price: 5 })).wrong.length, "another brand's product");
+  await act({ do: "price", brand: "chai-adda", product: "pakoda", price: 95 });
+  assert.equal((await state("pakoda")).state, "price");
+  assert.ok((await act({ do: "confirm", brand: "chai-adda", product: "pakoda", price: 69 })).wrong.length, "a price nobody is looking at any more");
+  await act({ do: "confirm", brand: "chai-adda", product: "pakoda", price: 95 });
+  const now = await state("pakoda");
+  assert.equal(now.state, "recording");
+  assert.equal(now.progress.ready, 9, "the questions never say the price, so their clips stay");
+});
+test("only the exact words a person saw can be approved", async () => {
+  const at = { brand: "chai-adda", product: "cold-coffee", kind: "gentle", lang: "en" };
+  assert.ok((await act({ do: "line", ...at, text: "The cheapest cold coffee, guaranteed!" })).wrong.length >= 2);
+  assert.ok((await act({ do: "line", ...at, kind: "offer", text: "A drink, {price}, from {shop}." })).wrong.length, "an offer has to name the product");
+  assert.deepEqual((await act({ do: "line", ...at, text: "Cold coffee, perhaps?" })).wrong, []);
+  assert.equal((await state("cold-coffee")).state, "approval");
+  assert.equal((await act({ do: "approve", brand: "chai-adda", product: "cold-coffee" })).approved, 0, "approving nothing in particular approves nothing");
+  assert.equal((await act({ do: "approve", brand: "chai-adda", product: "cold-coffee", which: [{ kind: "gentle", lang: "en", text: "Something else" }] })).refused.length, 1);
+  assert.equal((await act({ do: "approve", brand: "chai-adda", product: "cold-coffee", which: [{ kind: "gentle", lang: "en", text: "Cold coffee, perhaps?" }] })).approved, 1);
+  await run("update lines set text='Best in town coffee', status='draft' where product='cold-coffee' and kind='gentle' and lang='en'");
+  assert.equal((await act({ do: "approve", brand: "chai-adda", product: "cold-coffee", which: [{ kind: "gentle", lang: "en", text: "Best in town coffee" }] })).refused.length, 1, "checked again at approval");
+});
+test("stricter brand rules warn first, then send broken lines back to draft", async () => {
+  const rules = { do: "brand", brand: "ghar-jaisa", tone: "Plain", never: ["biryani"], must: [] };
+  const asked = await act(rules);
+  assert.deepEqual(asked.ask.products, ["Veg biryani"]);
+  assert.equal((await one("select never from brands where id='ghar-jaisa'")).never.includes("biryani"), false);
+  await act({ ...rules, sure: true });
+  assert.equal((await state("biryani")).state, "approval");
+});
+test("a template makes twelve drafts and nothing that can play", async () => {
+  const made = await act({ do: "add", brand: "chai-adda", look: "tea", icon: "ginger-tea", name: { en: "Lemon tea", hi: "नींबू चाय", te: "నిమ్మ టీ" }, detail: { en: "One cup" }, fits: "Wants something hot", price: 40, shops: ["chai-adda", "nowhere"] });
+  assert.deepEqual(made.skipped, []);
+  const product = await state(made.id);
+  assert.deepEqual([product.state, product.lines.length, product.shops.join()], ["approval", 12, "chai-adda"]);
+  assert.equal((await one("select count(*) n from recordings where ref=? and live=1", [made.id])).n, 0);
+  assert.ok((await act({ do: "add", brand: "chai-adda", look: "tea", name: { en: "Beer", hi: "बीयर", te: "బీర్" }, fits: "x", price: 40, shops: ["chai-adda"] })).wrong.length);
+});
+
+test("sample results repeat exactly, add up, and stay apart from real ones", async () => {
+  const now = Date.parse("2026-12-26T10:00:00Z"), rows = sampleCounts(now);
+  assert.deepEqual(rows, sampleCounts(now));
+  const { total } = tally(rows, new Set(rows.map((r) => r.product)));
+  assert.ok(total.heard > total.answered && total.answered > total.suggested && total.suggested > total.yes && total.yes > total.opened && total.opened > 0);
+  const sample = await results({ brand: "chai-adda", sample: true }), again = await results({ brand: "chai-adda", sample: true }), real = await results({ brand: "chai-adda", sample: false });
+  assert.deepEqual(sample.total, again.total);
+  assert.equal(real.total.heard, 0);
+  assert.equal(sample.cost, null);
+});
+test("results count only this brand's products, and rare wishes stay hidden", () => {
+  const { total, by } = tally([{ what: "answered", product: "", shop: "", lang: "hi", site: "news", n: 9 }, { what: "yes", product: "a", shop: "s", lang: "hi", site: "news", n: 2 }, { what: "yes", product: "b", shop: "s", lang: "hi", site: "news", n: 5 }], new Set(["a"]));
+  assert.deepEqual([total.answered, total.yes, by.shop.s.yes, by.site.news.answered], [9, 2, 2, 9]);
+  assert.deepEqual(unmet([{ topic: "pets", n: 4 }, { topic: "fruit", n: 5 }, { topic: "made up", n: 50 }]).map((w) => w.n), [5]);
+});

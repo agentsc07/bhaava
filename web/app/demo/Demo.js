@@ -44,6 +44,9 @@ export default function Demo({ fonts }) {
     faster: () => change((now) => ({ speed: SPEEDS[(SPEEDS.indexOf(now.speed) + 1) % SPEEDS.length] })),
   };
 
+  // The console's preview opens straight on the kind of site the brand picked.
+  useEffect(() => { const site = new URLSearchParams(location.search).get("site"); if (Object.hasOwn(APPS, site)) setId(site); }, []);
+
   // Content and the countdown only move while the app is playing, so the ad freezes both.
   useEffect(() => {
     if (inAd || !state.on || !items) return;

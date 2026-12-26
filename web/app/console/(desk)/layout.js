@@ -1,0 +1,14 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { consoleDoor } from "../../access";
+import Desk from "../Desk";
+import "../../scene/scene.css";
+import "../console.css";
+
+export const metadata = { title: { default: "Andaaz console", template: "%s · Andaaz console" }, description: "Where a brand approves what its ads say." };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0d3b38" };
+
+export default async function Layout({ children }) {
+  if ((await consoleDoor({ headers: await headers() })) !== "open") redirect("/console/enter");
+  return <Desk>{children}</Desk>;
+}

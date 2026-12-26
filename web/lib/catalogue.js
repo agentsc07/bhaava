@@ -1,6 +1,7 @@
 import { all, batch, india, one, run, setting } from "./db.js";
 import { ASKS, LANGS, clipsFor, houseClips, mayRecord, ownVoices, refresh, snapshot } from "./recorder.js";
 import { paused } from "./meter.js";
+import { likeness } from "./speech.js";
 
 // ---- What may play ----
 // A product is on air at a shop only when its price is confirmed, all its lines are approved, and every clip in every language has passed its check.
@@ -52,6 +53,14 @@ export function lineProblems(kind, text, { brand, name }) {
   for (const word of brand?.never ?? []) if (word && low.includes(word.toLowerCase())) wrong.push(`“${word}” is on your never-say list.`);
   return wrong;
 }
+const script = (text) => (/[ऀ-ॿ]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : "en");
+export const mustMissing = (kind, lang, text, must = []) => (kind === "offer" ? must.filter((m) => m && script(m) === lang && !text.toLowerCase().includes(m.toLowerCase())) : []);
+export function extraProblems(kind, lang, text, brand, product) {
+  const wrong = mustMissing(kind, lang, text, brand.must).map((m) => `Your must-say words are missing: “${m}”.`);
+  // The recording is checked for the product's name, so an offer that never says it could never go on air.
+  if (kind === "offer" && likeness(product.name[lang], text) < 0.6) wrong.push(`Say the product’s name the way it is listed: “${product.name[lang]}”.`);
+  return wrong;
+}
 const brandOf = async (product) => { const b = await one("select b.* from brands b join products p on p.brand=b.id where p.id=?", [product]); return b && { ...b, never: JSON.parse(b.never), must: JSON.parse(b.must) }; };
 
 export async function editLine(product, kind, lang, text) {
@@ -63,8 +72,8 @@ export async function editLine(product, kind, lang, text) {
 }
 // Approval is refused, not trusted, if a line breaks a rule. Returns the lines that could not be approved.
 export async function approve(product, which = null) {
-  const brand = await brandOf(product), lines = (await all("select * from lines where product=? and status='draft'", [product])).filter((l) => !which || which.some((w) => w.kind === l.kind && w.lang === l.lang));
-  const refused = lines.map((l) => ({ kind: l.kind, lang: l.lang, wrong: lineProblems(l.kind, l.text, { brand }) })).filter((l) => l.wrong.length);
+  const brand = await brandOf(product), name = JSON.parse((await one("select name from products where id=?", [product]))?.name ?? "{}"), lines = (await all("select * from lines where product=? and status='draft'", [product])).filter((l) => !which || which.some((w) => w.kind === l.kind && w.lang === l.lang));
+  const refused = lines.map((l) => ({ kind: l.kind, lang: l.lang, wrong: [...lineProblems(l.kind, l.text, { brand }), ...extraProblems(l.kind, l.lang, l.text, brand, { name })] })).filter((l) => l.wrong.length);
   const good = lines.filter((l) => !refused.some((r) => r.kind === l.kind && r.lang === l.lang));
   if (good.length) await batch(good.map((l) => ["update lines set status='approved', updated=? where product=? and kind=? and lang=? and text=?", [Date.now(), l.product, l.kind, l.lang, l.text]]));
   await refresh();
