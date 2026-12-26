@@ -2,7 +2,7 @@ import { COOKIE, opens, pass } from "../../access";
 import { take, visitor } from "../../../lib/meter.js";
 
 export async function POST(request) {
-  const sent = await request.formData().catch(() => new FormData()), to = sent.get("to") === "three" ? "/three" : "/demo";
+  const sent = await request.formData().catch(() => new FormData()), to = sent.get("to") === "three" ? "/three" : "/";
   const go = (path, headers = {}) => new Response(null, { status: 303, headers: { location: path, ...headers } });
   if (!(await take("login", 1, visitor(request)))) // ten guesses in ten minutes
     return go("/enter?wait=1");
