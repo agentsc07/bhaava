@@ -104,7 +104,7 @@ export async function work(ms = 20_000, { product } = {}) {
   await run("update recordings set status='queued' where status in ('recording', 'checking') and updated < ?", [Date.now() - 90_000]);
   async function worker() {
     while (Date.now() < until && !stopped) {
-      const row = await one(`update recordings set status='recording', updated=?1 where id = (select id from recordings where live=1 and status='queued' ${product ? "and ref=?2" : ""} order by own, kind='house' desc, updated limit 1) returning id, ref, shop, mood, lang, text, facts, own`, product ? [Date.now(), product] : [Date.now()]);
+      const row = await one(`update recordings set status='recording', updated=?1 where id = (select id from recordings where live=1 and status='queued' ${product ? "and ref=?2" : ""} order by kind='house' desc, updated limit 1) returning id, ref, shop, mood, lang, text, facts, own`, product ? [Date.now(), product] : [Date.now()]);
       if (!row) return;
       try { await make(row); }
       catch (error) {
