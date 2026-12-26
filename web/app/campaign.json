@@ -1,0 +1,15 @@
+{
+  "status": "draft: not yet approved by the brand",
+  "brand": "Chai Adda",
+  "offer": "Masala chai and bun maska, seventy-nine rupees, till nine tonight.",
+  "opening": "Hey. How’s your day been?",
+  "closing": "Nothing to sell, then. Take care of yourself.",
+  "ended": "This ad ended early. The rest of the time is yours.",
+  "moods": {
+    "gentle": { "tap": "Long day, I’m tired", "opening": "Long day, hmm?", "ask": "Want the chai offer, or shall I leave you be?", "why": "You said you were tired, so we spoke softly." },
+    "cheerful": { "tap": "Out with friends!", "opening": "Now that’s a good day!", "ask": "Want to hear today’s chai offer?", "why": "You said you were out with friends, so we joined in." },
+    "straight": { "tap": "Busy, just tell me", "opening": "Quick one.", "ask": "Want the chai offer, yes or no?", "why": "You said you were busy, so we kept it short." },
+    "comfort": { "tap": "It’s been a sad day", "opening": "That sounds like a heavy day. No rush here.", "ask": "I have a chai offer. Want to hear it, or shall I just leave the light on?", "why": "You said it was a sad day, so we asked first." }
+  },
+  "leave": "I can’t do ads today"
+}
