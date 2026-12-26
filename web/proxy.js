@@ -11,7 +11,8 @@ export function proxy(request) {
     return NextResponse.redirect(new URL("/console/enter", request.url));
   }
   if (state === "unset") return new NextResponse("This site needs its SITE_PASSWORD setting before it can open.", { status: 503 });
-  if (pathname === "/enter" || pathname === "/api/enter") return NextResponse.next();
+  // A shopkeeper's invite is its own key: these pages and calls check it themselves and open nothing else.
+  if (pathname === "/enter" || pathname === "/api/enter" || pathname === "/join" || pathname.startsWith("/api/join")) return NextResponse.next();
   if (pathname.startsWith("/api/") || pathname.startsWith("/clips/")) return new NextResponse(null, { status: 401 });
   return NextResponse.redirect(new URL(pathname === "/three" ? "/enter?to=three" : "/enter", request.url));
 }

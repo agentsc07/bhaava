@@ -117,3 +117,8 @@
 @media (min-width:700px) { .console .maker > .checks { display:grid; grid-template-columns:repeat(2,max-content); gap:0 40px; } }
 @media (max-width:900px) { .console .funnel td[data-label]::before { display:none !important; } }
 .console .living .layer { transform:none; }
+/* Shops that join by invite */
+.console .invite { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px 32px; align-items:start; margin-bottom:26px; padding:22px 24px; background:var(--band); border-radius:12px; } .console .invite > div { display:grid; gap:12px; justify-items:start; max-width:62ch; } .console .qr { width:176px; height:176px; border-radius:8px; }
+.console .joiners { margin-bottom:28px; } .console .joiners > ul { display:grid; gap:28px; margin-top:12px; } .console .joiners li { display:grid; grid-template-columns:minmax(220px,320px) minmax(0,1fr); gap:24px; align-items:start; } .console .joiners li > div:last-child { display:grid; gap:14px; justify-items:start; } .console .joiners h3 { font-size:20px; line-height:1.3; font-weight:600; } .console .joiners dd span { display:block; }
+.console .getting { display:grid; gap:8px; justify-items:start; margin-top:12px; } .console progress { width:min(100%,420px); height:10px; accent-color:var(--good); }
+@media (max-width:760px) { .console .invite, .console .joiners li { grid-template-columns:minmax(0,1fr); } }

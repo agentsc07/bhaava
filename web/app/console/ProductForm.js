@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Goods, GOODS } from "../scene/Goods";
-import { Checks, Pick, Wrong, useDoing } from "./parts";
+import { Checks, Pick, Wrong, useDoing, hoursOf } from "./parts";
 import { ask, useDesk } from "./Desk";
 import { LANGS, LANGUAGES, TEMPLATES } from "./patterns";
 
@@ -37,7 +37,7 @@ export default function ProductForm({ look: first = "tea", start = {}, onMade, o
         <label>When does it suit someone?<input maxLength={200} required value={form.fits} onChange={(e) => put({ fits: e.target.value })} placeholder="Tired, and wants something light without cooking" /></label>
       </div>
       <Pick label="Stall template" options={TEMPLATES.map((t) => [t.look, t.name])} value={look} onChange={(id) => { setLook(id); put({ shops: shops.filter((s) => s.look === id).map((s) => s.id) }); }} />
-      <Checks label="Which shops sell it?" options={shops.map((s) => [s.id, `${s.name.en}, open ${s.open} to ${s.close}`])} value={form.shops} onChange={(v) => put({ shops: v })} />
+      <Checks label="Which shops sell it?" options={shops.map((s) => [s.id, `${s.name.en}, ${hoursOf(s).toLowerCase()}`])} value={form.shops} onChange={(v) => put({ shops: v })} />
       <fieldset className="icons"><legend>Drawing on the counter</legend><div>{GOODS.map((id) => <label key={id}><input type="radio" name="icon" checked={form.icon === id} onChange={() => put({ icon: id })} aria-label={id.replaceAll("-", " ")} /><span><Goods id={id} size={52} /></span></label>)}</div></fieldset>
       <Wrong list={wrong} />
       <p className="row"><button className="go" disabled={Boolean(busy)}>{busy === "save" ? "Writing 12 lines" : priced ? `₹${price} is right, add this product` : "Add this product"}</button><button type="button" className="quiet" onClick={onCancel}>Cancel</button></p>

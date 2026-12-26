@@ -1,4 +1,5 @@
 import { addProduct, approve, clipIn, confirmPrice, editLine, extraProblems, lineProblems, mustMissing, overview, pauseAll, refresh, saveCampaign, setFluent, setPrice, setStock } from "../../../lib/catalogue.js";
+import { decide, recordAgain } from "../../../lib/join.js";
 import { all, batch, one, run } from "../../../lib/db.js";
 import { ASKS, LANGS, snapshot } from "../../../lib/recorder.js";
 import { TEMPLATES, fillPattern } from "../../console/patterns.js";
@@ -36,7 +37,7 @@ async function saveBrand({ brand: id, tone, never, must, sure }) {
   return { wrong: [], undone: broken.length };
 }
 async function add({ brand, look, icon, name, detail, fits, price, shops }) {
-  const template = TEMPLATES.find((t) => t.look === look), known = new Set((await all("select id from shops")).map((s) => s.id));
+  const template = TEMPLATES.find((t) => t.look === look), known = new Set((await all("select id from shops where state='live' and brand in ('', ?)", [String(brand)])).map((s) => s.id));
   const chosen = (Array.isArray(shops) ? shops : []).filter((s) => known.has(s));
   if (!template) return { wrong: ["Choose a template."] };
   if (!chosen.length) return { wrong: ["Choose at least one shop that sells it."] };
@@ -57,7 +58,7 @@ async function campaign({ campaign: c = {}, brand }) {
   if (c.id && (await one("select brand from campaigns where id=?", [String(c.id)]))?.brand !== brand) return { wrong: ["That campaign belongs to another brand."] };
   const data = await snapshot();
   return saveCampaign({ id: c.id, brand, name: String(c.name ?? "").slice(0, 80), starts: String(c.starts ?? ""), ends: String(c.ends ?? ""), budget: Number(c.budget), paused: Boolean(c.paused),
-    areas: list(c.areas).filter((a) => data.areas.some((x) => x.id === a)), shops: list(c.shops).filter((s) => data.shops.some((x) => x.id === s)), sites: list(c.sites).filter((s) => SITES.includes(s)) });
+    areas: list(c.areas).filter((a) => data.areas.some((x) => x.id === a)), shops: list(c.shops).filter((s) => data.shops.some((x) => x.id === s && x.state === "live" && (!x.brand || x.brand === brand))), sites: list(c.sites).filter((s) => SITES.includes(s)) });
 }
 
 // Everything a brand manager can do. Each one is decided here, whatever the page asked for.
@@ -81,17 +82,20 @@ const ACTIONS = {
   fluent: async ({ product, kind, lang, on }) => { await setFluent(product, kind, lang, Boolean(on)); return { wrong: [] }; },
   price: ({ product, price }) => setPrice(product, price),
   confirm: ({ product, price }) => confirmPrice(product, price),
-  stock: async ({ product, shop, on }) => {
-    if (!(await one("select 1 from shops where id=?", [String(shop)]))) return { wrong: ["That shop isn’t here."] };
+  stock: async ({ product, shop, on }, brand) => {
+    if (!(await one("select 1 from shops where id=? and state='live' and brand in ('', ?)", [String(shop), brand.id]))) return { wrong: ["That shop isn’t here."] };
     await (on ? setStock(shop, product, true) : run("delete from stock where shop=? and product=?", [shop, product]).then(refresh));
     return { wrong: [] };
   },
   active: async ({ product, on }) => { await run("update products set active=? where id=?", [on ? 1 : 0, product]); await refresh(); return { wrong: [] }; },
   retry: async ({ product }) => { await run("update recordings set status='queued', takes=0 where ref=? and live=1 and status='failed'", [product]); return { wrong: [] }; },
   pause: async ({ on }) => { await pauseAll(Boolean(on)); return { wrong: [] }; },
+  // Approving a shop that wants to join starts its recordings. Nothing plays there until all of them have passed.
+  shop: ({ shop, yes, brand }) => decide(brand, String(shop), yes === true),
+  again: async ({ shop, brand }) => { if (await one("select 1 from shops where id=? and brand=? and state='live'", [String(shop), brand])) await recordAgain(String(shop)); return { wrong: [] }; },
   brand: saveBrand, add, campaign,
 };
-const NO_PRODUCT = ["pause", "brand", "add", "campaign"];
+const NO_PRODUCT = ["pause", "brand", "add", "campaign", "shop", "again"];
 export async function act(sent) {
   const action = Object.hasOwn(ACTIONS, sent.do) && ACTIONS[sent.do];
   if (!action) return { wrong: ["The console doesn’t know that action. Reload the page."] };

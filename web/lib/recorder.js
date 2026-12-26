@@ -22,7 +22,7 @@ export async function snapshot() {
     all("select * from campaigns"), all("select * from voices"), all("select id, status from recordings where live=1"),
   ]);
   return {
-    areas: areas.map((r) => parse(r, "name")), brands: brands.map((r) => parse(r, "never", "must")), shops: shops.map((r) => parse(r, "name", "words")),
+    areas: areas.map((r) => parse(r, "name")), brands: brands.map((r) => parse(r, "never", "must")), shops: shops.map((r) => parse(r, "name", "words", ...(r.look.startsWith("{") ? ["look"] : []))),
     products: products.map((r) => parse(r, "name", "detail")), stock, lines, campaigns: campaigns.map((r) => parse(r, "areas", "shops", "sites")), voices,
     status: new Map(done.map((r) => [r.id, r.status])),
   };
@@ -51,11 +51,17 @@ export function houseClips(data, shop, own = {}) {
   const out = [], area = data.areas.find((a) => a.id === shop?.area);
   for (const lang of LANGS) {
     for (const [key, line] of Object.entries(HOUSE)) if ((line.who === "shop") === Boolean(shop) && (!Object.keys(own).length || own[line.mood])) out.push(recording("house", key, shop, line.mood, lang, line[lang], { sigh: line.opening && !own[line.mood], own: own[line.mood] }));
-    if (shop && (!Object.keys(own).length || own.gentle)) out.push(recording("distance", String(metres(area, shop)), shop, "gentle", lang, DISTANCE[lang](metres(area, shop)), { own: own.gentle }));
+    if (shop && shop.lat !== null && (!Object.keys(own).length || own.gentle)) out.push(recording("distance", String(metres(area, shop)), shop, "gentle", lang, DISTANCE[lang](metres(area, shop)), { own: own.gentle }));
     if (!shop) for (const [site, slots] of Object.entries(OPENINGS)) for (const [slot, line] of Object.entries(slots)) out.push(recording("opening", `${site}-${slot}`, null, site === "news" || slot === "day" ? "straight" : "gentle", lang, line[lang]));
   }
   return out;
 }
+
+// Everything one shop says in the voice it was given.
+export const shopClips = (data, shop, own = {}) => [...houseClips(data, shop, own), ...data.stock.filter((s) => s.shop === shop.id).flatMap(({ product: id }) => {
+  const product = data.products.find((p) => p.id === id);
+  return product && mayRecord(data, product) ? clipsFor(data, shop, product, own) : [];
+})];
 
 // Works out every clip that may be on air right now, queues the ones that do not exist yet, and takes the rest off air. Run after any change.
 export async function refresh() {
@@ -63,13 +69,7 @@ export async function refresh() {
   for (const shop of data.shops) {
     if (shop.off) continue;
     const own = ownVoices(data, shop), sets = [{}, ...(Object.keys(own).length ? [own] : [])];
-    for (const set of sets) {
-      need.push(...houseClips(data, shop, set));
-      for (const { product: id } of data.stock.filter((s) => s.shop === shop.id)) {
-        const product = data.products.find((p) => p.id === id);
-        if (product && mayRecord(data, product)) need.push(...clipsFor(data, shop, product, set));
-      }
-    }
+    for (const set of sets) need.push(...shopClips(data, shop, set));
   }
   const pick = ["id", "kind", "ref", "shop", "mood", "lang", "text", "facts", "own"];
   await batch([
@@ -98,13 +98,13 @@ async function make(row) {
 }
 
 // Records queued clips, three at a time, for up to `ms`. Safe to call from several places at once: each clip is claimed first.
-export async function work(ms = 20_000, { product } = {}) {
-  const until = Date.now() + ms;
+export async function work(ms = 20_000, { product, shop } = {}) {
+  const until = Date.now() + ms, only = product ? "and ref=?2" : shop ? "and shop=?2 and own=0" : "", about = product ?? shop;
   let stopped = null;
   await run("update recordings set status='queued' where status in ('recording', 'checking') and updated < ?", [Date.now() - 90_000]);
   async function worker() {
     while (Date.now() < until && !stopped) {
-      const row = await one(`update recordings set status='recording', updated=?1 where id = (select id from recordings where live=1 and status='queued' ${product ? "and ref=?2" : ""} order by kind='house' desc, updated limit 1) returning id, ref, shop, mood, lang, text, facts, own`, product ? [Date.now(), product] : [Date.now()]);
+      const row = await one(`update recordings set status='recording', updated=?1 where id = (select id from recordings where live=1 and status='queued' ${only} order by kind='house' desc, updated limit 1) returning id, ref, shop, mood, lang, text, facts, own`, about ? [Date.now(), about] : [Date.now()]);
       if (!row) return;
       try { await make(row); }
       catch (error) {

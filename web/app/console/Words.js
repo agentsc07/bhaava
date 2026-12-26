@@ -57,7 +57,7 @@ function Lines({ product }) {
       <div className="desk">
         <aside className="own">
           <h2>{product.state === "live" ? "Hear its own ad" : "Hear it before it goes on air"}</h2>
-          {shop ? <Living inside={inside} look={shop.look} keeper={shop.keeper} sign={shop.name[lang]} lang={lang} mood={mood} product={playing && voice.now.step >= 1 ? boardFor(product, shop, lang) : null} /> : <p className="hint">Choose a shop that sells it on the Products page.</p>}
+          {shop ? <Living inside={inside} look={shop.look} keeper={shop.keeper} sign={shop.name[lang]} brand={shop.brand && brand.name} lang={lang} mood={mood} product={playing && voice.now.step >= 1 ? boardFor(product, shop, lang) : null} /> : <p className="hint">Choose a shop that sells it on the Products page.</p>}
           {shop && <><Pick label="Ad language" options={Object.entries(LANGUAGES)} value={lang} onChange={(l) => { voice.halt(); setLang(l); }} />
             <button className="go" disabled={product.lines.length < 12} onClick={() => (playing ? voice.halt() : voice.say("ad", [clip(mood, lang), clip("offer", lang)], inside))}><Icon id={playing ? "stop" : "play"} />{playing ? (voice.now.step < 0 ? "Fetching the voice" : "Stop") : "Play the ad"}</button></>}
         </aside>

@@ -6,7 +6,9 @@ import { randomBytes } from "node:crypto";
 const TABLES = [
   "create table if not exists areas(id text primary key, name text, lat real, lng real)",
   "create table if not exists brands(id text primary key, name text, tone text, never text, must text)",
-  "create table if not exists shops(id text primary key, name text, area text, lat real, lng real, open text, close text, look text, keeper text, lang text, voice text, regular text, manner text, words text, key text, off integer default 0, own integer default 0, shown integer default 0)",
+  "create table if not exists shops(id text primary key, name text, area text, lat real, lng real, open text, close text, look text, keeper text, lang text, voice text, regular text, manner text, words text, key text, off integer default 0, own integer default 0, shown integer default 0, brand text default '', state text default 'live', made integer)",
+  // A shop that joins through a brand's invite: state is waiting, refused or live. The sample shops belong to nobody.
+  "create table if not exists invites(key text primary key, brand text, made integer, ended integer default 0)",
   "create table if not exists products(id text primary key, brand text, icon text, name text, detail text, fits text, price integer, priced integer default 0, active integer default 1)",
   "create table if not exists stock(shop text, product text, available integer default 1, primary key(shop, product))",
   // kind is offer, gentle, cheerful or straight. fluent marks a line that a fluent speaker has checked.
@@ -23,6 +25,8 @@ const TABLES = [
   "create table if not exists caps(id text primary key, n real, until integer)",
   "create table if not exists settings(key text primary key, value text)",
 ];
+// Columns added after the first version, for databases that already exist.
+const ADDED = [["shops", "brand", "text default ''"], ["shops", "state", "text default 'live'"], ["shops", "made", "integer"]];
 const j = JSON.stringify;
 
 async function seed(client) {
@@ -51,6 +55,10 @@ export function db() {
     const client = createClient(url ? { url, authToken: process.env.DATABASE_TOKEN } : { url: `file:${file}/andaaz.db` });
     if (!url) await client.execute("pragma journal_mode=wal").then(() => client.execute("pragma busy_timeout=5000"));
     await client.batch(TABLES, "write");
+    for (const [table, column, kind] of ADDED) {
+      const has = (await client.execute(`select 1 from pragma_table_info('${table}') where name='${column}'`)).rows.length;
+      if (!has) await client.execute(`alter table ${table} add column ${column} ${kind}`).catch((error) => { if (!/duplicate column/i.test(error.message)) throw error; }); // another copy of the server got there first
+    }
     if (!(await client.execute("select 1 from settings where key='seeded'")).rows.length) await seed(client);
     return client;
   })().catch((error) => { ready = null; throw error; }));

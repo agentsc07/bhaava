@@ -45,8 +45,9 @@ export function useDoing() {
   return { busy, wrong, run, setWrong };
 }
 
-export function Living({ look, keeper, sign, lang, mood, product, inside }) {
-  return <div className="living" ref={inside} lang={lang}><div><Stall look={look} keeper={keeper} signText={sign} lang={lang} scene={mood} product={product} /></div></div>;
+export const hoursOf = (shop) => (shop.close === "24:00" ? "Open all night" : `${shop.open} to ${shop.close}`);
+export function Living({ look, keeper, sign, lang, mood, product, inside, brand }) {
+  return <div className="living" ref={inside} lang={lang}><div><Stall look={look} keeper={keeper} signText={sign} lang={lang} scene={mood} product={product} brand={brand} /></div></div>;
 }
 export const boardFor = (product, shop, lang) => ({ icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang]] });
 const stallIn = (ref) => ref.current?.querySelector(".stall");

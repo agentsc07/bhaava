@@ -9,10 +9,11 @@ export const BRANDS = [
   { id: "ghar-jaisa", name: "Ghar Jaisa", tone: "Homely and plain. Says what it is and how long it takes.", never: ["homemade", "like your mother’s", "fresh from the farm"], must: [] },
 ];
 const all = ["music", "story", "video", "news"];
+// One shop in each area is open all night, with something small and warm to suggest.
 export const SHOPS = [
   { id: "chai-adda", name: L("Chai Adda", "चाय अड्डा", "చాయ్ అడ్డా"), area: "madhapur", lat: 17.4519, lng: 78.3933, open: "06:00", close: "23:30", look: "tea", keeper: "woman", lang: "hi", voice: "roopa_hi_narration", regular: "chai-bun", manner: "Easy-going and teasing, talks like an old friend", words: ["boss"] },
-  { id: "lakshmi", name: L("Lakshmi Stores", "लक्ष्मी स्टोर्स", "లక్ష్మీ స్టోర్స్"), area: "madhapur", lat: 17.4441, lng: 78.3951, open: "07:00", close: "23:30", look: "grocery", keeper: "woman", lang: "te", voice: "simran_hi_conversation", regular: "namkeen", manner: "Motherly, calm and practical, few words", words: [] },
-  { id: "rasoi", name: L("Amma Rasoi", "अम्मा रसोई", "అమ్మ రసోయి"), area: "indiranagar", lat: 12.9811, lng: 77.6466, open: "08:00", close: "23:30", look: "restaurant", keeper: "man", lang: "hi", voice: "mohit_hi_conversational", regular: "curd-rice", manner: "Hearty and generous, a cook who loves feeding people", words: ["bhai"] },
+  { id: "lakshmi", name: L("Lakshmi Stores", "लक्ष्मी स्टोर्स", "లక్ష్మీ స్టోర్స్"), area: "madhapur", lat: 17.4441, lng: 78.3951, open: "00:00", close: "24:00", look: "grocery", keeper: "woman", lang: "te", voice: "simran_hi_conversation", regular: "namkeen", manner: "Motherly, calm and practical, few words", words: [] },
+  { id: "rasoi", name: L("Amma Rasoi", "अम्मा रसोई", "అమ్మ రసోయి"), area: "indiranagar", lat: 12.9811, lng: 77.6466, open: "00:00", close: "24:00", look: "restaurant", keeper: "man", lang: "hi", voice: "mohit_hi_conversational", regular: "curd-rice", manner: "Hearty and generous, a cook who loves feeding people", words: ["bhai"] },
   { id: "gulab", name: L("Gulab Mithai Ghar", "गुलाब मिठाई घर", "గులాబ్ మిఠాయి ఘర్"), area: "indiranagar", lat: 12.9748, lng: 77.6381, open: "09:00", close: "23:30", look: "sweets", keeper: "man", lang: "en", voice: "dev_en_conversational", regular: "gulab-jamun", manner: "Bright and a little theatrical, enjoys good news", words: [] },
 ];
 // when: how Prism recognises a fit. offer: the locked words, {price} and {shop} filled by code. asks: one per mood.
@@ -67,7 +68,7 @@ export const PRODUCTS = [
     L("Namkeen mix, one big packet, {price}, from {shop}.", "नमकीन मिक्स, एक बड़ा पैकेट, {price}, {shop} से।", "నమ్కీన్ మిక్స్, ఒక పెద్ద ప్యాకెట్, {price}, {shop} నుంచి."),
     L("Something to munch? Namkeen, maybe?", "कुछ चटपटा? नमकीन बताएँ?", "ఏదైనా కారంగా? నమ్కీన్ చెప్పమంటారా?"), L("You need namkeen for this! Shall I tell you?", "इसके साथ तो नमकीन चाहिए! बताएँ?", "దీనితో నమ్కీన్ ఉండాల్సిందే! చెప్పమంటారా?"), L("Namkeen, one big packet. Want the details?", "नमकीन, एक बड़ा पैकेट। सुनेंगे?", "నమ్కీన్, ఒక పెద్ద ప్యాకెట్. వింటారా?")),
 ];
-export const STOCK = { "chai-adda": ["chai-bun", "ginger-tea", "pakoda", "cold-coffee"], lakshmi: ["dal-makhani", "khichdi", "nimbu-soda", "namkeen"], rasoi: ["dal-makhani", "curd-rice", "biryani", "chai-bun"], gulab: ["kaju-katli", "gulab-jamun", "namkeen", "ginger-tea"] };
+export const STOCK = { "chai-adda": ["chai-bun", "ginger-tea", "pakoda", "cold-coffee"], lakshmi: ["dal-makhani", "khichdi", "nimbu-soda", "namkeen", "cold-coffee"], rasoi: ["dal-makhani", "curd-rice", "biryani", "chai-bun", "khichdi", "cold-coffee"], gulab: ["kaju-katli", "gulab-jamun", "namkeen", "ginger-tea"] };
 export const CAMPAIGNS = [
   { id: "winter-evenings", brand: "chai-adda", name: "Winter evenings", areas: ["madhapur", "indiranagar"], shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends: "2027-02-28", budget: 5000 },
   { id: "easy-dinners", brand: "ghar-jaisa", name: "Easy dinners and good news", areas: ["madhapur", "indiranagar"], shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends: "2027-02-28", budget: 8000 },

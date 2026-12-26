@@ -1,13 +1,16 @@
 import { all, batch, india, one, run, setting } from "./db.js";
 import { ASKS, LANGS, clipsFor, houseClips, mayRecord, ownVoices, refresh, snapshot } from "./recorder.js";
 import { paused } from "./meter.js";
+import { standing } from "./join.js";
 import { likeness } from "./speech.js";
 
 // ---- What may play ----
 // A product is on air at a shop only when its price is confirmed, all its lines are approved, and every clip in every language has passed its check.
 export function onAir(data, shop, product) {
-  return !shop.off && mayRecord(data, product) && clipsFor(data, shop, product).every((c) => data.status.get(c.id) === "ready");
+  // A shop that joined a brand also waits for its own small talk.
+  return !shop.off && mayRecord(data, product) && [...clipsFor(data, shop, product), ...(shop.brand ? houseClips(data, shop) : [])].every((c) => data.status.get(c.id) === "ready");
 }
+export const mayApprove = mayRecord;
 // Finds the clip for a line: the shopkeeper's own voice if that clip passed, otherwise the default voice.
 export function clipIn(data, shop, kind, ref, mood, lang) {
   const product = data.products.find((p) => p.id === ref), set = (own) => (kind === "ask" || kind === "offer" ? clipsFor(data, shop, product, own) : houseClips(data, shop, own));
@@ -16,7 +19,8 @@ export function clipIn(data, shop, kind, ref, mood, lang) {
   const best = mine && data.status.get(mine.id) === "ready" ? mine : usual;
   return best && { text: best.text, clip: data.status.get(best.id) === "ready" ? best.id : null, ref: best.ref };
 }
-export function isOpen(shop, time) { return shop.open <= time && time < shop.close; }
+// Some shops close after midnight. Open all night is 00:00 to 24:00.
+export function isOpen({ open, close }, time) { return open < close ? open <= time && time < close : time >= open || time < close; }
 export const running = (c, { site, area, shop, day }) => !c.paused && c.starts <= day && day <= c.ends && c.spent < c.budget && c.sites.includes(site) && c.areas.includes(area) && c.shops.includes(shop);
 
 // What could be shown to someone in this area, on this kind of site, right now. Money only decides whether something is on this list.
@@ -130,13 +134,15 @@ export const pauseAll = (on) => setting("paused", on ? "1" : "0");
 export async function overview() {
   const data = await snapshot(), recordings = await all("select id, kind, ref, shop, mood, lang, text, own, status, heard, error, takes from recordings where live=1 and kind in ('ask', 'offer')");
   const products = data.products.map((product) => {
-    const lines = data.lines.filter((l) => l.product === product.id), shops = data.shops.filter((s) => data.stock.some((x) => x.shop === s.id && x.product === product.id)), mine = recordings.filter((r) => r.ref === product.id && !r.own);
+    const lines = data.lines.filter((l) => l.product === product.id), shops = data.shops.filter((s) => s.state === "live" && data.stock.some((x) => x.shop === s.id && x.product === product.id));
+    // A shop that has just joined records on its own, so it never makes a product that is already on air look off air.
+    const every = recordings.filter((r) => r.ref === product.id && !r.own), older = every.filter((r) => !data.shops.find((s) => s.id === r.shop)?.brand), mine = older.length ? older : every;
     const count = (status) => mine.filter((r) => status.includes(r.status)).length;
     const progress = { total: mine.length, ready: count(["ready"]), failed: count(["failed"]), byLang: Object.fromEntries(LANGS.map((l) => { const some = mine.filter((r) => r.lang === l); return [l, { total: some.length, ready: some.filter((r) => r.status === "ready").length }]; })) };
     const missing = LANGS.length * (ASKS.length + 1) - lines.length, drafts = lines.filter((l) => l.status === "draft").length;
     const state = !product.active ? "off" : !product.priced ? "price" : missing ? "words" : drafts ? "approval" : !shops.length ? "shops" : progress.failed ? "failed" : progress.ready < progress.total || !progress.total ? "recording" : "live";
     return { ...product, lines, shops: shops.map((s) => s.id), progress, state };
   });
-  return { ...data, status: undefined, voices: undefined, shops: data.shops.map(({ key, ...s }) => s), products, recordings, paused: await paused() };
+  return { ...data, status: undefined, voices: undefined, shops: data.shops.map(({ key, ...s }) => ({ ...s, ...(s.brand && { standing: standing(data, s) }) })), products, recordings, paused: await paused() };
 }
 export { refresh };

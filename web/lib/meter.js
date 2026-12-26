@@ -3,7 +3,7 @@ import { all, india, one, run, setting } from "./db.js";
 
 // Sarvam's listed pay-as-you-go prices in rupees, December 2026. The voice model has no listed price yet, so its cost uses
 // the highest listed speech price. Everything built on these is an estimate.
-export const PRICES = { listen: 0.49 / 60, speak: 3 / 1000, clone: 2 / 1000, prism: 4 / 1e6, write: 10 / 1e6, written: 25 / 1e6, read: 1 };
+export const PRICES = { listen: 0.49 / 60, speak: 3 / 1000, clone: 2 / 1000, prism: 4 / 1e6, write: 10 / 1e6, written: 25 / 1e6, read: 1, clef: 20 / 1e6 };
 
 // job: "ad" for what a viewer's answer costs, "make" for recording and setup done ahead of time.
 export async function spend(job, what, units) {
@@ -28,6 +28,7 @@ const LIMITS = {
   recording: [Number(process.env.ANDAAZ_RECORDING_CAP) || 40_000, DAY], // characters
   cloning: [Number(process.env.ANDAAZ_CLONING_CAP) || 24, DAY], // new voices
   reading: [Number(process.env.ANDAAZ_READING_CAP) || 40, DAY], // price-list photos and drafting jobs
+  joining: [Number(process.env.ANDAAZ_JOINING_CAP) || 200, DAY], // photos, descriptions and names from shops that want to join
   login: [10, 10 * MINUTE],
 };
 export async function take(kind, amount = 1, who = "", now = Date.now()) {

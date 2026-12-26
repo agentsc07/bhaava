@@ -36,22 +36,22 @@ export default function Desk({ children }) {
   useEffect(() => { load(); try { const kept = localStorage.getItem("andaaz-brand"); if (kept) choose(kept); } catch { /* private window */ } }, [load]);
 
   // Nothing records in the background: while someone is looking, this asks for the next few clips again and again.
-  const waiting = data?.products.find((p) => p.brand === brand && p.state === "recording")?.id;
+  const waiting = data?.products.find((p) => p.brand === brand && p.state === "recording")?.id, joining = data?.shops.find((s) => s.brand === brand && s.standing.state === "recording" && s.standing.ready + s.standing.failed < s.standing.total)?.id;
   useEffect(() => {
-    if (!waiting) return;
+    if (!waiting && !joining) return;
     let on = true;
     const look = setInterval(load, 1400);
     (async () => {
       while (on) {
         let stopped = null;
-        try { stopped = (await ask("/work", { product: waiting })).stopped; } catch (error) { stopped = error.message; }
+        try { stopped = (await ask("/work", waiting ? { product: waiting } : { shop: joining })).stopped; } catch (error) { stopped = error.message; }
         if (!on) return;
         setHeld(stopped); load();
         await new Promise((r) => setTimeout(r, stopped ? 20_000 : 400));
       }
     })();
     return () => { on = false; clearInterval(look); };
-  }, [waiting, load]);
+  }, [waiting, joining, load]);
 
   // On a phone the page names scroll sideways; keep the current one in view.
   useEffect(() => { document.querySelector(".console > nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [at]);
@@ -75,7 +75,7 @@ export default function Desk({ children }) {
         <p>Brands, shops and products here are invented.</p></nav>
       <main id="work">
         {trouble && <p className="note bad" role="alert"><Icon id="alert" />{trouble} <button className="link" onClick={load}>Try again</button></p>}
-        {data ? <Shared.Provider value={{ data, brand: mine, products: data.products.filter((p) => p.brand === mine.id), shops: data.shops, act, load, held }}>{children}</Shared.Provider>
+        {data ? <Shared.Provider value={{ data, brand: mine, products: data.products.filter((p) => p.brand === mine.id), shops: data.shops.filter((s) => s.state === "live" && (!s.brand || s.brand === mine.id)), act, load, held }}>{children}</Shared.Provider>
           : !trouble && <div className="wait" aria-label="Loading"><i /><i /><i /></div>}
       </main>
     </div>

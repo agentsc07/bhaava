@@ -242,6 +242,6 @@ export async function forget(shop) {
   return sweep(shop.id);
 }
 export async function goBack(shop) {
-  await run("update shops set off=0 where id=?", [shop.id]);
+  await run("update shops set off=0 where id=? and state='live'", [shop.id]);
   await refresh();
 }
