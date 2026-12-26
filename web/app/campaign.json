@@ -1,283 +1,841 @@
 {
-  "status": "draft: waiting for the brand to approve the wording",
-  "brand": "Chai Adda",
-  "voice": "roopa_hi_narration",
-  "language": "en-IN",
-  "facts": {
+ "voice": "roopa_hi_narration",
+ "note": "Every line about the brand is chosen from here, never written live. Topics choose only the cup line and the reason shown. A lead-in comes before the offer and never changes it. Comfort uses approved words only.",
+ "deliveries": {
+  "gentle": {
+   "delivery": {
+    "tag": "",
+    "pace": 0.82,
+    "loudness": 0.55,
+    "pitch": -0.05
+   },
+   "offer_delivery": {
+    "tag": "",
+    "pace": 0.82,
+    "loudness": 0.55,
+    "pitch": -0.05
+   }
+  },
+  "cheerful": {
+   "delivery": {
+    "tag": "<happy>",
+    "pace": 1.05,
+    "loudness": 1.0
+   },
+   "offer_delivery": {
+    "tag": "<happy>[LAUGH] ",
+    "pace": 1.05
+   }
+  },
+  "straight": {
+   "delivery": {
+    "tag": "",
+    "pace": 1.2
+   },
+   "offer_delivery": {
+    "tag": "",
+    "pace": 1.2
+   }
+  },
+  "comfort": {
+   "delivery": {
+    "tag": "",
+    "pace": 0.85,
+    "loudness": 0.85,
+    "pitch": -0.08
+   },
+   "opening_delivery": {
+    "tag": "[SIGH] ",
+    "pace": 0.88,
+    "pitch": -0.08
+   },
+   "offer_delivery": {
+    "tag": "",
+    "pace": 0.85,
+    "loudness": 0.85,
+    "pitch": -0.08
+   }
+  }
+ },
+ "topics": {
+  "friends": "with friends, family, classmates or a group of people right now",
+  "work": "office, a boss, meetings, study, college or exams",
+  "travel": "traffic, a commute, a bus, train, metro or a journey",
+  "celebration": "good news: a win, a result, a new job, a birthday or a festival",
+  "weather": "rain, cold, heat or the weather"
+ },
+ "comforts": {
+  "home": "missing home, family or someone, or feeling lonely",
+  "hurt": "someone was unkind, shouted, left them out, or let them down",
+  "setback": "something they tried did not work out, such as a result, an interview or a plan"
+ },
+ "languages": {
+  "en": {
+   "name": "English",
+   "code": "en-IN",
+   "status": "draft: waiting for the brand to approve the wording",
+   "facts": {
     "brand": [
-      "chai adda",
-      "chai ada",
-      "chaiadda",
-      "chai addas"
+     "chai adda",
+     "chai ada",
+     "chaiadda",
+     "chai addas"
     ],
     "items": [
-      "masala chai and bun mas",
-      "masala chai and bun mus",
-      "masala chai & bun mas",
-      "masala chai and bun masca",
-      "masala chai and bun maska",
-      "masala chai and bun masaka",
-      "masala chai and bun muska"
+     "masala chai and bun mas",
+     "masala chai and bun mus",
+     "masala chai & bun mas",
+     "masala chai and bun masca",
+     "masala chai and bun maska",
+     "masala chai and bun masaka",
+     "masala chai and bun muska"
     ],
     "price": [
-      "79",
-      "seventy nine"
+     "79",
+     "seventy nine"
     ],
     "days": [
-      "every day",
-      "everyday"
+     "every day",
+     "everyday"
     ],
     "ends": [
-      "till 9 at night",
-      "till 9 pm",
-      "till nine at night",
-      "till nine pm",
-      "until 9 at night",
-      "until 9 pm",
-      "until nine at night",
-      "until nine pm",
-      "til 9 at night",
-      "til 9 pm",
-      "til nine at night",
-      "til nine pm",
-      "till 9 00 at night",
-      "till 9 00 pm"
+     "till 9 at night",
+     "till 9 pm",
+     "till nine at night",
+     "till nine pm",
+     "until 9 at night",
+     "until 9 pm",
+     "until nine at night",
+     "until nine pm",
+     "til 9 at night",
+     "til 9 pm",
+     "til nine at night",
+     "til nine pm",
+     "till 9 00 at night",
+     "till 9 00 pm"
     ]
-  },
-  "invite": "A chai stall wants a word.",
-  "question": "Hey. How’s your day been?",
-  "offer": "Masala chai and bun maska at Chai Adda, seventy-nine rupees, every day till nine at night.",
-  "goodbye": "Nothing to sell, then. Take care of yourself.",
-  "ended": "This ad ended early. The rest of the time is yours.",
-  "leave": "I can’t do ads today",
-  "moods": {
+   },
+   "sign": "Chai Adda",
+   "board": [
+    "Masala chai",
+    "+ bun maska",
+    "every day",
+    "till 9 at night"
+   ],
+   "invite": "A chai stall wants a word.",
+   "question": "Hey. How’s your day been?",
+   "offer": "Masala chai and bun maska at Chai Adda, seventy-nine rupees, every day till nine at night.",
+   "goodbye": "Nothing to sell, then. Take care of yourself.",
+   "ended": "This ad ended early. The rest of the time is yours.",
+   "leave": "I can’t do ads today",
+   "moods": {
     "gentle": {
-      "tap": "Long day, I’m tired",
-      "why": "You said you were tired, so we spoke softly.",
-      "delivery": {
-        "tag": "",
-        "pace": 0.82,
-        "loudness": 0.55,
-        "pitch": -0.05
-      },
-      "openings": [
-        "Long day, hmm?",
-        "Sounds like today took it out of you.",
-        "That’s a lot for one day."
-      ],
-      "asks": [
-        "Want the chai offer, or shall I leave you be?",
-        "There’s a small chai offer. Shall I tell you, or let you rest?"
-      ],
-      "closings": [
-        "That’s all. Rest easy.",
-        "That’s it. Take it slow."
-      ],
-      "offer_delivery": {
-        "tag": "",
-        "pace": 0.82,
-        "loudness": 0.55,
-        "pitch": -0.05
-      }
+     "tap": "Long day, I’m tired",
+     "why": "You said you were tired, so we spoke softly.",
+     "openings": [
+      "Long day, hmm?",
+      "Sounds like today took it out of you.",
+      "That’s a lot for one day."
+     ],
+     "asks": [
+      "Want the chai offer, or shall I leave you be?",
+      "There’s a small chai offer. Shall I tell you, or let you rest?"
+     ],
+     "closings": [
+      "That’s all. Rest easy.",
+      "That’s it. Take it slow."
+     ]
     },
     "cheerful": {
-      "tap": "Out with friends!",
-      "why": "You said it was a good day, so we joined in.",
-      "delivery": {
-        "tag": "<happy>",
-        "pace": 1.05,
-        "loudness": 1.0
-      },
-      "openings": [
-        "Now that’s a good day!",
-        "Oh, I like the sound of that!",
-        "Ha! Somebody’s having fun."
-      ],
-      "asks": [
-        "Want to hear today’s chai offer?",
-        "Got a second for a chai offer?"
-      ],
-      "closings": [
-        "That’s it! Have fun.",
-        "Okay, back to the good stuff!"
-      ],
-      "offer_delivery": {
-        "tag": "<happy>[LAUGH] ",
-        "pace": 1.05
-      }
+     "tap": "Out with friends!",
+     "why": "You said it was a good day, so we joined in.",
+     "openings": [
+      "Now that’s a good day!",
+      "Oh, I like the sound of that!",
+      "Ha! Somebody’s having fun."
+     ],
+     "asks": [
+      "Want to hear today’s chai offer?",
+      "Got a second for a chai offer?"
+     ],
+     "closings": [
+      "That’s it! Have fun.",
+      "Okay, back to the good stuff!"
+     ]
     },
     "straight": {
-      "tap": "Busy, just tell me",
-      "why": "You said you were busy, so we kept it short.",
-      "delivery": {
-        "tag": "",
-        "pace": 1.2
-      },
-      "openings": [
-        "Quick one.",
-        "Got it. I’ll be brief.",
-        "Okay, the short version."
-      ],
-      "asks": [
-        "Want the chai offer, yes or no?",
-        "One chai offer. Want it?"
-      ],
-      "closings": [
-        "That’s it. Bye.",
-        "Done. Back to your day."
-      ],
-      "offer_delivery": {
-        "tag": "",
-        "pace": 1.2
-      }
+     "tap": "Busy, just tell me",
+     "why": "You said you were busy, so we kept it short.",
+     "openings": [
+      "Quick one.",
+      "Got it. I’ll be brief.",
+      "Okay, the short version."
+     ],
+     "asks": [
+      "Want the chai offer, yes or no?",
+      "One chai offer. Want it?"
+     ],
+     "closings": [
+      "That’s it. Bye.",
+      "Done. Back to your day."
+     ]
     },
     "comfort": {
-      "tap": "It’s been a sad day",
-      "why": "You said it was a hard day, so we asked first.",
-      "delivery": {
-        "tag": "",
-        "pace": 0.85,
-        "loudness": 0.85,
-        "pitch": -0.08
-      },
-      "openings": [
-        "That sounds like a heavy day. No rush here.",
-        "I’m sorry today was hard. Take your time.",
-        "Some days are just heavy. You don’t have to say more."
-      ],
-      "asks": [
-        "I have a chai offer. Want to hear it, or shall I just leave the light on?",
-        "There’s a chai offer, only if you want it. Shall I say it, or stay quiet?"
-      ],
-      "closings": [
-        "That’s all. Go gently.",
-        "That’s everything. Take care of yourself."
-      ],
-      "opening_delivery": {
-        "tag": "[SIGH] ",
-        "pace": 0.88,
-        "pitch": -0.08
-      },
-      "offer_delivery": {
-        "tag": "",
-        "pace": 0.85,
-        "loudness": 0.85,
-        "pitch": -0.08
-      }
+     "tap": "It’s been a sad day",
+     "why": "You said it was a hard day, so we asked first.",
+     "openings": [
+      "That sounds like a heavy day. No rush here.",
+      "I’m sorry today was hard. Take your time.",
+      "Some days are just heavy. You don’t have to say more."
+     ],
+     "asks": [
+      "I have a chai offer. Want to hear it, or shall I just leave the light on?",
+      "There’s a chai offer, only if you want it. Shall I say it, or stay quiet?"
+     ],
+     "closings": [
+      "That’s all. Go gently.",
+      "That’s everything. Take care of yourself."
+     ]
     }
-  },
-  "topics": {
+   },
+   "cup": {
+    "gentle": [
+     "Sit, {name}.",
+     "Sit."
+    ],
+    "cheerful": [
+     "Good to see you, {name}.",
+     "Good to see you."
+    ],
+    "straight": [
+     "{name}. 2 min.",
+     "2 min."
+    ],
+    "comfort": [
+     "No rush, {name}.",
+     "No rush."
+    ]
+   },
+   "topics": {
     "friends": {
-      "when": "with friends, family, classmates or a group of people right now",
-      "why": "You mentioned your people.",
-      "cup": "Good company."
+     "why": "You mentioned your people.",
+     "cup": "Good company."
     },
     "work": {
-      "when": "office, a boss, meetings, study, college or exams",
-      "why": "You mentioned work or studies.",
-      "cup": "Break time."
+     "why": "You mentioned work or studies.",
+     "cup": "Break time."
     },
     "travel": {
-      "when": "traffic, a commute, a bus, train, metro or a journey",
-      "why": "You mentioned the journey.",
-      "cup": "You made it."
+     "why": "You mentioned the journey.",
+     "cup": "You made it."
     },
     "celebration": {
-      "when": "good news: a win, a result, a new job, a birthday or a festival",
-      "why": "You mentioned good news.",
-      "cup": "Cheers to that."
+     "why": "You mentioned good news.",
+     "cup": "Cheers to that."
     },
     "weather": {
-      "when": "rain, cold, heat or the weather",
-      "why": "You mentioned the weather.",
-      "cup": "Come, sit."
+     "why": "You mentioned the weather.",
+     "cup": "Come, sit."
     }
-  },
-  "topic_note": "Topics choose the cup line and the reason shown. They never change the question or the offer. Comfort never uses live lines: a sad person hears only approved words.",
-  "live": {
-    "examples": [
-      [
-        "I finished my exams and I’m dead",
-        "Exams over? No wonder you’re wiped out."
-      ],
-      [
-        "Meeting my school gang after ages!",
-        "Oh, the whole gang! That’s going to be loud."
-      ],
-      [
-        "Stuck at Silk Board, quickly tell",
-        "Silk Board. Say no more."
-      ],
-      [
-        "I miss my mom",
-        "Missing mom hits hard some days."
-      ],
-      [
-        "ఆఫీస్ లో చాలా పని",
-        "All that office work, uff."
-      ],
-      [
-        "we won the finals",
-        "You won the finals! Look at you!"
-      ],
-      [
-        "nothing much, just normal",
-        "Normal is good. I’ll take normal."
-      ],
-      [
-        "my manager screamed at me",
-        "In front of you like that? That’s rough."
-      ],
-      [
-        "caught in the rain, fully wet",
-        "Full soaking, huh. Classic."
-      ],
-      [
-        "out with my cousins after two years",
-        "Two years! You lot must have so much gossip."
-      ],
-      [
-        "train is late by three hours",
-        "Three hours on a platform. Uff."
-      ]
-    ]
-  },
-  "lives": {
+   },
+   "lives": {
     "student": {
-      "label": "I’m studying",
-      "question": "Hey. How was class today?"
+     "label": "I’m studying",
+     "question": "Hey. How was class today?"
     },
     "work": {
-      "label": "I’m working",
-      "question": "Hey. How was work today?"
+     "label": "I’m working",
+     "question": "Hey. How was work today?"
     },
     "home": {
-      "label": "I’m at home",
-      "question": "Hey. How’s everything at home today?"
+     "label": "I’m at home",
+     "question": "Hey. How’s everything at home today?"
     }
-  },
-  "comforts": {
+   },
+   "comforts": {
     "home": {
-      "when": "missing home, family or someone, or feeling lonely",
-      "why": "You said you were missing someone or somewhere.",
-      "opening": "Missing your people is hard. No rush here."
+     "why": "You said you were missing someone or somewhere.",
+     "opening": "Missing your people is hard. No rush here."
     },
     "hurt": {
-      "when": "someone was unkind, shouted, left them out, or let them down",
-      "why": "You said someone hurt you.",
-      "opening": "That wasn’t fair on you. No rush here."
+     "why": "You said someone hurt you.",
+     "opening": "That wasn’t fair on you. No rush here."
     },
     "setback": {
-      "when": "something they tried did not work out, such as a result, an interview or a plan",
-      "why": "You said something didn’t work out.",
-      "opening": "You tried, and that counts. No rush here."
+     "why": "You said something didn’t work out.",
+     "opening": "You tried, and that counts. No rush here."
     }
-  },
-  "leads": {
+   },
+   "leads": {
     "student": "Class done for the day?",
     "work": "Heading home from work?",
     "home": "Stepping out for a bit?",
     "none": "One chai offer, then."
+   },
+   "ui": {
+    "talk": "Tap to talk",
+    "answer": "Say yes or no",
+    "listening": "Listening. Tap when you’re done",
+    "thinking": "One moment",
+    "yes": "Yes, tell me",
+    "no": "No, leave me be",
+    "why": "Why this ad?",
+    "unsaid": "You didn’t say, so we kept it plain.",
+    "unchanged": "Price unchanged.",
+    "ai": "AI voice.",
+    "live": "Our first line was written for you.",
+    "back": {
+     "music": "Back to your music",
+     "story": "Back to your story",
+     "video": "Back to your video"
+    },
+    "hear": "Hear it",
+    "silent": "Go silent",
+    "label": {
+     "voice": "Ad, AI voice",
+     "silent": "Ad, made with AI",
+     "ended": "Ad ended"
+    },
+    "type": "Say it your way",
+    "send": "Send",
+    "care": [
+     "You matter more than any ad.",
+     "If you’re in danger or thinking of hurting yourself, please talk to someone now. These numbers are for India.",
+     "Call Tele-MANAS, 14416",
+     "Emergency, 112",
+     "Find help in another country"
+    ]
+   },
+   "examples": [
+    [
+     "I finished my exams and I’m dead",
+     "Exams over? No wonder you’re wiped out."
+    ],
+    [
+     "Meeting my school gang after ages!",
+     "Oh, the whole gang! That’s going to be loud."
+    ],
+    [
+     "Stuck at Silk Board, quickly tell",
+     "Silk Board. Say no more."
+    ],
+    [
+     "I miss my mom",
+     "Missing mom hits hard some days."
+    ],
+    [
+     "ఆఫీస్ లో చాలా పని",
+     "All that office work, uff."
+    ],
+    [
+     "we won the finals",
+     "You won the finals! Look at you!"
+    ],
+    [
+     "nothing much, just normal",
+     "Normal is good. I’ll take normal."
+    ],
+    [
+     "my manager screamed at me",
+     "In front of you like that? That’s rough."
+    ],
+    [
+     "caught in the rain, fully wet",
+     "Full soaking, huh. Classic."
+    ],
+    [
+     "out with my cousins after two years",
+     "Two years! You lot must have so much gossip."
+    ],
+    [
+     "train is late by three hours",
+     "Three hours on a platform. Uff."
+    ]
+   ]
   },
-  "lead_note": "A lead-in comes before the offer and never changes it. Comfort always uses the one for no profile."
+  "hi": {
+   "name": "Hindi",
+   "code": "hi-IN",
+   "status": "draft: waiting for a fluent speaker to check, then for the brand to approve",
+   "facts": {
+    "brand": [
+     "चाय अड्डा",
+     "चाय अड्डे",
+     "चायअड्डा"
+    ],
+    "items": [
+     "मसाला चाय और बन मस्का",
+     "मसाला चाय और बनमस्का",
+     "मसाला चाय और बन मसका"
+    ],
+    "price": [
+     "79",
+     "उन्यासी",
+     "उनासी",
+     "उन्नासी"
+    ],
+    "days": [
+     "रोज"
+    ],
+    "ends": [
+     "रात 9 बजे तक",
+     "रात नौ बजे तक",
+     "रात 9 00 बजे तक"
+    ]
+   },
+   "sign": "चाय अड्डा",
+   "board": [
+    "मसाला चाय",
+    "+ बन मस्का",
+    "रोज़",
+    "रात 9 बजे तक"
+   ],
+   "invite": "एक चाय की दुकान कुछ कहना चाहती है।",
+   "question": "अरे, कैसा रहा आज का दिन?",
+   "offer": "चाय अड्डा पर मसाला चाय और बन मस्का, उन्यासी रुपये, रोज़ रात नौ बजे तक।",
+   "goodbye": "तो फिर आज कुछ नहीं बेचेंगे। अपना ख़याल रखिए।",
+   "ended": "यह विज्ञापन यहीं ख़त्म हुआ। बाक़ी समय आपका।",
+   "leave": "आज विज्ञापन नहीं",
+   "moods": {
+    "gentle": {
+     "tap": "लंबा दिन था, थकान है",
+     "why": "आपने कहा कि आप थके हुए हैं, इसलिए हमने धीरे से बात की।",
+     "openings": [
+      "लंबा दिन था, है ना?"
+     ],
+     "asks": [
+      "चाय का ऑफ़र सुनाऊँ, या आपको आराम करने दूँ?"
+     ],
+     "closings": [
+      "बस इतना ही। आराम कीजिए।"
+     ]
+    },
+    "cheerful": {
+     "tap": "दोस्तों के साथ हूँ!",
+     "why": "आपने कहा दिन अच्छा रहा, तो हम भी ख़ुश हो गए।",
+     "openings": [
+      "वाह, आज का दिन तो मस्त है!"
+     ],
+     "asks": [
+      "आज का चाय ऑफ़र सुनेंगे?"
+     ],
+     "closings": [
+      "बस! मज़े कीजिए।"
+     ]
+    },
+    "straight": {
+     "tap": "जल्दी है, बस बताइए",
+     "why": "आपको जल्दी थी, इसलिए हमने बात छोटी रखी।",
+     "openings": [
+      "बस एक छोटी सी बात।"
+     ],
+     "asks": [
+      "चाय का ऑफ़र सुनेंगे? हाँ या ना?"
+     ],
+     "closings": [
+      "बस, हो गया।"
+     ]
+    },
+    "comfort": {
+     "tap": "आज मन उदास है",
+     "why": "आपने कहा दिन मुश्किल था, इसलिए हमने पहले पूछा।",
+     "openings": [
+      "आज का दिन भारी लग रहा है। कोई जल्दी नहीं।"
+     ],
+     "asks": [
+      "चाय का एक ऑफ़र है। सुनाऊँ, या बस बत्ती जलती छोड़ दूँ?"
+     ],
+     "closings": [
+      "बस इतना ही। अपना ख़याल रखिए।"
+     ]
+    }
+   },
+   "cup": {
+    "gentle": [
+     "बैठिए, {name}।",
+     "बैठिए।"
+    ],
+    "cheerful": [
+     "अच्छा लगा मिलकर, {name}।",
+     "अच्छा लगा मिलकर।"
+    ],
+    "straight": [
+     "{name}। 2 मिनट।",
+     "2 मिनट।"
+    ],
+    "comfort": [
+     "आराम से, {name}।",
+     "आराम से।"
+    ]
+   },
+   "topics": {
+    "friends": {
+     "why": "आपने अपनों का ज़िक्र किया।",
+     "cup": "अच्छी संगत।"
+    },
+    "work": {
+     "why": "आपने काम या पढ़ाई का ज़िक्र किया।",
+     "cup": "थोड़ा ब्रेक।"
+    },
+    "travel": {
+     "why": "आपने सफ़र का ज़िक्र किया।",
+     "cup": "आ गए आप।"
+    },
+    "celebration": {
+     "why": "आपने ख़ुशख़बरी बताई।",
+     "cup": "क्या बात है!"
+    },
+    "weather": {
+     "why": "आपने मौसम का ज़िक्र किया।",
+     "cup": "आइए, बैठिए।"
+    }
+   },
+   "lives": {
+    "student": {
+     "label": "पढ़ाई करते हैं",
+     "question": "अरे, आज क्लास कैसी रही?"
+    },
+    "work": {
+     "label": "काम करते हैं",
+     "question": "अरे, आज काम कैसा रहा?"
+    },
+    "home": {
+     "label": "घर पर रहते हैं",
+     "question": "अरे, आज घर पर सब कैसा रहा?"
+    }
+   },
+   "comforts": {
+    "home": {
+     "why": "आपने कहा कि किसी की याद आ रही है।",
+     "opening": "अपनों की याद आना मुश्किल होता है। कोई जल्दी नहीं।"
+    },
+    "hurt": {
+     "why": "आपने कहा कि किसी ने दिल दुखाया।",
+     "opening": "आपके साथ ठीक नहीं हुआ। कोई जल्दी नहीं।"
+    },
+    "setback": {
+     "why": "आपने कहा कि बात नहीं बनी।",
+     "opening": "आपने कोशिश की, यही बड़ी बात है। कोई जल्दी नहीं।"
+    }
+   },
+   "leads": {
+    "student": "आज की क्लास ख़त्म?",
+    "work": "काम से घर जा रहे हैं?",
+    "home": "थोड़ी देर बाहर निकल रहे हैं?",
+    "none": "तो सुनिए, चाय का एक ऑफ़र।"
+   },
+   "ui": {
+    "talk": "बोलने के लिए दबाइए",
+    "answer": "हाँ या ना बोलिए",
+    "listening": "सुन रहे हैं। हो जाए तो दबाइए",
+    "thinking": "एक पल",
+    "yes": "हाँ, सुनाइए",
+    "no": "नहीं, रहने दीजिए",
+    "why": "यह विज्ञापन क्यों?",
+    "unsaid": "आपने कुछ नहीं कहा, इसलिए हमने सीधी बात की।",
+    "unchanged": "क़ीमत वही।",
+    "ai": "AI आवाज़।",
+    "live": "पहली लाइन आपके लिए अभी लिखी गई।",
+    "hear": "सुनिए",
+    "silent": "आवाज़ बंद",
+    "type": "अपने शब्दों में लिखिए",
+    "send": "भेजिए",
+    "back": {
+     "music": "वापस संगीत पर",
+     "story": "वापस कहानी पर",
+     "video": "वापस वीडियो पर"
+    },
+    "label": {
+     "voice": "विज्ञापन, AI आवाज़",
+     "silent": "विज्ञापन, AI से बना",
+     "ended": "विज्ञापन ख़त्म"
+    },
+    "care": [
+     "आप किसी भी विज्ञापन से ज़्यादा ज़रूरी हैं।",
+     "अगर आप ख़तरे में हैं या ख़ुद को चोट पहुँचाने का सोच रहे हैं, तो अभी किसी से बात कीजिए। ये नंबर भारत के लिए हैं।",
+     "Tele-MANAS को फ़ोन कीजिए, 14416",
+     "आपातकाल, 112",
+     "किसी और देश में मदद ढूँढिए"
+    ]
+   },
+   "examples": [
+    [
+     "एग्ज़ाम ख़त्म हुए, बहुत थक गई",
+     "एग्ज़ाम ख़त्म? तभी इतनी थकान है।"
+    ],
+    [
+     "स्कूल के दोस्तों से मिल रहा हूँ!",
+     "अरे वाह, पूरी टोली! आज तो शोर मचेगा।"
+    ],
+    [
+     "ट्रैफ़िक में फँसा हूँ, जल्दी बोलो",
+     "ट्रैफ़िक। समझ गए।"
+    ],
+    [
+     "main office se late nikli, bahut kaam tha",
+     "इतनी देर तक ऑफ़िस! हद है।"
+    ],
+    [
+     "हम मैच जीत गए",
+     "जीत गए! क्या बात है!"
+    ],
+    [
+     "बस ठीक ठाक",
+     "ठीक ठाक भी अच्छा है।"
+    ],
+    [
+     "बारिश में पूरा भीग गया",
+     "पूरे भीग गए! बारिश ने छोड़ा नहीं।"
+    ],
+    [
+     "ट्रेन तीन घंटे लेट है",
+     "तीन घंटे प्लेटफ़ॉर्म पर! उफ़।"
+    ]
+   ]
+  },
+  "te": {
+   "name": "Telugu",
+   "code": "te-IN",
+   "status": "draft: waiting for a fluent speaker to check, then for the brand to approve",
+   "facts": {
+    "brand": [
+     "చాయ్ అడ్డా",
+     "చాయ్ అడ్డాలో",
+     "చాయ్అడ్డాలో",
+     "చాయ్అడ్డా",
+     "చాయ్ అడ్డ",
+     "చాయి అడ్డా"
+    ],
+    "items": [
+     "మసాలా చాయ్ బన్ మస్కా",
+     "మసాలా చాయ్ బన్మస్కా",
+     "మసాలా చాయ్ బన్ మస్క",
+     "మసాలా చాయ్ బన్ మాస్కా"
+    ],
+    "price": [
+     "79",
+     "డెబ్బై తొమ్మిది",
+     "డెబ్భై తొమ్మిది",
+     "డెబ్బయి తొమ్మిది"
+    ],
+    "days": [
+     "రోజూ",
+     "రోజు"
+    ],
+    "ends": [
+     "రాత్రి 9",
+     "రాత్రి తొమ్మిది"
+    ]
+   },
+   "sign": "చాయ్ అడ్డా",
+   "board": [
+    "మసాలా చాయ్",
+    "+ బన్ మస్కా",
+    "రోజూ",
+    "రాత్రి 9 వరకు"
+   ],
+   "invite": "ఒక చాయ్ కొట్టు మీతో మాట్లాడాలనుకుంటోంది.",
+   "question": "హాయ్, ఈ రోజు ఎలా గడిచింది?",
+   "offer": "చాయ్ అడ్డాలో మసాలా చాయ్, బన్ మస్కా, డెబ్బై తొమ్మిది రూపాయలు, రోజూ రాత్రి తొమ్మిది వరకు.",
+   "goodbye": "సరే, ఈ రోజు ఏమీ అమ్మము. మీరు జాగ్రత్తగా ఉండండి.",
+   "ended": "ఈ ప్రకటన ఇక్కడితో ముగిసింది. మిగతా సమయం మీదే.",
+   "leave": "ఈ రోజు ప్రకటనలు వద్దు",
+   "moods": {
+    "gentle": {
+     "tap": "చాలా అలసిపోయాను",
+     "why": "మీరు అలసిపోయానన్నారు, అందుకే మెల్లగా మాట్లాడాము.",
+     "openings": [
+      "రోజంతా అలసిపోయారు కదా?"
+     ],
+     "asks": [
+      "చాయ్ ఆఫర్ చెప్పమంటారా, లేక మిమ్మల్ని విశ్రాంతి తీసుకోనివ్వమంటారా?"
+     ],
+     "closings": [
+      "అంతే. హాయిగా ఉండండి."
+     ]
+    },
+    "cheerful": {
+     "tap": "ఫ్రెండ్స్‌తో ఉన్నాను!",
+     "why": "మీ రోజు బాగుందన్నారు, అందుకే మేమూ సరదాగా మాట్లాడాము.",
+     "openings": [
+      "అబ్బ, మీ రోజు భలే ఉంది!"
+     ],
+     "asks": [
+      "ఈ రోజు చాయ్ ఆఫర్ వింటారా?"
+     ],
+     "closings": [
+      "అంతే! ఎంజాయ్ చేయండి."
+     ]
+    },
+    "straight": {
+     "tap": "తొందరలో ఉన్నా, త్వరగా చెప్పండి",
+     "why": "మీరు తొందరలో ఉన్నారు, అందుకే క్లుప్తంగా చెప్పాము.",
+     "openings": [
+      "ఒక్క చిన్న మాట."
+     ],
+     "asks": [
+      "చాయ్ ఆఫర్ చెప్పాలా, వద్దా?"
+     ],
+     "closings": [
+      "అంతే, అయిపోయింది."
+     ]
+    },
+    "comfort": {
+     "tap": "ఈ రోజు మనసు బాలేదు",
+     "why": "ఈ రోజు కష్టంగా గడిచిందన్నారు, అందుకే ముందు అడిగాము.",
+     "openings": [
+      "ఈ రోజు మనసుకు భారంగా ఉన్నట్టుంది. తొందరేమీ లేదు."
+     ],
+     "asks": [
+      "ఒక చాయ్ ఆఫర్ ఉంది. చెప్పమంటారా, లేక దీపం మాత్రం వెలిగించి ఉంచమంటారా?"
+     ],
+     "closings": [
+      "అంతే. మీరు జాగ్రత్త."
+     ]
+    }
+   },
+   "cup": {
+    "gentle": [
+     "కూర్చోండి, {name}.",
+     "కూర్చోండి."
+    ],
+    "cheerful": [
+     "వచ్చారా, {name}!",
+     "వచ్చారా!"
+    ],
+    "straight": [
+     "{name}. 2 నిమిషాలు.",
+     "2 నిమిషాలు."
+    ],
+    "comfort": [
+     "నిదానంగా, {name}.",
+     "నిదానంగా."
+    ]
+   },
+   "topics": {
+    "friends": {
+     "why": "మీ వాళ్ళ గురించి చెప్పారు.",
+     "cup": "మంచి జట్టు."
+    },
+    "work": {
+     "why": "పని లేదా చదువు గురించి చెప్పారు.",
+     "cup": "కాస్త విరామం."
+    },
+    "travel": {
+     "why": "ప్రయాణం గురించి చెప్పారు.",
+     "cup": "వచ్చేశారు."
+    },
+    "celebration": {
+     "why": "శుభవార్త చెప్పారు.",
+     "cup": "శభాష్!"
+    },
+    "weather": {
+     "why": "వాతావరణం గురించి చెప్పారు.",
+     "cup": "రండి, కూర్చోండి."
+    }
+   },
+   "lives": {
+    "student": {
+     "label": "చదువుకుంటున్నాను",
+     "question": "హాయ్, ఈ రోజు క్లాస్ ఎలా జరిగింది?"
+    },
+    "work": {
+     "label": "పని చేస్తున్నాను",
+     "question": "హాయ్, ఈ రోజు పని ఎలా సాగింది?"
+    },
+    "home": {
+     "label": "ఇంట్లో ఉంటాను",
+     "question": "హాయ్, ఈ రోజు ఇంట్లో అంతా ఎలా ఉంది?"
+    }
+   },
+   "comforts": {
+    "home": {
+     "why": "మీకు ఎవరో గుర్తొస్తున్నారని చెప్పారు.",
+     "opening": "మనవాళ్ళు గుర్తొస్తే కష్టంగానే ఉంటుంది. తొందరేమీ లేదు."
+    },
+    "hurt": {
+     "why": "ఎవరో మిమ్మల్ని బాధపెట్టారని చెప్పారు.",
+     "opening": "మీతో అలా చేయడం సరికాదు. తొందరేమీ లేదు."
+    },
+    "setback": {
+     "why": "అనుకున్నది జరగలేదని చెప్పారు.",
+     "opening": "మీరు ప్రయత్నించారు, అది చిన్న విషయం కాదు. తొందరేమీ లేదు."
+    }
+   },
+   "leads": {
+    "student": "ఈ రోజు క్లాసులు అయిపోయాయా?",
+    "work": "పని నుంచి ఇంటికి వెళ్తున్నారా?",
+    "home": "కాసేపు బయటికి వెళ్తున్నారా?",
+    "none": "సరే, ఒక చాయ్ ఆఫర్."
+   },
+   "ui": {
+    "talk": "నొక్కి మాట్లాడండి",
+    "answer": "అవును లేదా వద్దు అనండి",
+    "listening": "వింటున్నాము. అయ్యాక నొక్కండి",
+    "thinking": "ఒక్క క్షణం",
+    "yes": "సరే, చెప్పండి",
+    "no": "వద్దు, వదిలేయండి",
+    "why": "ఈ ప్రకటన ఎందుకు?",
+    "unsaid": "మీరు ఏమీ చెప్పలేదు, అందుకే సూటిగా చెప్పాము.",
+    "unchanged": "ధర మారలేదు.",
+    "ai": "AI గొంతు.",
+    "live": "మొదటి మాట మీ కోసమే ఇప్పుడు రాసింది.",
+    "hear": "వినండి",
+    "silent": "శబ్దం ఆపండి",
+    "type": "మీ మాటల్లో రాయండి",
+    "send": "పంపండి",
+    "back": {
+     "music": "తిరిగి సంగీతానికి",
+     "story": "తిరిగి కథకు",
+     "video": "తిరిగి వీడియోకు"
+    },
+    "label": {
+     "voice": "ప్రకటన, AI గొంతు",
+     "silent": "ప్రకటన, AI తో చేసింది",
+     "ended": "ప్రకటన ముగిసింది"
+    },
+    "care": [
+     "ఏ ప్రకటన కన్నా మీరే ముఖ్యం.",
+     "మీరు ప్రమాదంలో ఉంటే, లేదా మీకు మీరు హాని చేసుకోవాలనిపిస్తే, దయచేసి ఇప్పుడే ఎవరితోనైనా మాట్లాడండి. ఈ నంబర్లు భారతదేశానికి.",
+     "Tele-MANAS కి ఫోన్ చేయండి, 14416",
+     "అత్యవసరం, 112",
+     "వేరే దేశంలో సహాయం వెతకండి"
+    ]
+   },
+   "examples": [
+    [
+     "ఎగ్జామ్స్ అయిపోయాయి, చాలా అలసిపోయా",
+     "ఎగ్జామ్స్ అయిపోయాయా? అందుకే ఇంత అలసట."
+    ],
+    [
+     "స్కూల్ ఫ్రెండ్స్‌ని కలిశాను!",
+     "అబ్బో, పాత గ్యాంగ్ అంతా! ఇక సందడే సందడి."
+    ],
+    [
+     "ట్రాఫిక్‌లో ఉన్నా, త్వరగా చెప్పు",
+     "ట్రాఫిక్ ఆ. అర్థమైంది."
+    ],
+    [
+     "office lo chala pani undi",
+     "ఆఫీసులో అంత పనా! అబ్బా."
+    ],
+    [
+     "మ్యాచ్ గెలిచాం",
+     "గెలిచారా! అదిరింది!"
+    ],
+    [
+     "ఏదో మామూలుగా గడిచింది",
+     "మామూలుగా ఉండటం కూడా మంచిదే."
+    ],
+    [
+     "వానలో పూర్తిగా తడిసిపోయా",
+     "పూర్తిగా తడిసిపోయారా! వాన వదల్లేదన్నమాట."
+    ],
+    [
+     "రైలు మూడు గంటలు లేటు",
+     "మూడు గంటలు స్టేషన్‌లోనా! అమ్మో."
+    ]
+   ]
+  }
+ }
 }

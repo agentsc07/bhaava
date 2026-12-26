@@ -1,26 +1,24 @@
 // One chai stall, one camera shot. `scene` picks the state; scene.css moves the lights, weather and objects.
 // Drawn on a 390 x 844 phone frame. The street runs past it, so wider and taller screens see more, never a cut.
 
-const CUP = {
-  gentle: ["Sit", "."],
-  cheerful: ["Good to see you", "."],
-  straight: ["", ". 2 min."],
-  comfort: ["No rush", "."],
-};
+import campaign from "../campaign.json";
+import Sign, { letters } from "./Sign";
 
-export function cupLine(scene, name, line) {
-  if (!CUP[scene]) return scene === "closed" ? "" : name;
-  if (line) return name ? `${line.replace(/[.?]$/, "")}, ${name}${line.at(-1)}` : line;
-  const [before, after] = CUP[scene];
-  if (!name) return before ? before + after : "2 min.";
-  return `${before ? `${before}, ` : ""}${name}${after}`;
+// `line` is the approved cup line for what the viewer mentioned, if any.
+export function cupLine(scene, name, line, cup) {
+  if (!cup[scene]) return scene === "closed" ? "" : name;
+  if (line) return name ? `${line.replace(/[.?!।]$/, "")}, ${name}${line.at(-1)}` : line;
+  return name ? cup[scene][0].replace("{name}", name) : cup[scene][1];
 }
 
-function wrap(text, max = 11) {
+// Hindi and Telugu letters are wider than English ones.
+const WIDTH = { en: 1, hi: 1.12, te: 1.3 };
+const wide = (text, lang) => letters(text, lang).length * WIDTH[lang];
+function wrap(text, lang, max = 11) {
   const lines = [];
   for (const word of text.split(" ").filter(Boolean)) {
     const last = lines.at(-1);
-    if (last && (last + " " + word).length <= max) lines[lines.length - 1] = `${last} ${word}`;
+    if (last && wide(`${last} ${word}`, lang) <= max) lines[lines.length - 1] = `${last} ${word}`;
     else lines.push(word);
   }
   return lines;
@@ -36,6 +34,7 @@ const BULBS = Array.from({ length: 10 }, (_, i) => {
   const t = i / 9;
   return [6 + t * 378, 250 + Math.sin(Math.PI * t) * 34 - t * 22, i];
 });
+const BOARD_Y = [415, 428, 443, 456];
 const GLASSES = [[28, 0], [124, 1], [148, 2], [52, 3]];
 
 function Houses() {
@@ -60,13 +59,14 @@ function Glass({ x, i }) {
   );
 }
 
-export default function Stall({ scene = "opening", name = "", cup = "", offer = false }) {
-  const lines = wrap(cupLine(scene, name, cup));
-  const longest = Math.max(1, ...lines.map((line) => line.length));
+export default function Stall({ scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "" }) {
+  const words = campaign.languages[lang], english = campaign.languages.en;
+  const lines = wrap(cupLine(scene, name, cup, words.cup), lang);
+  const longest = Math.max(1, ...lines.map((line) => wide(line, lang)));
   const size = Math.min(18, 148 / longest, 60 / Math.max(1, lines.length));
 
   return (
-    <div className="stall" data-scene={scene} data-offer={offer} aria-hidden="true">
+    <div className="stall" data-scene={scene} data-offer={offer} data-turn={turning} data-lang={lang} aria-hidden="true">
     <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
       <defs>
         <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
@@ -108,8 +108,11 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
 
       <g className="owner">
         <path d="M52 566c0-46 4-66 22-75 6-3 11-5 12-11h18c1 6 6 8 12 11 18 9 23 29 23 75z" />
-        <path d="M80 458c0-14 7-22 16-22s16 8 16 22c0 15-7 26-16 26s-16-11-16-26z" />
-        <path className="cap" d="M79 452c-2-15 6-23 17-23s19 7 17 21c-9-5-22-5-34 2z" />
+        <g className="head">
+          <path className="face" d="M80 458c0-14 7-22 16-22s16 8 16 22c0 15-7 26-16 26s-16-11-16-26z" />
+          <path className="cap" d="M79 452c-2-15 6-23 17-23s19 7 17 21c-9-5-22-5-34 2z" />
+          <g className="look"><circle cx="90" cy="461" r="1.7" /><circle cx="102" cy="461" r="1.7" /><path d="M86.500 473c2.500-5 7.500-5 9.500-2.500 2-2.500 7-2.500 9.500 2.500-3 1.500-7 1.500-9.500-.5-2.500 2-6.500 2-9.500.5z" /></g>
+        </g>
         <path className="scarf" d="M80 486c7 9 25 9 33 0l5 5c-4 9-8 11-12 12l3 38-10 3-5-40c-9-1-16-6-19-13z" />
         <g className="arm">
           <path className="sleeve" d="M122 498c13 1 25 5 36 7l-2 11c-14 2-27 1-38-2z" />
@@ -142,8 +145,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       </g>
       <rect className="sign" x="12" y="262" width="272" height="64" rx="4" />
       <rect className="sign-line" x="18" y="268" width="260" height="52" rx="2" />
-      <text className="sign-hi" x="84" y="301" textAnchor="middle">चाय अड्डा</text>
-      <text className="sign-en" x="216" y="302" textAnchor="middle">Chai Adda</text>
+      <Sign lang={lang} text={words.sign} quiet={scene === "closed"} />
 
       {/* The lamp that never goes out */}
       <path className="cord" d="M150 372v24" />
@@ -184,9 +186,12 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       <rect className="hush" x="-1000" y="-700" width="2400" height="2400" />
       <path className="cord bracket" d="M282 352h98M300 352v14M368 352v14" />
       <g className="board">
-        <rect className="board-frame" x="289" y="364" width="91" height="96" rx="3" /><rect className="board-face" x="294" y="369" width="81" height="86" rx="1" />
+        <rect className="board-frame" x="289" y="364" width="91" height="106" rx="3" /><rect className="board-face" x="294" y="369" width="81" height="96" rx="1" />
         <g className="price">
-          <text x="334.500" y="400" className="rupees">₹79</text><text x="334.500" y="414">Masala chai</text><text x="334.500" y="425.500">+ bun maska</text><text x="334.500" y="438">every day</text><text x="334.500" y="449.500">till 9 at night</text>
+          <text x="334.500" y="400" className="rupees">₹79</text>
+          {/* The price is drawn once and never redrawn. Only the words around it turn to the new language. */}
+          {lang !== "en" && english.board.map((line, i) => <text key={line} className="was" style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
+          {words.board.map((line, i) => <text key={line} className={lang === "en" ? "" : "turned"} style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
         </g>
       </g>
     </svg>

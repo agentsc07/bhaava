@@ -10,10 +10,10 @@ export async function GET(request) {
   try { line = unseal(new URL(request.url).searchParams.get("t") ?? ""); }
   catch { return new Response(null, { status: 403 }); }
   if (!allowed(request)) return new Response(null, { status: 429 });
-  const { tag, ...delivery } = campaign.moods[line.mood].delivery;
+  const { tag, ...delivery } = campaign.deliveries[line.mood].delivery;
   try {
     const audio = await call("/text-to-speech/stream", json({
-      text: tag + line.text.replace(/’/g, "'"), language_code: campaign.language,
+      text: tag + line.text.replace(/’/g, "'"), language_code: campaign.languages[line.lang].code,
       model: process.env.SARVAM_TTS_MODEL, speaker: campaign.voice, output_audio_codec: "mp3", ...delivery,
     }), AbortSignal.any([request.signal, AbortSignal.timeout(LONGEST_MS)]));
     return new Response(audio.body, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });

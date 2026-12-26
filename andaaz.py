@@ -4,8 +4,9 @@
     python andaaz.py make en     8 clips, fact-checked, plus out/en/listen.html
     python andaaz.py score en    reads results.en.txt, one listener code per line
     python andaaz.py ad          the chai stall ad: every line in web/app/campaign.json
-    python andaaz.py takes       3 takes of the offer in each mood, to choose from in out/takes/takes.html
-    python andaaz.py ad straight only the clips whose name contains "straight"
+    python andaaz.py ad hi       the same in Hindi, or te for Telugu
+    python andaaz.py ad en lead  only the English clips whose name contains "lead"
+    python andaaz.py lines       out/lines-to-check.html: every Hindi and Telugu line beside the English, to send to a fluent speaker
 
 Languages: en (English), te (Telugu), hi (Hindi).
 """
@@ -157,21 +158,23 @@ def make(lang):
     print(f"\nDone. Send out/{lang}/listen.html to {LISTENERS} people. Do not tell them what you are testing.")
 
 
-def ad(only=""):
+def ad(lang="en", only=""):
     """One whole clip per approved line. Offers must carry the locked facts; other lines must be heard as written."""
-    plan = json.loads((ROOT / "web/app/campaign.json").read_text(encoding="utf-8"))
-    out = ROOT / "web/public/clips"
+    campaign = json.loads((ROOT / "web/app/campaign.json").read_text(encoding="utf-8"))
+    plan, deliveries = campaign["languages"][lang], campaign["deliveries"]
+    out = ROOT / "web/public/clips" / lang
     out.mkdir(parents=True, exist_ok=True)
-    comfort = plan["moods"]["comfort"]["delivery"]
-    jobs = [("question", plan["question"], {"tag": "", "pace": 1.0}), ("goodbye", plan["goodbye"], comfort)]
-    jobs += [(f"comfort-about-{name}", about["opening"], plan["moods"]["comfort"]["opening_delivery"]) for name, about in plan["comforts"].items()]
+    comfort = deliveries["comfort"]
+    jobs = [("question", plan["question"], {"tag": "", "pace": 1.0}), ("goodbye", plan["goodbye"], comfort["delivery"])]
+    jobs += [(f"comfort-about-{name}", about["opening"], comfort["opening_delivery"]) for name, about in plan["comforts"].items()]
     jobs += [(f"question-{name}", life["question"], {"tag": "", "pace": 1.0}) for name, life in plan["lives"].items()]
     for mood, m in plan["moods"].items():
+        d = deliveries[mood]
         for kind in ("openings", "asks", "closings"):
-            jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m.get(f"{kind[:-1]}_delivery", m["delivery"])) for i, line in enumerate(m[kind], 1)]
+            jobs += [(f"{mood}-{kind[:-1]}-{i}", line, d.get(f"{kind[:-1]}_delivery", d["delivery"])) for i, line in enumerate(m[kind], 1)]
         leads = {"none": plan["leads"]["none"]} if mood == "comfort" else plan["leads"]
-        jobs += [(f"{mood}-lead-{who}", line, m["delivery"]) for who, line in leads.items()]
-        jobs.append((f"{mood}-offer", plan["offer"], m.get("offer_delivery", m["delivery"])))
+        jobs += [(f"{mood}-lead-{who}", line, d["delivery"]) for who, line in leads.items()]
+        jobs.append((f"{mood}-offer", plan["offer"], d["offer_delivery"]))
 
     # Offers are takes chosen by ear, so they are only recorded again when asked for by name.
     jobs = [j for j in jobs if only in j[0] and (not j[0].endswith("offer") or only.endswith("offer") or not (out / f"{j[0]}.mp3").exists())]
@@ -181,8 +184,8 @@ def ad(only=""):
         settings = {k: v for k, v in delivery.items() if k != "tag"}
         spoken = text.replace("’", "'").replace("Chai Adda", "चाय अड्डा")
         for take in range(1, MAX_TAKES + 1):
-            audio = speak(delivery["tag"] + spoken, plan["language"], plan["voice"], **settings)
-            heard = hear(audio, plan["language"])
+            audio = speak(delivery["tag"] + spoken, plan["code"], campaign["voice"], **settings)
+            heard = hear(audio, plan["code"])
             if name.endswith("offer"):
                 problem = ", ".join(missing_facts(heard, plan["facts"]))
             else:
@@ -201,52 +204,42 @@ def ad(only=""):
         sys.exit(1)
 
 
-# The words are locked, so only the delivery differs. "tag" uses the voice model's own tags.
-OFFER_TAKES = {
-    "gentle": [("whisper", {"tag": "<whisper>", "pace": 0.95}), ("whisper, slower", {"tag": "<whisper>", "pace": 0.85, "loudness": 1.2}),
-               ("near-whisper", {"tag": "", "pace": 0.82, "loudness": 0.55, "pitch": -0.05})],
-    "cheerful": [("happy, laugh first", {"tag": "<happy>[LAUGH] ", "pace": 1.0}), ("happy, laugh first", {"tag": "<happy>[LAUGH] ", "pace": 1.05}),
-                 ("happy, laugh first, brighter", {"tag": "<happy>[LAUGH] ", "pace": 1.05, "pitch": 0.08})],
-    "straight": [("plain, quick", {"tag": "", "pace": 1.15}), ("plain, quicker", {"tag": "", "pace": 1.25}), ("plain, quick", {"tag": "", "pace": 1.2})],
-    "comfort": [("warm, slow", {"tag": "", "pace": 0.85}), ("warm, slow, a little lower", {"tag": "", "pace": 0.85, "pitch": -0.08}),
-                ("warm, slower, a little lower", {"tag": "", "pace": 0.78, "pitch": -0.05, "loudness": 0.9})],
-}
+def lines():
+    """Every line a viewer can meet, beside the English one, with its draft recording and room for a correction."""
+    every = json.loads((ROOT / "web/app/campaign.json").read_text(encoding="utf-8"))["languages"]
+    english = every["en"]
 
+    def flat(l):
+        rows = [("Spoken", "Question", l["question"], "question")]
+        rows += [("Spoken", f"Question ({k})", v["question"], f"question-{k}") for k, v in l["lives"].items()]
+        for mood, m in l["moods"].items():
+            rows += [("Spoken", f"{mood.title()}: first line", m["openings"][0], f"{mood}-opening-1")]
+            if mood == "comfort":
+                rows += [("Spoken", f"Comfort: first line ({k})", v["opening"], f"comfort-about-{k}") for k, v in l["comforts"].items()]
+            rows += [("Spoken", f"{mood.title()}: may we tell you?", m["asks"][0], f"{mood}-ask-1"), ("Spoken", f"{mood.title()}: last line", m["closings"][0], f"{mood}-closing-1")]
+        rows += [("Spoken", f"Before the offer ({k})", v, f"straight-lead-{k}") for k, v in l["leads"].items()]
+        rows += [("Spoken", "THE OFFER: must be exactly right", l["offer"], "straight-offer"), ("Spoken", "Goodbye", l["goodbye"], "goodbye")]
+        rows += [("On screen", "Reply button", m["tap"], "") for m in l["moods"].values()] + [("On screen", "Reply button", l["leave"], "")]
+        rows += [("On screen", "Signboard", l["sign"], "")] + [("On screen", "Price board", v, "") for v in l["board"]]
+        rows += [("On screen", "On the cup", v[0].replace("{name}", "Asha"), "") for v in l["cup"].values()] + [("On screen", "On the cup", t["cup"], "") for t in l["topics"].values()]
+        rows += [("On screen", "Why this ad?", x["why"], "") for group in ("moods", "topics", "comforts") for x in l[group].values()]
+        rows += [("On screen", "Ending", l["ended"], "")]
+        rows += [("On screen", "Button or note", v, "") for k, v in l["ui"].items() if isinstance(v, str)]
+        rows += [("On screen", "Button or note", v, "") for k in ("back", "label") for v in l["ui"][k].values()]
+        return rows + [("On screen", "If someone may be in danger", v, "") for v in l["ui"]["care"]]
 
-def takes():
-    plan = json.loads((ROOT / "web/app/campaign.json").read_text(encoding="utf-8"))
-    out = OUT / "takes"
-    out.mkdir(parents=True, exist_ok=True)
-    spoken = plan["offer"].replace("Chai Adda", "चाय अड्डा")
-
-    def record(job):
-        mood, number, label, delivery = job
-        settings = {k: v for k, v in delivery.items() if k != "tag"}
-        for attempt in range(1, MAX_TAKES + 1):
-            audio = speak(delivery["tag"] + spoken, plan["language"], plan["voice"], **settings)
-            heard = hear(audio, plan["language"])
-            missing = missing_facts(heard, plan["facts"])
-            if not missing:
-                break
-        code = f"{mood}-{number}"
-        (out / f"{code}.mp3").write_bytes(audio)
-        print(f"{code:12} {label:30} {'ok' if not missing else 'NOT HEARD: ' + ', '.join(missing)} (try {attempt}) | {heard}")
-        return code, mood, label, missing, base64.b64encode(audio).decode()
-
-    jobs = [(mood, i, label, d) for mood, options in OFFER_TAKES.items() for i, (label, d) in enumerate(options, 1)]
-    with ThreadPoolExecutor(4) as pool:
-        made = list(pool.map(record, jobs))
-    page = ['<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Choose the offer takes</title>'
-            '<style>body{font:17px/1.5 system-ui;max-width:640px;margin:32px auto;padding:0 16px;color-scheme:light dark}audio{width:100%}h2{margin:32px 0 4px}section{margin:12px 0}</style>'
-            f"<h1>Choose one take per mood</h1><p>The words are the same in all of them: “{plan['offer']}”</p>"]
-    for mood in OFFER_TAKES:
-        page.append(f"<h2>{mood.capitalize()}</h2>")
-        for code, of, label, missing, audio in made:
-            if of == mood:
-                page.append(f"<section><b>{code}</b> · {label}{' · FACTS NOT HEARD' if missing else ''}<audio controls src='data:audio/mpeg;base64,{audio}'></audio></section>")
-    (out / "takes.html").write_text("".join(page), encoding="utf-8")
-    if any(row[3] for row in made):
-        sys.exit(1)
+    page = ["<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Lines to check</title><style>body{font:17px/1.5 system-ui;max-width:900px;margin:auto;padding:16px;color:#222}table{border-collapse:collapse;width:100%}td{border-top:1px solid #ccc;padding:10px 8px 10px 0;vertical-align:top}small{color:#555;display:block}b{font-size:20px;font-weight:500}audio{height:32px;display:block;margin-top:6px}</style>",
+            "<h1>Chai Adda: lines to check</h1><p>Please check that each line is correct, polite and what people really say. Send back the number and your better version. Lines ending with a player also have a draft recording. The offer matters most.</p>"]
+    for lang in ("hi", "te"):
+        page.append(f"<h2>{every[lang]['name']}</h2><table>")
+        for i, ((where, what, line, clip), source) in enumerate(zip(flat(every[lang]), flat(english)), 1):
+            sound = ROOT / "web/public/clips" / lang / f"{clip}.mp3"
+            player = f"<audio controls preload=none src='data:audio/mpeg;base64,{base64.b64encode(sound.read_bytes()).decode()}'></audio>" if clip and sound.exists() else ""
+            page.append(f"<tr><td>{lang.upper()}{i}<td><small>{where}. {what}</small><b lang={lang}>{line}</b>{player}<td>{source[2]}")
+        page.append("</table>")
+    target = ROOT / "out/lines-to-check.html"
+    target.write_text("\n".join(page), encoding="utf-8")
+    print(target)
 
 
 def score(lang):
@@ -289,10 +282,9 @@ if __name__ == "__main__":
     if args == ["check"]:
         load_env()
         check()
-    elif args == ["takes"]:
-        load_env()
-        takes()
-    elif args[:1] == ["ad"] and len(args) < 3:
+    elif args == ["lines"]:
+        lines()
+    elif args[:1] == ["ad"] and len(args) < 4 and (args[1:2] or ["en"])[0] in ("en", "hi", "te"):
         load_env()
         ad(*args[1:])
     elif known and args[0] == "make":
