@@ -1,6 +1,7 @@
 // Safari, and every browser on iPhone, never says a streamed clip has ended, so there we load it whole first.
 const WHOLE = typeof navigator !== "undefined" && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
 const LONGEST_MS = 15000; // no clip may hold up the ad for longer than this
+const LIVE_START_MS = 2500; // a live line that has not started by now gives way to an approved one
 
 // One player for the whole ad. The loudness of the playing clip drives the lamp and steam through --level.
 export function createPlayer(getStall) {
@@ -45,13 +46,14 @@ export function createPlayer(getStall) {
         finish = resolve;
         voice.onended = () => { if (finish === resolve) { finish = null; stop(); resolve(true); } };
         voice.onerror = () => finish === resolve && stop();
-        limit = setTimeout(() => finish === resolve && stop(), LONGEST_MS);
+        const live = source.startsWith("/api/"), giveUp = () => finish === resolve && stop();
+        limit = setTimeout(giveUp, live ? LIVE_START_MS : LONGEST_MS);
         const begin = (src) => {
           if (finish !== resolve) return;
           voice.src = src;
-          voice.play().then(() => { if (finish === resolve) { cancelAnimationFrame(frame); glow(); } }, () => finish === resolve && stop());
+          voice.play().then(() => { if (finish === resolve) { clearTimeout(limit); limit = setTimeout(giveUp, LONGEST_MS); cancelAnimationFrame(frame); glow(); } }, () => finish === resolve && stop());
         };
-        if (!WHOLE || !source.startsWith("/api/")) return begin(source);
+        if (!WHOLE || !live) return begin(source);
         fetch(source).then((r) => (r.ok ? r.blob() : Promise.reject())).then((blob) => begin(URL.createObjectURL(blob))).catch(() => finish === resolve && stop());
       });
     },

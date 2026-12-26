@@ -1,4 +1,5 @@
 import campaign from "../../campaign.json";
+import { allowed } from "../limit";
 import { liveLine } from "../live";
 import { call, json, seal } from "../sarvam";
 
@@ -53,7 +54,8 @@ const about = (group) => ({
 const TOPIC = about(campaign.topics), SORROW = about(campaign.comforts);
 
 // The ad calls this when the viewer chooses to talk, so the first reply does not wait for a cold connection.
-export async function GET() {
+export async function GET(request) {
+  if (!allowed(request)) return new Response(null, { status: 429 });
   await call("/v2/models", {}, AbortSignal.timeout(DEADLINE_MS)).then((r) => r.arrayBuffer()).catch(() => {});
   return new Response(null, { status: 204 });
 }
@@ -72,6 +74,11 @@ async function transcribe(audio, signal) {
 // Answers in two lines of JSON: the mood at once, so the stall can change, then the live reaction if it passed its checks.
 export async function POST(request) {
   const started = Date.now();
+  // Judged by the declared size, before any of the upload is read.
+  const size = Number(request.headers.get("content-length"));
+  if (!size) return Response.json({ result: null, reason: "size missing" }, { status: 411 });
+  if (size > MAX_BYTES) return Response.json({ result: null, reason: "too large" }, { status: 413 });
+  if (!allowed(request)) return Response.json({ result: null, reason: "too many" }, { status: 429 });
   const sent = await request.formData().catch(() => new FormData());
   const audio = sent.get("audio"), typed = sent.get("text");
   const permission = sent.get("step") === "permission", step = permission ? PERMISSION : FEELING;
@@ -79,7 +86,7 @@ export async function POST(request) {
   const life = campaign.lives[sent.get("life")] ? { student: "a student", work: "working", home: "at home most of the day" }[sent.get("life")] : "";
   const city = String(sent.get("city") ?? "").replace(/[^\p{L}\p{M} ]/gu, "").trim().slice(0, 24);
   const known = [life && `they are ${life}`, city && `they live in ${city}`].filter(Boolean).join(", ");
-  const spoken = audio instanceof Blob && audio.size > 0 && audio.size <= MAX_BYTES;
+  const spoken = audio instanceof Blob && audio.size > 0;
   if (!spoken && (typeof typed !== "string" || !typed.trim())) return Response.json({ result: null, reason: "bad reply" }, { status: 400 });
 
   const stream = new ReadableStream({
