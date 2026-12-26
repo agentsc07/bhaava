@@ -123,6 +123,7 @@ export default function Demo({ fonts }) {
           ))}
         </div>
         <button className="act" onClick={act}>{action}</button>
+        <a className="trio" href="/three">See three people get the same offer</a>
         <p className="note">Chai Adda is an invented brand. So are the three apps and everything playing in them.</p>
       </div>
       <div className="phone">

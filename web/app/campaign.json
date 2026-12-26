@@ -125,6 +125,11 @@
    "invite": "A chai stall wants a word.",
    "question": "Hey. How’s your day been?",
    "offer": "Masala chai and bun maska at Chai Adda, seventy-nine rupees, every day till nine at night.",
+   "same": [
+    "Masala chai and bun maska",
+    "seventy-nine rupees",
+    "every day till nine at night"
+   ],
    "goodbye": "Nothing to sell, then. Take care of yourself.",
    "ended": "This ad ended early. The rest of the time is yours.",
    "leave": "I can’t do ads today",
@@ -393,6 +398,11 @@
    "invite": "एक चाय की दुकान कुछ कहना चाहती है।",
    "question": "अरे, कैसा रहा आज का दिन?",
    "offer": "चाय अड्डा पर मसाला चाय और बन मस्का, उन्यासी रुपये, रोज़ रात नौ बजे तक।",
+   "same": [
+    "मसाला चाय और बन मस्का",
+    "उन्यासी रुपये",
+    "रोज़ रात नौ बजे तक"
+   ],
    "goodbye": "तो फिर आज कुछ नहीं बेचेंगे। अपना ख़याल रखिए।",
    "ended": "यह विज्ञापन यहीं ख़त्म हुआ। बाक़ी समय आपका।",
    "leave": "आज विज्ञापन नहीं",
@@ -452,19 +462,19 @@
    },
    "cup": {
     "gentle": [
-     "बैठिए, {name}।",
+     "बैठिए, {name}",
      "बैठिए।"
     ],
     "cheerful": [
-     "अच्छा लगा मिलकर, {name}।",
+     "अच्छा लगा मिलकर, {name}",
      "अच्छा लगा मिलकर।"
     ],
     "straight": [
-     "{name}। 2 मिनट।",
+     "{name}, 2 मिनट।",
      "2 मिनट।"
     ],
     "comfort": [
-     "आराम से, {name}।",
+     "आराम से, {name}",
      "आराम से।"
     ]
    },
@@ -637,6 +647,11 @@
    "invite": "ఒక చాయ్ కొట్టు మీతో మాట్లాడాలనుకుంటోంది.",
    "question": "హాయ్, ఈ రోజు ఎలా గడిచింది?",
    "offer": "చాయ్ అడ్డాలో మసాలా చాయ్, బన్ మస్కా, డెబ్బై తొమ్మిది రూపాయలు, రోజూ రాత్రి తొమ్మిది వరకు.",
+   "same": [
+    "మసాలా చాయ్, బన్ మస్కా",
+    "డెబ్బై తొమ్మిది రూపాయలు",
+    "రోజూ రాత్రి తొమ్మిది వరకు"
+   ],
    "goodbye": "సరే, ఈ రోజు ఏమీ అమ్మము. మీరు జాగ్రత్తగా ఉండండి.",
    "ended": "ఈ ప్రకటన ఇక్కడితో ముగిసింది. మిగతా సమయం మీదే.",
    "leave": "ఈ రోజు ప్రకటనలు వద్దు",

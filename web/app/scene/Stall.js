@@ -5,9 +5,10 @@ import campaign from "../campaign.json";
 import Sign, { letters } from "./Sign";
 
 // `line` is the approved cup line for what the viewer mentioned, if any.
+// A Hindi full stop after a name in English letters looks like an extra letter, so it is left out there.
 export function cupLine(scene, name, line, cup) {
   if (!cup[scene]) return scene === "closed" ? "" : name;
-  if (line) return name ? `${line.replace(/[.?!।]$/, "")}, ${name}${line.at(-1)}` : line;
+  if (line) return name ? `${line.replace(/[.?!।]$/, "")}, ${name}${line.at(-1).replace("।", "")}` : line;
   return name ? cup[scene][0].replace("{name}", name) : cup[scene][1];
 }
 
