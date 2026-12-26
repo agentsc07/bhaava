@@ -11,7 +11,6 @@ const SILENCE_MS = 5000;
 const READ_MS_PER_WORD = { en: 330, hi: 330, te: 480 }; // Telugu says more in each word
 const START = { step: "mode", mood: null, lang: "en" };
 const RAIN_MS = 500, LOOK_MS = 450, FLIP_MS = 950; // the switch to a new language
-const RAINY = ["gentle", "comfort"];
 const any = (list) => Math.floor(Math.random() * list.length);
 const NOBODY = { name: "", city: "", life: "" };
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -81,7 +80,7 @@ export default function Ad() {
   async function turnSign(next, id, talking) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return true; // one cross-fade instead
     if (talking) for (const { clip } of linesFor(next)) fetch(clip).catch(() => {});
-    player.current?.rain(talking);
+    player.current?.place(talking ? "rain" : "none");
     for (const [change, ms] of [[{ turning: "rain" }, RAIN_MS], [{ turning: "look" }, LOOK_MS], [{ turning: "flip", lang: next.lang }, FLIP_MS]]) {
       go({ ...now, step: "turning", topic: null, ...change });
       await pause(ms);
@@ -98,7 +97,7 @@ export default function Ad() {
     sign.current = next.lang;
     if (switched && ["asking", "offer"].includes(next.step) && !(await turnSign(next, id, talking))) return;
     go(next);
-    player.current?.rain(talking && (RAINY.includes(next.mood) && next.step !== "mode" || next.step === "closed"));
+    player.current?.place(!talking || ["mode", "care"].includes(next.step) ? "none" : next.step === "closed" ? "closed" : next.mood ?? "opening");
     if (reaction) {
       setShown(0);
       const live = await reaction;
@@ -129,6 +128,7 @@ export default function Ad() {
   // A reply we could not understand may have been about something serious, so silence after one closes the stall.
   function waitFor(at, id, talking, reading) {
     const next = at.step === "question" ? (at.tried ? { ...at, step: "closed" } : { ...at, step: "asking", mood: "straight", unsaid: true }) : at.step === "asking" ? { ...at, step: "closed" } : null;
+    if (at.step === "offer") timer.current = setTimeout(() => player.current?.place("none"), 8000); // the street fades once the ad is over
     if (next && id === turn.current) timer.current = setTimeout(() => enter(next, talking), reading + SILENCE_MS);
   }
   function missed(id) {
@@ -209,7 +209,7 @@ export default function Ad() {
   }
   function leave() {
     interrupt();
-    player.current?.rain(false);
+    player.current?.place("none");
     if (window.parent !== window) window.parent.postMessage({ type: "andaaz:end" }, location.origin);
     else { sign.current = "en"; go(START); }
   }
