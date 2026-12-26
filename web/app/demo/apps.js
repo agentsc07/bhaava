@@ -1,4 +1,4 @@
-import { Clip, Cover, Icon } from "./art";
+import { Clip, Cover, Icon, Plinth, Wheel } from "./art";
 import { APPS, clock } from "./content";
 
 function Scrub({ s, item, label }) {
@@ -67,10 +67,10 @@ export function Story({ s, slot }) {
   );
 }
 
-export function Clips({ s, slot }) {
-  const { name, items } = APPS.clips, item = items[s.i];
+export function Video({ s, slot }) {
+  const { name, items } = APPS.video, item = items[s.i];
   return (
-    <div className="app clips">
+    <div className="app video">
       <header><b className="brand">{name}</b><span>{s.i + 1} of {items.length}</span></header>
       <div className="art">
         <Clip key={s.i} i={s.i} t={s.t} length={item.length} />
@@ -82,6 +82,43 @@ export function Clips({ s, slot }) {
       <Scrub s={s} item={item} label="Position in video" />
       <div className="now"><Play s={s} size={26} /><div><h2>{item.title}</h2><p>{item.by}</p></div><Like s={s} what="video" /></div>
       {slot}
+    </div>
+  );
+}
+
+export function News({ night, spot }) {
+  const { match, more } = APPS.news;
+  return (
+    <div className="app news" role="region" aria-label="Khabar Chabutra" tabIndex={0}>
+      <header>
+        <b className="brand" lang="hi">खबर चबूतरा</b>
+        <Plinth />
+        <p><span>Khabar Chabutra</span><span>{night ? "Night edition" : "Day edition"}</span></p>
+      </header>
+      <article>
+        <h2>{match.title}</h2>
+        <p className="by">{match.by}</p>
+        {match.lead.map((p) => <p key={p}>{p}</p>)}
+        {spot}
+        <table>
+          <caption>Talab Trophy final. Kites won by 3 wickets, with one ball left.</caption>
+          {match.card.map((side) => (
+            <tbody key={side.team}>
+              <tr className="side"><th scope="row">{side.team}<small>{side.overs}</small></th><td>{side.score}</td></tr>
+              {side.rows.map(([who, did]) => <tr key={who}><th scope="row">{who}</th><td>{did}</td></tr>)}
+            </tbody>
+          ))}
+        </table>
+        {match.rest.map((p) => <p key={p}>{p}</p>)}
+        <figure><Wheel /><figcaption>Keshri’s boundaries: four sixes (solid) and five fours (dashed). The heavy line is the last one.</figcaption></figure>
+        <blockquote><p>“{match.quote}”</p><footer>{match.said}</footer></blockquote>
+        <p>{match.last}</p>
+      </article>
+      <section>
+        <h3>Also on the chabutra today</h3>
+        {more.map((item) => <div key={item.title}><h4>{item.title}</h4><p>{item.text}</p></div>)}
+      </section>
+      <p className="made">Khabar Chabutra is an invented site. So are its teams, players, places and stories.</p>
     </div>
   );
 }

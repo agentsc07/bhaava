@@ -1,0 +1,15 @@
+/* The ad that asks: only what the chai ad's own styles do not cover. */
+.ask .place { flex:1 1 100%; display:flex; gap:8px; }
+.ask .place select { flex:1 1 60%; min-width:0; min-height:52px; padding:0 14px; border:0; border-radius:12px; background:var(--cream); color:var(--ink); font:inherit; font-size:16px; }
+.ask .answers .place button { flex:0 1 40%; font-size:15px; }
+.ask .tongues { flex:1 1 100%; display:flex; gap:4px; padding:4px; border-radius:14px; background:#17151c; }
+.ask .answers .tongues button { flex:1; min-height:44px; padding:0 6px; border-radius:10px; background:none; color:var(--cream); font-size:15px; }
+.ask .answers .tongues button[aria-pressed=true] { background:var(--cream); color:var(--ink); }
+.ask .small { flex:1 1 100%; margin:0; padding:8px 12px; border-radius:10px; background:#17151c; color:var(--cream); font-size:14px; line-height:1.4; }
+.ask .answers button:disabled { opacity:.55; cursor:default; }
+.ask .open { flex:1 1 55%; display:grid; place-items:center; min-height:52px; border-radius:12px; background:var(--lamp); color:var(--ink); font-size:17px; font-weight:600; text-decoration:none; }
+.ask .open:hover { background:#ffd798; }
+.ask .open:focus-visible, .ask select:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.ask details.why { flex:1 1 30%; padding:0; font-size:15px; } .ask details.why[open] { flex-basis:100%; order:-1; padding:0 14px 12px; }
+.ask .why summary { display:grid; place-items:center; min-height:52px; padding:4px 10px; list-style:none; text-align:center; cursor:pointer; font-weight:600; line-height:1.25; } .ask .why summary::-webkit-details-marker { display:none; } .ask details.why[open] summary { min-height:44px; justify-items:start; padding-left:0; }
+.ask .why summary:focus-visible { outline:3px solid var(--lamp); outline-offset:3px; border-radius:12px; }

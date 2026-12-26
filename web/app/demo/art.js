@@ -129,3 +129,23 @@ export function Clip({ i, t, length }) {
     </svg>
   );
 }
+
+// A chabutra is the raised step where a village sits down to talk; the masthead stands on one.
+export function Plinth() {
+  return <svg className="plinth" viewBox="0 0 390 30" width="100%" height="30" preserveAspectRatio="none" aria-hidden="true"><path d="M46 0h298v10H46z" fill="#c9a48f" /><path d="M23 10h344v10H23z" fill="#b2755b" /><path d="M0 20h390v10H0z" fill="#7d2c1a" /></svg>;
+}
+
+// Where the ball crossed the rope, in degrees round it, and whether it was a six. The last entry won the match.
+const SHOTS = [[212, 1], [174, 0], [126, 0], [256, 0], [34, 1], [356, 0], [282, 0], [328, 1], [304, 1]]
+  .map(([deg, six]) => [Math.round(195 + 178 * Math.cos((deg * Math.PI) / 180)), Math.round(120 + 110 * Math.sin((deg * Math.PI) / 180)), six]);
+const LAST = SHOTS.at(-1);
+export function Wheel() {
+  return (
+    <svg className="wheel" viewBox="0 0 390 240" role="img" aria-label="Map of the field showing where Keshri’s nine boundaries went. The last six went over the short side, top right.">
+      <path fill="#2e5a34" d="M0 0h390v240H0z" /><ellipse cx="195" cy="120" rx="178" ry="110" fill="#467a41" stroke="#eef4e6" strokeWidth="2" /><ellipse cx="195" cy="120" rx="92" ry="62" fill="#54894b" />
+      <path fill="#dcc796" d="M187 92h16v56h-16z" />
+      {SHOTS.map(([x, y, six], i) => <path key={i} d={`M195 98L${x} ${y}`} stroke={i === 8 ? "#ffe27a" : "#fff"} strokeWidth={i === 8 ? 6 : 2.5} strokeDasharray={six ? undefined : "7 6"} strokeLinecap="round" />)}
+      <circle cx={LAST[0]} cy={LAST[1]} r="8" fill="#a3281a" stroke="#fff" strokeWidth="2" />
+    </svg>
+  );
+}

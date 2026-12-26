@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import campaign from "../campaign.json";
 import Stall from "../scene/Stall";
 import { useScene } from "../scene/useScene";
 import { cleanName } from "./name";
+import { Say, lineReader, pause, useFit, words } from "./parts";
 import { createPlayer, record } from "./sound";
 import "../scene/scene.css";
 
@@ -13,7 +14,6 @@ const START = { step: "mode", mood: null, lang: "en" };
 const RAIN_MS = 500, LOOK_MS = 450, FLIP_MS = 950; // the switch to a new language
 const any = (list) => Math.floor(Math.random() * list.length);
 const NOBODY = { name: "", city: "", life: "" };
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Every word about the brand is selected from the approved library in campaign.json, never written.
 // Only the first reaction can be live, and it is checked on the server before it gets here.
@@ -36,17 +36,6 @@ function linesFor({ step, mood, pick, life, topic, live, lang }) {
   ];
   return [];
 }
-const words = (text) => text.split(" ");
-
-function Say({ text, style, start, as: Tag }) {
-  return (
-    <Tag className={`say ${style}`}>
-      <span className="sr">{text}</span>
-      <span aria-hidden="true">{words(text).map((word, i) => <span key={i} className="word" style={{ "--i": i + start }}>{word + " "}</span>)}</span>
-    </Tag>
-  );
-}
-
 export default function Ad() {
   const [now, go] = useScene(START);
   const [talk, setTalk] = useState(false);
@@ -184,14 +173,7 @@ export default function Ad() {
     for (const [key, value] of Object.entries({ ...said, step: step === "asking" ? "permission" : "feeling", city: me.city, life: me.life, lang })) body.set(key, value);
     try {
       const answer = await fetch("/api/reply", { method: "POST", body, signal: AbortSignal.timeout(5000) });
-      const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
-      let text = "";
-      const line = async () => {
-        while (!text.includes("\n")) { const { value, done } = await reader.read(); if (done) return {}; text += value; }
-        const end = text.indexOf("\n"), first = text.slice(0, end);
-        text = text.slice(end + 1);
-        return JSON.parse(first);
-      };
+      const line = lineReader(answer);
       const { result, topic, lang: spoken } = await line();
       if (id !== turn.current) return true;
       if (result) choose(result, { topic, spoken, reaction: L.moods[result] && result !== "comfort" && line().then((next) => next.live ?? null, () => null) });
@@ -214,20 +196,7 @@ export default function Ad() {
     else { sign.current = "en"; go(START); }
   }
 
-  // Every line takes its space from the start, so nothing jumps and the lettering can be sized to clear the signboard.
-  useLayoutEffect(() => {
-    const words = stage.current?.querySelector(".words");
-    function fit() {
-      const below = stage.current?.querySelector(innerWidth >= innerHeight ? ".answers" : ".sign");
-      const limit = below ? below.getBoundingClientRect().top - 8 : innerHeight;
-      let size = 1;
-      do words.style.setProperty("--fit", size.toFixed(2)); while (words.getBoundingClientRect().bottom > limit && (size -= 0.04) > 0.55);
-    }
-    fit();
-    document.fonts?.ready.then(fit);
-    addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
-  }, [step, mood, lang, now.live, now.topic]);
+  useFit(stage, [step, mood, lang, now.live, now.topic]);
 
   const lines = linesFor(now);
   const style = step === "closed" ? "comfort" : mood ?? "";

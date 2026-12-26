@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
-import { door } from "./app/access";
+import { consoleDoor, door } from "./app/access";
 
 export function proxy(request) {
   const state = door(request), { pathname } = request.nextUrl;
-  if (state === "open") return NextResponse.next();
+  if (state === "open") {
+    if (!pathname.startsWith("/console") || pathname === "/console/enter") return NextResponse.next();
+    const desk = consoleDoor(request);
+    if (desk === "open") return NextResponse.next();
+    if (desk === "unset") return new NextResponse("The brand console needs its CONSOLE_PASSWORD setting before it can open.", { status: 503 });
+    return NextResponse.redirect(new URL("/console/enter", request.url));
+  }
   if (state === "unset") return new NextResponse("This site needs its SITE_PASSWORD setting before it can open.", { status: 503 });
   if (pathname === "/enter" || pathname === "/api/enter") return NextResponse.next();
   if (pathname.startsWith("/api/") || pathname.startsWith("/clips/")) return new NextResponse(null, { status: 401 });

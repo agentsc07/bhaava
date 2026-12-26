@@ -14,11 +14,12 @@ body:has(> .demo) { background:#0d3b38; }
 /* On a phone the intro is just the switcher; the heading stays for screen readers. */
 .demo .intro { flex:none; padding:max(6px,env(safe-area-inset-top)) 8px 6px; }
 .demo h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.demo :is(.lead,.act,.note,.trio) { display:none; }
+.demo :is(.lead,.act,.note,.more) { display:none; }
 .demo .picker { display:flex; gap:4px; }
 .demo .picker button { flex:1; font-size:16px; border-radius:10px; transition:background-color .2s; }
-.demo .people { display:none; }
-.demo .picker b { font-weight:600; } .demo .picker span { display:none; }
+.demo .time { display:none; } .demo .time p { display:none; }
+.demo .time button { font-size:15px; border-radius:10px; color:#d5e6df; } .demo .time button[aria-pressed=true] { background:#125c55; color:var(--cream); font-weight:600; }
+.demo .picker i { font-style:normal; font-weight:600; } .demo .picker :is(b,span) { display:none; }
 .demo .picker button[aria-pressed=true] { background:var(--cream); color:var(--night); }
 .demo .picker .shut { flex:0 0 44px; background:#125c55; }
 .demo .phone { flex:1; min-height:0; }
@@ -29,7 +30,7 @@ body:has(> .demo) { background:#0d3b38; }
 /* Shared app plumbing. Looks live in each app below. */
 .demo[data-app=music] { --bg:#f0b429; --fg:#231530; --soft:#56310f; --ring:#231530; }
 .demo[data-app=story] { --bg:#0f211e; --fg:#f6ead2; --soft:#9db5aa; --glow:#f5ad5c; }
-.demo[data-app=clips] { --bg:#fff; --fg:#141a33; --soft:#4d5673; --blue:#2440d2; --ring:#2440d2; }
+.demo[data-app=video] { --bg:#fff; --fg:#141a33; --soft:#4d5673; --blue:#2440d2; --ring:#2440d2; }
 .demo .intro { --ring:var(--lamp); }
 .demo .app { flex:1; min-height:0; display:flex; flex-direction:column; }
 .demo .app > header { flex:none; display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 20px; color:var(--soft); font-size:15px; }
@@ -88,30 +89,63 @@ body:has(> .demo) { background:#0d3b38; }
 .demo .story .slot { background:#1a3631; --act:#f6ead2; --on:#0f211e; }
 
 /* Palchhin: the film owns the screen, everything else is one white panel */
-.demo .clips { font-family:var(--font-clips),sans-serif; }
-.demo .clips .brand { font-size:25px; font-weight:800; color:var(--blue); letter-spacing:-.02em; }
-.demo .clips .art { margin:0 8px; border-radius:16px; }
+.demo .video { font-family:var(--font-clips),sans-serif; }
+.demo .video .brand { font-size:25px; font-weight:800; color:var(--blue); letter-spacing:-.02em; }
+.demo .video .art { margin:0 8px; border-radius:16px; }
 .demo .turn { position:absolute; right:12px; bottom:12px; display:grid; gap:8px; } .demo .turn button { width:48px; height:48px; border-radius:50%; background:#fff; color:#141a33; } .demo .turn button:hover { background:#dfe5ff; }
 .demo .soft { transition:stroke-dashoffset .25s linear,opacity .3s; }
 .demo .kite { transform:translate(var(--x),var(--y)) rotate(var(--r)); transition:transform .25s linear; }
 .demo .block { transform:translate(var(--x),var(--y)); transition:transform .4s var(--out); }
-.demo .clips .scrub { --fill:#2440d2; --rest:#cfd6f5; --th:16px; padding:0 20px; }
-.demo .clips .now { padding:8px 12px 12px 20px; } .demo .clips h2 { font-size:20px; line-height:1.2; font-weight:700; } .demo .clips .now p { font-size:16px; line-height:1.3; color:var(--soft); }
-.demo .clips .play { width:52px; height:52px; border-radius:50%; background:var(--blue); color:#fff; }
-.demo .clips .like[aria-pressed=true] { color:#c81e4a; }
-.demo .clips .slot { background:#e7ebff; --act:#2440d2; --on:#fff; }
+.demo .video .scrub { --fill:#2440d2; --rest:#cfd6f5; --th:16px; padding:0 20px; }
+.demo .video .now { padding:8px 12px 12px 20px; } .demo .video h2 { font-size:20px; line-height:1.2; font-weight:700; } .demo .video .now p { font-size:16px; line-height:1.3; color:var(--soft); }
+.demo .video .play { width:52px; height:52px; border-radius:50%; background:var(--blue); color:#fff; }
+.demo .video .like[aria-pressed=true] { color:#c81e4a; }
+.demo .video .slot { background:#e7ebff; --act:#2440d2; --on:#fff; }
+
+/* Khabar Chabutra: read, not played. The headline stands on the steps people sit on to talk. */
+.demo[data-app=news] { --bg:#e9efdf; --fg:#1b2415; --soft:#4b573f; --ring:#7d2c1a; --brick:#7d2c1a; }
+.demo[data-app=news] .break { background:#1b2415; }
+.demo .news { display:block; overflow-y:auto; overscroll-behavior:contain; outline-offset:-3px; font:400 17px/1.7 var(--font-read),serif; scrollbar-color:#a9b596 transparent; scrollbar-width:thin; }
+.demo .news:focus-visible { outline:3px solid var(--ring); }
+.demo .news > header { display:block; padding:10px 0 0; text-align:center; color:var(--fg); }
+.demo .news .brand { display:block; font:600 clamp(48px,16cqw,62px)/1.12 var(--font-news),var(--font-text),sans-serif; color:var(--brick); }
+.demo .plinth { display:block; }
+.demo .news > header p { display:flex; justify-content:space-between; padding:8px 20px; font:600 15px/1.3 var(--font-text),sans-serif; border-bottom:1px solid #b9c5a6; }
+.demo .news article { padding:22px 20px 0; }
+.demo .news h2 { font:600 36px/1.02 var(--font-news),sans-serif; letter-spacing:-.005em; }
+.demo .news article > p { margin-top:14px; text-wrap:pretty; }
+.demo .news article > .by { margin-top:10px; font:400 15px/1.4 var(--font-text),sans-serif; color:var(--soft); }
+.demo .news table { width:100%; margin:28px 0 24px; border-collapse:collapse; font:400 16px/1.35 var(--font-text),sans-serif; font-variant-numeric:tabular-nums; }
+.demo .news caption { padding-bottom:10px; text-align:left; font-weight:600; text-wrap:balance; }
+.demo .news :is(th,td) { padding:6px 0; font-weight:400; text-align:left; vertical-align:baseline; } .demo .news td { text-align:right; white-space:nowrap; padding-left:12px; }
+.demo .news .side { border-top:2px solid var(--fg); } .demo .news .side > * { padding-top:10px; font:600 25px/1.1 var(--font-news),sans-serif; } .demo .news .side small { display:block; margin-top:2px; font:400 14px/1.3 var(--font-text),sans-serif; color:var(--soft); }
+.demo .news tbody + tbody .side > * { padding-top:12px; } .demo .news tbody tr:last-child > * { padding-bottom:12px; }
+.demo .news figure { margin:26px -20px 0; } .demo .wheel { display:block; width:100%; height:auto; }
+.demo .news figcaption { padding:8px 20px 0; font:400 15px/1.45 var(--font-text),sans-serif; color:var(--soft); }
+.demo .news blockquote { margin:28px 0 24px; } .demo .news blockquote p { font:600 29px/1.1 var(--font-news),sans-serif; color:var(--brick); text-wrap:balance; } .demo .news blockquote footer { margin-top:8px; text-wrap:balance; font:400 15px/1.4 var(--font-text),sans-serif; color:var(--soft); }
+.demo .news section { margin-top:36px; padding:22px 20px 8px; background:#d8e2c8; }
+.demo .news h3 { margin:0; font:600 26px/1.1 var(--font-news),sans-serif; color:var(--brick); } .demo .news h4 { margin:18px 0 4px; font:700 18px/1.4 var(--font-read),serif; text-wrap:balance; }
+.demo .news section p { font-size:16px; line-height:1.6; } .demo .news section div { padding-bottom:16px; } .demo .news section div + div { border-top:1px solid #b2c09c; }
+.demo .made { padding:18px 20px max(22px,env(safe-area-inset-bottom)); font:400 14px/1.5 var(--font-text),sans-serif; color:var(--soft); }
+/* One height before and after the ad, so nothing the reader has reached ever moves. */
+.demo .spot { position:relative; display:flex; flex-direction:column; align-items:flex-start; min-height:206px; margin:26px -20px; padding:18px 20px; background:#1b2415; color:#f3f7ea; font:400 15px/1.4 var(--font-text),sans-serif; --ring:#ffc774; }
+.demo .spot b { padding:1px 8px; border-radius:4px; background:#f3f7ea; color:#1b2415; font-size:14px; font-weight:600; } .demo .spot p { margin:10px 0 0; font-size:20px; line-height:1.3; text-wrap:balance; } .demo .spot p:empty { display:none; }
+.demo .spot button { margin-top:auto; min-height:48px; padding:0 20px; font-size:17px; font-weight:600; background:var(--lamp); color:#1b2415; } .demo .spot button:hover { background:#ffd99c; } .demo .spot small { margin-top:10px; font-size:14px; color:#c4d0b1; }
 
 /* The ad break. Each app gives way in its own manner: from the sleeve, from the lit page, or as the next video. */
 .demo .break { position:absolute; inset:0; background:var(--night); }
 .demo .break p { position:absolute; inset:0; display:grid; place-items:center; color:var(--cream); }
 .demo iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
-.demo[data-app=music] .break { animation:sleeve .7s var(--out); } .demo[data-app=story] .break { animation:lamp .9s var(--out); } .demo[data-app=clips] .break { animation:swipe .6s var(--out); }
-.demo[data-app=clips][data-phase=ad] .under { transform:translateY(-100%); transition:transform .6s var(--out); }
-.demo[data-app=clips][data-phase=leaving] .under { transform:none; transition:transform .52s var(--out); }
+.demo[data-app=music] .break { animation:sleeve .7s var(--out); } .demo[data-app=story] .break { animation:lamp .9s var(--out); } .demo[data-app=video] .break { animation:swipe .6s var(--out); }
+.demo[data-app=video][data-phase=ad] .under { transform:translateY(-100%); transition:transform .6s var(--out); }
+.demo[data-app=video][data-phase=leaving] .under { transform:none; transition:transform .52s var(--out); }
+.demo[data-app=news] .break { animation:unfold .65s var(--out); }
 .demo[data-phase=leaving] .break { animation-duration:.52s; animation-direction:reverse; animation-fill-mode:forwards; animation-timing-function:cubic-bezier(.7,0,.84,0); }
 .demo[data-app=music][data-phase=leaving] .break { animation-name:sleeve-out; animation-direction:normal; animation-timing-function:var(--out); }
 .demo[data-app=story][data-phase=leaving] .break { animation-name:lamp-out; animation-direction:normal; animation-timing-function:var(--out); }
-.demo[data-app=clips][data-phase=leaving] .break { animation-name:swipe-out; animation-direction:normal; animation-timing-function:var(--out); }
+.demo[data-app=video][data-phase=leaving] .break { animation-name:swipe-out; animation-direction:normal; animation-timing-function:var(--out); }
+.demo[data-app=news][data-phase=leaving] .break { animation-name:fold; animation-direction:normal; animation-timing-function:var(--out); }
+@keyframes unfold { from { clip-path:inset(var(--top,50%) 0 var(--bottom,50%)); } to { clip-path:inset(0); } } @keyframes fold { from { clip-path:inset(0); } to { clip-path:inset(var(--top,50%) 0 var(--bottom,50%)); } }
 @keyframes sleeve { from { clip-path:inset(12% 0 48% 0); } to { clip-path:inset(0); } } @keyframes sleeve-out { from { clip-path:inset(0); } to { clip-path:inset(12% 0 88% 0); } }
 @keyframes lamp { from { clip-path:circle(0 at 50% 45%); } to { clip-path:circle(75% at 50% 45%); } } @keyframes lamp-out { from { clip-path:circle(75% at 50% 45%); } to { clip-path:circle(0 at 50% 45%); } }
 @keyframes swipe { from { transform:translateY(100%); } } @keyframes swipe-out { to { transform:translateY(100%); } }
@@ -122,19 +156,22 @@ body:has(> .demo) { background:#0d3b38; }
   .demo .lane button { height:52px; } .demo .story h2 { font-size:22px; } .demo .page p { font-size:18px; }
 }
 
+/* On a phone the time of day is a second row, where there is height to spare for it. */
+@media (max-width:859px) and (min-height:760px) { .demo .time { display:flex; gap:4px; margin-top:4px; } .demo .time button { flex:1; } }
+
 @media (min-width:860px) {
   .demo { min-height:560px; display:grid; grid-template-columns:minmax(0,560px) auto; justify-content:center; align-items:center; gap:clamp(48px,9vw,150px); padding:0 48px; }
   .demo .intro { padding:0; }
-  .demo h1 { position:static; width:auto; height:auto; overflow:visible; clip-path:none; font-size:clamp(38px,4.3vw,64px); line-height:1.08; }
+  .demo h1 { position:static; width:auto; height:auto; overflow:visible; clip-path:none; font-size:clamp(36px,3.9vw,58px); line-height:1.08; }
   .demo .lead { display:block; margin-top:20px; font-size:20px; max-width:30em; text-wrap:pretty; }
-  .demo .picker { flex-direction:column; gap:0; margin-top:36px; border-top:1px solid #3b6b66; }
-  .demo .picker button { flex:none; display:flex; justify-content:space-between; align-items:center; min-height:56px; padding:0 18px; border-radius:0; border-bottom:1px solid #3b6b66; font-size:17px; }
-  .demo .people { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; } .demo .people p { flex:1 1 100%; margin:0; font-size:16px; } .demo .people button { min-height:44px; padding:0 14px; border:1px solid #3b6b66; border-radius:10px; font-size:16px; } .demo .people button[aria-pressed=true] { background:var(--cream); color:var(--night); } .demo .people button:hover:not([aria-pressed=true]) { background:#125049; }
-  .demo .picker b { font-size:20px; } .demo .picker span { display:inline; }
+  .demo .picker { flex-direction:column; gap:0; margin-top:26px; border-top:1px solid #3b6b66; }
+  .demo .picker button { flex:none; display:flex; justify-content:space-between; align-items:center; min-height:50px; padding:0 18px; border-radius:0; border-bottom:1px solid #3b6b66; font-size:17px; }
+  .demo .time { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:20px; } .demo .time p { display:block; margin:0 14px 0 0; font-size:16px; } .demo .time button { min-height:44px; padding:0 16px; font-size:16px; } .demo .time button:hover:not([aria-pressed=true]) { background:#125049; }
+  .demo .picker b { display:inline; font-size:20px; } .demo .picker span { display:inline; } .demo .picker i { display:none; }
   .demo .picker button:hover:not([aria-pressed=true]) { background:#125049; } .demo .picker .shut { display:none; }
-  .demo .trio { display:inline-block; margin-top:12px; padding:10px 0; color:var(--cream); text-underline-offset:4px; } .demo .trio:focus-visible { outline:3px solid var(--lamp); outline-offset:3px; border-radius:4px; }
-  .demo .act { display:block; margin-top:24px; min-height:56px; min-width:236px; padding:0 26px; font-size:18px; font-weight:600; background:var(--lamp); color:var(--night); transition:background-color .2s; } .demo .act:hover { background:#ffd99c; }
-  .demo .note { display:block; margin-top:20px; font-size:15px; color:#bcd3cb; max-width:34em; text-wrap:balance; }
+  .demo .more { display:flex; flex-wrap:wrap; gap:0 24px; margin-top:12px; } .demo .more a { display:flex; align-items:center; min-height:44px; min-width:44px; color:var(--cream); text-underline-offset:4px; } .demo .more a:hover { color:var(--lamp); } .demo .more a:focus-visible { outline:3px solid var(--lamp); outline-offset:3px; border-radius:4px; }
+  .demo .act { display:block; margin-top:20px; min-height:56px; min-width:236px; padding:0 26px; font-size:18px; font-weight:600; background:var(--lamp); color:var(--night); transition:background-color .2s; } .demo .act:hover { background:#ffd99c; }
+  .demo .note { display:block; margin-top:8px; font-size:15px; color:#bcd3cb; max-width:34em; text-wrap:balance; }
   /* 390 x 844 plus the bezel, scaled to the window height */
   .demo .phone { --s:min(1,tan(atan2(100svh - 48px,868px))); width:calc(414px * var(--s)); height:calc(868px * var(--s)); }
   .demo .screen { width:414px; height:868px; border:12px solid #0b0a0e; border-radius:54px; transform:scale(var(--s)); transform-origin:0 0; box-shadow:0 30px 60px -20px #03201ecc; }
@@ -143,6 +180,6 @@ body:has(> .demo) { background:#0d3b38; }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .demo *, .demo[data-phase] .break, .demo[data-app=clips] .under { animation:none !important; transition:none !important; }
+  .demo *, .demo[data-phase] .break, .demo[data-app=video] .under { animation:none !important; transition:none !important; }
   .demo .kite { transform:none; }
 }

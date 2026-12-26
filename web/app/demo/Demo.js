@@ -1,34 +1,35 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { APPS } from "./content";
-import { Clips, Music, Story } from "./apps";
+import { Music, News, Story, Video } from "./apps";
 import { Icon } from "./art";
 
-const SCREENS = { music: Music, story: Story, clips: Clips };
+const SCREENS = { music: Music, story: Story, video: Video, news: News };
 const WAIT = 6, TICK = 0.25, LEAVE = 520;
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 
 const fresh = (id) => {
+  if (!APPS[id].items) return { on: false, liked: [] };
   const i = APPS[id].items.findIndex((item) => item.start);
   return { i, t: APPS[id].items[i].start, on: true, liked: [], speed: 1 };
 };
 
-const LISTENERS = [
-  { name: "Asha", city: "Hyderabad", life: "student" },
-  { name: "Ravi", city: "Bengaluru", life: "work" },
-  { name: "Meera", city: "Vijayawada", life: "home" },
-];
+const TIMES = { now: "Now", afternoon: "Afternoon", night: "Late night" };
+const FIXED = { afternoon: "15:10", night: "23:40" };
+const clockNow = () => new Date().toTimeString().slice(0, 5);
+const slotAt = (hhmm) => (Number(hhmm.slice(0, 2)) >= 20 || Number(hhmm.slice(0, 2)) < 5 ? "night" : "day");
 
 export default function Demo({ fonts }) {
   const [id, setId] = useState("music");
-  const [listener, setListener] = useState(null); // an invented person who has shared a few details
+  const [time, setTime] = useState("now");
+  const [clock, setClock] = useState("12:00"); // the viewer's own clock, read after the first render so the server's never shows
   const [states, setStates] = useState(() => Object.fromEntries(Object.keys(APPS).map((k) => [k, fresh(k)])));
   const [phase, setPhase] = useState("before"); // before, ad, leaving, after
   const [wait, setWait] = useState(WAIT);
-  const frame = useRef(null), screen = useRef(null), asked = useRef(false);
+  const frame = useRef(null), screen = useRef(null), asked = useRef(false), held = useRef(false);
 
   const app = APPS[id], state = states[id], Screen = SCREENS[id];
-  const items = app.items;
+  const items = app.items, hour = FIXED[time] ?? clock, when = slotAt(hour);
   const inAd = phase === "ad" || phase === "leaving";
 
   const change = useCallback((patch) => setStates((all) => ({ ...all, [id]: { ...all[id], ...patch(all[id]) } })), [id]);
@@ -45,7 +46,7 @@ export default function Demo({ fonts }) {
 
   // Content and the countdown only move while the app is playing, so the ad freezes both.
   useEffect(() => {
-    if (inAd || !state.on) return;
+    if (inAd || !state.on || !items) return;
     const timer = setInterval(() => {
       if (document.hidden) return;
       change((now) => {
@@ -59,8 +60,27 @@ export default function Demo({ fonts }) {
 
   useEffect(() => { if (phase === "before" && wait === 0) setPhase("ad"); }, [phase, wait]);
 
-  const start = () => { asked.current = true; setPhase("ad"); };
-  const end = useCallback(() => setPhase((now) => (now === "ad" ? "leaving" : now)), []);
+  // Held still during an ad, so passing 20:00 cannot restart it half way.
+  useEffect(() => {
+    if (inAd) return;
+    const read = () => setClock(clockNow());
+    read();
+    const timer = setInterval(read, 5000);
+    return () => clearInterval(timer);
+  }, [inAd]);
+
+  // In the article the ad opens out of its slot and folds back into it, or in from the edge when the slot is scrolled away.
+  const aim = useCallback(() => {
+    const spot = screen.current?.querySelector(".spot");
+    if (!spot) return;
+    const box = screen.current.getBoundingClientRect(), at = spot.getBoundingClientRect();
+    const share = (n) => `${Math.min(100, Math.max(0, (n / box.height) * 100))}%`;
+    screen.current.style.setProperty("--top", share(at.top - box.top));
+    screen.current.style.setProperty("--bottom", share(box.bottom - at.bottom));
+  }, []);
+
+  const start = () => { asked.current = true; aim(); setPhase("ad"); };
+  const end = useCallback(() => { aim(); setPhase((now) => (now === "ad" ? "leaving" : now)); }, [aim]);
 
   useEffect(() => {
     const hear = (e) => {
@@ -74,14 +94,14 @@ export default function Demo({ fonts }) {
   useEffect(() => {
     if (phase === "ad" && asked.current) frame.current?.focus();
     if (phase === "leaving") {
-      const held = document.activeElement === frame.current;
+      held.current = document.activeElement === frame.current;
       const timer = setTimeout(() => {
         setPhase("after");
         asked.current = false;
-        if (held) requestAnimationFrame(() => screen.current?.querySelector("[data-play]")?.focus({ preventScroll: true }));
       }, LEAVE);
       return () => clearTimeout(timer);
     }
+    if (phase === "after" && held.current) screen.current?.querySelector("[data-play]")?.focus({ preventScroll: true });
   }, [phase]);
 
   const choose = (next) => {
@@ -96,46 +116,50 @@ export default function Demo({ fonts }) {
   const slot = (
     <div className="slot">
       <p role="status">{phase === "after" ? app.back : ""}</p>
-      {phase !== "after" && <p>{inAd ? "Ad break" : state.on ? `Ad break in ${Math.ceil(wait)} s` : "Paused"}<small>Chai Adda is an invented brand</small></p>}
+      {phase !== "after" && <p>{inAd ? "Ad break" : state.on ? `Ad break in ${Math.ceil(wait)} s` : "Paused"}<small>The shops are invented</small></p>}
       <button onClick={start}>{phase === "after" ? "Replay the ad break" : "Skip to the ad break"}</button>
     </div>
+  );
+
+  const spot = (
+    <aside className="spot" aria-label="Advertisement">
+      <b>Ad</b>
+      <p role="status">{phase === "after" ? app.back : ""}</p>
+      {phase !== "after" && <p>A shopkeeper near you would like to ask you something.</p>}
+      <button data-play onClick={start}>{phase === "after" ? "Replay the ad" : "Open the ad"}</button>
+      <small>Silent until you tap. The shops are invented.</small>
+    </aside>
   );
 
   return (
     <main className={`demo ${fonts}`} data-app={id} data-phase={phase}>
       <div className="intro">
         <h1>Ads guess who you are. Ours asks how you are.</h1>
-        <p className="lead">This one waits its turn in an ordinary ad break, asks about your day, and shuts its shop if you say no.</p>
-        <div className="picker" role="group" aria-label="Choose an app">
+        <p className="lead">It asks how your day is, then answers with something that fits, from a shop near you, in your language. No tracking.</p>
+        <div className="picker" role="group" aria-label="Choose a site">
           {Object.entries(APPS).map(([k, a]) => (
-            <button key={k} aria-pressed={k === id} onClick={() => choose(k)}><b>{a.name}</b><span>{a.kind}</span></button>
+            <button key={k} aria-pressed={k === id} onClick={() => choose(k)}><b>{a.name}</b><i>{a.short}</i><span>{a.kind}</span></button>
           ))}
           {inAd && <button className="shut" aria-label="Close the ad" onClick={end}><Icon name="close" /></button>}
         </div>
-        <div className="people" role="group" aria-label="Who is listening?">
-          <p>Who is listening?</p>
-          {LISTENERS.map((person) => (
-            <button key={person.name} aria-pressed={listener === person.name} onClick={() => {
-              const same = listener === person.name;
-              sessionStorage.setItem("andaaz:me", JSON.stringify(same ? {} : person));
-              setListener(same ? null : person.name);
-            }}><b>{person.name}</b> {person.city}</button>
-          ))}
+        <div className="time" role="group" aria-label="Time of day">
+          <p>Time of day</p>
+          {Object.entries(TIMES).map(([k, words]) => <button key={k} aria-pressed={k === time} onClick={() => setTime(k)}>{words}</button>)}
         </div>
         <button className="act" onClick={act}>{action}</button>
-        <a className="trio" href="/three">See three people get the same offer</a>
-        <p className="note">Chai Adda is an invented brand. So are the three apps and everything playing in them.</p>
+        <nav className="more" aria-label="More of Andaaz"><a href="/three">See three people get the same offer</a><a href="/ad">The original Chai Adda ad</a><a href="/">Home</a></nav>
+        <p className="note">These four sites, the shops and the brands are all invented.</p>
       </div>
       <div className="phone">
         <div className="screen" ref={screen}>
           <div className="under" inert={inAd}>
-            <div className="status" aria-hidden="true"><span>7:42</span><svg viewBox="0 0 26 12" width="26" height="12"><rect x=".75" y=".75" width="21.500" height="10.500" rx="3" fill="none" stroke="currentColor" strokeWidth="1.500" /><path d="M3 3h13v6H3zM23.500 4h2v4h-2z" fill="currentColor" /></svg></div>
-            <Screen s={s} slot={slot} />
+            <div className="status" aria-hidden="true"><span>{hour}</span><svg viewBox="0 0 26 12" width="26" height="12"><rect x=".75" y=".75" width="21.500" height="10.500" rx="3" fill="none" stroke="currentColor" strokeWidth="1.500" /><path d="M3 3h13v6H3zM23.500 4h2v4h-2z" fill="currentColor" /></svg></div>
+            <Screen s={s} slot={slot} spot={spot} night={when === "night"} />
           </div>
           {inAd && (
             <div className="break">
               <p>The ad is starting</p>
-              <iframe key={listener ?? ""} ref={frame} src={`/ad?back=${app.what}`} title="Chai Adda ad" allow="microphone; autoplay" />
+              <iframe key={when} ref={frame} src={`/ask?site=${id}&slot=${when}`} title="An ad that asks how you are" allow="microphone; autoplay; geolocation" />
             </div>
           )}
         </div>

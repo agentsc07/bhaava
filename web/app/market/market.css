@@ -1,0 +1,54 @@
+/* /market only. Indigo cloth and washed blue; the bag is the brand. */
+body:has(> .market) { background:#dce6ee; }
+.market { --ink:#14203f; --indigo:#2b4078; --wash:#dce6ee; --soft:#455374; --leaf:#0f5f5d; --out:cubic-bezier(.16,1,.3,1);
+  min-height:100svh; display:flex; flex-direction:column; color:var(--ink); background:var(--wash); font:400 17px/1.5 var(--font-market),var(--font-market-te),sans-serif; color-scheme:light; }
+.market ::selection { background:var(--indigo); color:#fff; }
+.market :is(h1,h2,p) { margin:0; }
+.market :is(h1,h2) { text-wrap:balance; }
+.market > header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:max(6px,env(safe-area-inset-top)) 20px 6px; }
+.market > header b { font-size:24px; font-weight:700; letter-spacing:-.02em; color:var(--indigo); }
+.market > header a { display:flex; align-items:center; min-height:44px; font-size:15px; line-height:1.3; text-align:right; color:var(--ink); text-underline-offset:4px; }
+.market button, .market .add { font:inherit; line-height:1.4; min-height:52px; padding:8px 20px; border:0; border-radius:12px; cursor:pointer; touch-action:manipulation; }
+.market :is(button,a):focus-visible { outline:3px solid var(--ink); outline-offset:3px; border-radius:8px; }
+
+.market .show { display:grid; place-items:end center; padding:8px 20px 0; }
+.market .bag { position:relative; width:min(84vw,31svh,320px); aspect-ratio:320/300; }
+.market .bag > svg { position:absolute; inset:0; width:100%; height:100%; }
+.market .held { position:absolute; left:18%; width:64%; bottom:39%; transition:transform .7s var(--out); } .market .held svg { display:block; width:100%; height:auto; }
+.market .bag[data-added=true] .held { transform:translateY(34%) rotate(-5deg); }
+
+.market .about { padding:22px 20px 0; background:#fff; flex:1; }
+.market .page { flex:1; display:flex; flex-direction:column; }
+.market h1 { font-size:32px; line-height:1.15; font-weight:700; letter-spacing:-.02em; }
+.market:not([lang=en]) :is(h1,h2) { line-height:1.4; letter-spacing:0; }
+.market:not([lang=en]) .shop h2 { line-height:1.6; }
+.market .about > p { margin-top:4px; color:var(--soft); text-wrap:pretty; }
+.market .price { display:block; margin-top:8px; font-size:28px; line-height:1.3; font-weight:700; }
+.market .shop { display:flex; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid #c6d2de; } .market .shop > svg { flex:none; margin-top:2px; color:var(--indigo); }
+.market .shop h2 { font-size:19px; line-height:1.3; font-weight:600; } .market .shop p { font-size:16px; color:var(--soft); } .market .shop b { margin-right:4px; font-weight:600; color:#8a2f1f; } .market .shop b[data-open=true] { color:var(--leaf); }
+.market .buy { position:sticky; bottom:0; display:grid; grid-template-columns:auto 1fr; gap:10px; margin:18px -20px 0; padding:12px 20px max(12px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #c6d2de; }
+.market .stepper { display:flex; align-items:center; border-radius:12px; background:var(--wash); } .market .stepper button { min-height:52px; width:48px; padding:0; background:none; color:var(--ink); } .market .stepper svg { display:block; margin:auto; } .market .stepper button:hover:not(:disabled) { background:#c6d6e3; } .market .stepper button:disabled { color:#8292a8; cursor:default; }
+.market output { min-width:24px; text-align:center; font-size:19px; font-weight:600; font-variant-numeric:tabular-nums; }
+.market .add { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; background:var(--indigo); color:#fff; font-weight:600; font-variant-numeric:tabular-nums; transition:background-color .2s; } .market .add:hover { background:#1c2d5b; } .market .add:disabled { background:#d3dbe3; color:#4d5a70; cursor:default; }
+.market .out { background:none; box-shadow:inset 0 0 0 2px var(--indigo); color:var(--indigo); font-weight:600; } .market .out:hover { background:var(--wash); }
+.market .done { grid-column:1/-1; order:-1; } .market .done:empty { position:absolute; }
+.market .done p { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; padding:10px 14px; border-radius:12px; background:#d3ebe6; color:#0b3f3e; } .market .done span { flex:1 1 auto; } .market .sum { font-size:19px; font-variant-numeric:tabular-nums; }
+.market .demo-note { grid-column:1/-1; font-size:15px; line-height:1.4; color:var(--soft); text-wrap:pretty; }
+.market small { display:block; padding:14px 0 18px; font-size:14px; color:var(--soft); }
+
+.market .wait { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px 24px 12svh; text-align:center; } .market .wait .bag { width:180px; margin-bottom:14px; } .market .wait h1 { font-size:26px; } .market .wait p { max-width:30em; color:var(--soft); text-wrap:balance; } .market .wait .add { margin-top:12px; min-width:180px; justify-content:center; text-decoration:none; }
+.market[data-state=loading] .bag { animation:sway 1.6s ease-in-out infinite alternate; transform-origin:50% 12%; } @keyframes sway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
+
+@media (max-width:359px) { .market .stepper button { width:44px; } .market .stepper + button { padding:8px 12px; } }
+@media (max-width:859px) and (max-height:640px) { .market .about { padding-top:14px; } .market h1 { font-size:27px; } .market .price { margin-top:2px; font-size:24px; } .market .buy { padding-top:10px; gap:8px; } .market .done p { padding:6px 12px; } .market .demo-note { font-size:14px; } }
+
+@media (min-width:860px) {
+  .market > header { padding:16px clamp(24px,5vw,72px); } .market > header b { font-size:30px; }
+  .market .page { display:grid; grid-template-columns:1.1fr minmax(420px,1fr); }
+  .market .show { place-items:center; } .market .bag { width:min(40vw,64svh,520px); }
+  .market .about { display:flex; flex-direction:column; justify-content:center; padding:32px clamp(32px,5vw,80px); }
+  .market h1 { font-size:46px; } .market:not([lang=en]) .shop h2 { line-height:1.6; }
+.market .about > p { font-size:19px; } .market .price { font-size:36px; }
+  .market .buy { position:static; margin:22px 0 0; padding:20px 0 0; max-width:480px; } .market .shop { max-width:480px; } .market .wait .bag { width:220px; }
+}
+@media (prefers-reduced-motion:reduce) { .market * { animation:none !important; transition:none !important; } }

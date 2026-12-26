@@ -1,3 +1,4 @@
-import { redirect } from "next/navigation";
+import Home from "./home/Home";
 
-export default function Home() { redirect("/demo"); }
+export const metadata = { title: "Andaaz: the ad that asks how you are" };
+export default function Page() { return <Home />; }

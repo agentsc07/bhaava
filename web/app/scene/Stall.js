@@ -1,8 +1,15 @@
-// One chai stall, one camera shot. `scene` picks the state; scene.css moves the lights, weather and objects.
+// One stall engine, one camera shot. `scene` picks the state; scene.css moves the lights, weather and objects.
+// `look` swaps the parts (Looks.js) and colours, `keeper` who stands inside. With `product` the shop sells that one thing.
 // Drawn on a 390 x 844 phone frame. The street runs past it, so wider and taller screens see more, never a cut.
 
 import campaign from "../campaign.json";
-import Sign, { letters } from "./Sign";
+import Keeper from "./Keeper";
+import PriceBoard from "./PriceBoard";
+import Sign from "./Sign";
+import { GoodsShape, isHot } from "./Goods";
+import { LOOKS } from "./Looks";
+import { Thing, placeOf } from "./ThingShapes";
+import { letters, useLeaving } from "./fit";
 
 // `line` is the approved cup line for what the viewer mentioned, if any.
 // A Hindi full stop after a name in English letters looks like an extra letter, so it is left out there.
@@ -36,7 +43,6 @@ const BULBS = Array.from({ length: 10 }, (_, i) => {
   return [6 + t * 378, 250 + Math.sin(Math.PI * t) * 34 - t * 22, i];
 });
 const BOARD_Y = [415, 428, 443, 456];
-const GLASSES = [[28, 0], [124, 1], [148, 2], [52, 3]];
 
 function Houses() {
   return HOUSES.map(([x, w, h, lit], i) => (
@@ -51,23 +57,33 @@ function Houses() {
   ));
 }
 
-function Glass({ x, i }) {
+// A product on the counter: it lands, and steams if it is served hot.
+function Served({ icon, how = "" }) {
   return (
-    <g className="glass" style={{ "--i": i }}>
-      <path className="glass-body" d={`M${x} 536h18l-2.5 27h-13z`} />
-      <path className="tea" d={`M${x + 0.8} 543h16.4l-1.9 19h-12.6z`} />
-    </g>
+    <g className={`served ${how}`}><g transform="translate(143 526) scale(.97)">
+      <GoodsShape id={icon} />
+      {isHot(icon) && <g className="steam"><path d="M-14-34c-7-10 6-15 0-26" /><path d="M2-38c-8-11 7-18 0-30" /><path d="M17-34c-7-10 6-15 0-26" /></g>}
+    </g></g>
   );
 }
 
-export default function Stall({ scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "" }) {
+export default function Stall({ scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "", look = "tea", keeper = "woman", signText, product, thing = null }) {
   const words = campaign.languages[lang], english = campaign.languages.en;
-  const lines = wrap(cupLine(scene, name, cup, words.cup), lang);
+  const parts = LOOKS[look] ?? LOOKS.tea;
+  const shop = product !== undefined; // left out, this is the chai ad with its own board and offer
+  const selling = scene === "closed" ? null : product ?? null;
+  const lines = wrap(shop ? cupLine(scene, name, cup, words.cup).replace(/(\d) /g, "$1\u00a0") : cupLine(scene, name, cup, words.cup), lang, selling ? 8 : 11);
   const longest = Math.max(1, ...lines.map((line) => wide(line, lang)));
   const size = Math.min(18, 148 / longest, 60 / Math.max(1, lines.length));
+  const shown = useLeaving(selling, selling ? `${selling.icon} ${selling.name} ${selling.price}` : "", 1300); // longer than the board takes to turn
+  const things = useLeaving(thing, thing ?? "", 420);
+  const spot = placeOf(thing);
+  const arriving = (at) => (
+    <>{things.old && <Thing key={`old${things.turns}`} id={things.old} at={at} leaving />}{things.value && <Thing key={things.turns} id={things.value} at={at} />}</>
+  );
 
   return (
-    <div className="stall" data-scene={scene} data-offer={offer} data-turn={turning} data-lang={lang} aria-hidden="true">
+    <div className="stall" data-look={look in LOOKS ? look : "tea"} data-scene={scene} data-offer={offer && !shop} data-product={shop ? Boolean(selling) : undefined} data-spot={spot || undefined} data-turn={turning} data-lang={lang} aria-hidden="true">
     <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
       <defs>
         <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
@@ -83,6 +99,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
         <radialGradient id="glow"><stop offset="0" stopColor="#ffd58a" stopOpacity=".85" /><stop offset=".35" stopColor="#ffb75a" stopOpacity=".34" /><stop offset="1" stopColor="#ff9d3c" stopOpacity="0" /></radialGradient>
         <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a3437" /><stop offset=".45" stopColor="#231d25" /><stop offset="1" stopColor="#17151c" /></linearGradient>
         <linearGradient id="clay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a5512f" /><stop offset=".3" stopColor="#cf7448" /><stop offset="1" stopColor="#8f4328" /></linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a4adb1" /><stop offset=".25" stopColor="#edf1f1" /><stop offset=".7" stopColor="#c9d0d2" /><stop offset="1" stopColor="#8b959a" /></linearGradient>
         <clipPath id="opening"><rect x="24" y="366" width="250" height="196" /></clipPath>
       </defs>
 
@@ -91,38 +108,22 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       <rect className="sky sky-glad" x="-1000" y="-700" width="2400" height="1410" fill="url(#glad)" />
       <g className="houses"><Houses /></g>
       <path className="wire" d="M-1000 360Q-600 420-210 352T390 330T980 356T1400 330M-1000 380Q-600 446-210 372T390 352T980 380T1400 352" />
+      {arriving(["sky"])}
     </svg>
     <div className="rain far" />
     <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
       <rect x="-1000" y="700" width="2400" height="900" fill="url(#ground)" />
       <ellipse className="pool" cx="150" cy="716" rx="230" ry="26" fill="url(#glow)" />
 
+      {arriving(["street"])}
+
       {/* Inside the stall */}
       <rect className="wall" x="20" y="340" width="258" height="230" />
-      <g className="shelf">
-        <path className="wood" d="M20 432h258v6H20z" />
-        {[34, 62, 90, 176, 204, 232].map((x, i) => (
-          <g key={x}><rect className="jar" x={x} y={403} width="22" height="29" rx="4" /><rect className={`fill f${i % 3}`} x={x + 2} y={412 + (i % 2) * 4} width="18" height={18 - (i % 2) * 4} rx="2" /><rect className="lid" x={x + 1} y="398" width="20" height="6" rx="2" /></g>
-        ))}
-      </g>
+      <g className="shelf">{parts.shelf}</g>
       <circle className="lampglow inside" cx="150" cy="450" r="170" fill="url(#glow)" clipPath="url(#opening)" />
 
-      <g className="owner">
-        <path d="M52 566c0-46 4-66 22-75 6-3 11-5 12-11h18c1 6 6 8 12 11 18 9 23 29 23 75z" />
-        <g className="head">
-          <path className="face" d="M80 458c0-14 7-22 16-22s16 8 16 22c0 15-7 26-16 26s-16-11-16-26z" />
-          <path className="cap" d="M79 452c-2-15 6-23 17-23s19 7 17 21c-9-5-22-5-34 2z" />
-          <g className="look"><circle cx="90" cy="461" r="1.7" /><circle cx="102" cy="461" r="1.7" /><path d="M86.500 473c2.500-5 7.500-5 9.500-2.500 2-2.500 7-2.500 9.500 2.500-3 1.500-7 1.500-9.500-.5-2.500 2-6.500 2-9.500.5z" /></g>
-        </g>
-        <path className="scarf" d="M80 486c7 9 25 9 33 0l5 5c-4 9-8 11-12 12l3 38-10 3-5-40c-9-1-16-6-19-13z" />
-        <g className="arm">
-          <path className="sleeve" d="M122 498c13 1 25 5 36 7l-2 11c-14 2-27 1-38-2z" />
-          <g className="kettle">
-            <path d="M136 558c-4-26 6-38 21-38s25 12 21 38z" /><path d="M174 545c8-2 9-14 15-20l5 4c-6 8-7 20-19 24z" />
-            <path className="kettle-lid" d="M146 522c2-7 20-7 22 0zM154 516a3 3 0 0 1 6 0z" /><path className="handle" d="M141 526c-2-28 34-28 32 0" />
-          </g>
-        </g>
-      </g>
+      <Keeper who={keeper} tool={parts.tool} cap={<g className="head">{arriving(["head"])}</g>} />
+      {parts.set && <g className="signature">{parts.set}</g>}
       <rect className="dark" x="20" y="340" width="258" height="230" />
 
       <g clipPath="url(#opening)">
@@ -136,7 +137,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       {/* Counter, posts and awning */}
       <path className="post" d="M16 340h9v364h-9zM273 340h9v364h-9z" />
       <path className="counter" d="M10 574h278v128H10z" />
-      <path className="panel" d="M24 592h76v94H24zM111 592h76v94h-76zM198 592h76v94h-76z" />
+      {parts.front}
       <path className="top" d="M4 558h290v17H4z" />
       <g className="awning">
         {Array.from({ length: 9 }, (_, i) => {
@@ -146,7 +147,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       </g>
       <rect className="sign" x="12" y="262" width="272" height="64" rx="4" />
       <rect className="sign-line" x="18" y="268" width="260" height="52" rx="2" />
-      <Sign lang={lang} text={words.sign} quiet={scene === "closed"} />
+      <Sign lang={lang} text={signText ?? words.sign} quiet={scene === "closed"} />
 
       {/* The lamp that never goes out */}
       <path className="cord" d="M150 372v24" />
@@ -161,17 +162,15 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
         </g>
       ))}
 
-      {GLASSES.map(([x, i]) => <Glass key={x} x={x} i={i} />)}
+      {parts.serving.at.map((x, i) => <g key={x} transform={`translate(${x} 0)`}><g className={x > 100 ? "glass far" : "glass"} style={{ "--i": i }}>{parts.serving.draw}</g></g>)}
 
-      <g className="steam">
+      <g className="steam over">
         <path d="M214 464c-9-13 8-20 0-34s7-20 1-32" /><path d="M231 462c-10-15 9-24 0-40s8-22 1-38" /><path d="M248 464c-9-13 8-20 0-34s7-20 1-32" />
       </g>
       <g className="cup">
-        <path className="cup-body" d="M184 470h94c2 22-3 40-7 56-3 13-5 21-6 30-1 5-4 7-9 7h-50c-5 0-8-2-9-7-1-9-3-17-6-30-4-16-9-34-7-56z" />
-        <ellipse className="cup-rim" cx="231" cy="470" rx="47" ry="7.5" /><ellipse className="tea" cx="231" cy="471" rx="41" ry="5" />
-        <path className="cup-band" d="M184.500 487h93" />
+        {parts.vessel}
         <text key={lines.join()} className="cup-text" x="231" textAnchor="middle" fontSize={size}>
-          {lines.map((line, i) => <tspan key={i} x="231" y={526 + (i - (lines.length - 1) / 2) * size * 1.08 + size * 0.32}>{line}</tspan>)}
+          {lines.map((line, i) => <tspan key={i} x="231" y={526 + (i - (lines.length - 1) / 2) * size * 1.08 + size * 0.32}>{line.replace("\u00a0", " ")}</tspan>)}
         </text>
       </g>
 
@@ -185,16 +184,24 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
         </g>
       </g>
       <rect className="hush" x="-1000" y="-700" width="2400" height="2400" />
-      <path className="cord bracket" d="M282 352h98M300 352v14M368 352v14" />
-      <g className="board">
-        <rect className="board-frame" x="289" y="364" width="91" height="106" rx="3" /><rect className="board-face" x="294" y="369" width="81" height="96" rx="1" />
-        <g className="price">
-          <text x="334.500" y="400" className="rupees">₹79</text>
-          {/* The price is drawn once and never redrawn. Only the words around it turn to the new language. */}
-          {lang !== "en" && english.board.map((line, i) => <text key={line} className="was" style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
-          {words.board.map((line, i) => <text key={line} className={lang === "en" ? "" : "turned"} style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
-        </g>
+      {/* What is for sale, and what the viewer spoke of, stay lit when everything else goes quiet */}
+      <g className="lit">
+        {arriving(["beside", "stool", "counter"])}
+        {shown.old && <Served key={`old${shown.turns}`} icon={shown.old.icon} how="leaving" />}
+        {shown.value && <Served key={shown.key} icon={shown.value.icon} how={shown.old ? "next" : ""} />}
       </g>
+      <path className="cord bracket" d="M282 352h98M300 352v14M368 352v14" />
+      {shop ? <PriceBoard shown={shown} lang={lang} /> : (
+        <g className="board">
+          <rect className="board-frame" x="289" y="364" width="91" height="106" rx="3" /><rect className="board-face" x="294" y="369" width="81" height="96" rx="1" />
+          <g className="price">
+            <text x="334.500" y="400" className="rupees">₹79</text>
+            {/* The price is drawn once and never redrawn. Only the words around it turn to the new language. */}
+            {lang !== "en" && english.board.map((line, i) => <text key={line} className="was" style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
+            {words.board.map((line, i) => <text key={line} className={lang === "en" ? "" : "turned"} style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
+          </g>
+        </g>
+      )}
     </svg>
     <div className="rain near" />
     </div>

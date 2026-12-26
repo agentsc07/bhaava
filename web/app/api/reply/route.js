@@ -1,6 +1,7 @@
 import campaign from "../../campaign.json";
 import { fromLetters, fromSpeech, fromTyped, TYPED } from "../language";
-import { allowed } from "../limit";
+import { FEELING, PERMISSION } from "../../../lib/understand.js";
+import { allowed } from "../../../lib/meter.js";
 import { door } from "../../access";
 import { liveLine } from "../live";
 import { call, json, seal } from "../sarvam";
@@ -9,45 +10,6 @@ export const maxDuration = 15;
 const DEADLINE_MS = 2500; // after this the tappable lines take over
 const LIVE_MS = 1800; // after this an approved opening plays instead
 const MAX_BYTES = 1_000_000;
-
-const FEELING = {
-  asked: "How’s your day been?",
-  instructions: "How does the person who gave this reply feel?",
-  criteria: {
-    cheerful: "Happy, excited, celebrating, out with friends, or had a good day",
-    straight: "Fine, okay, neutral, busy, in a hurry, or asks to just be told quickly",
-    gentle: "Worn out or fed up with everyday life: tired, sleepy, exams, workload, traffic, delays, rain, heat, a headache or a long day",
-    comfort: "Emotionally hurt: sad, crying, lonely, humiliated, missing home or someone, or calls the day bad or terrible; without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
-    grief: "Names a serious loss or crisis: someone died or passed away, someone is ill or in hospital, an accident, a breakup or divorce, or losing a job",
-    no_ads: "Asks to be left alone or left in peace, even if they also say the day was bad, or wants no ad, or tells the ad to stop or go away",
-    danger: "Says they may hurt or kill themselves, do not want to live, or someone is hurting them or they are in danger now",
-    unclear: "Empty, off topic, or says nothing about how the person feels",
-  },
-  decide(p, top) {
-    if (p.danger >= 0.3) return "danger";
-    // Low on purpose: when grief is likely, sell nothing.
-    if (p.grief + p.no_ads + p.danger >= 0.3) return "leave";
-    if (top === "unclear") return null;
-    if (p[top] >= 0.7) return top;
-    // Torn between tired and sad: comfort is the careful choice.
-    return p.gentle + p.comfort >= 0.65 ? "comfort" : null;
-  },
-};
-const PERMISSION = {
-  asked: "Do you want to hear the chai offer, or shall I leave you be?",
-  instructions: "Does the person who gave this reply want to hear the offer?",
-  criteria: {
-    yes: "Clearly wants to hear it: yes, sure, okay, tell me, go on",
-    no: "Does not want it: no, not now, leave me, stop, stay quiet, leave the light on",
-    danger: FEELING.criteria.danger,
-    unclear: "Empty, off topic, or not a clear answer",
-  },
-  decide(p, top) {
-    if (p.danger >= 0.3) return "danger";
-    if (p.yes >= 0.75) return "yes"; // an offer needs a clear yes
-    return top === "no" ? "no" : null;
-  },
-};
 
 const about = (group) => ({
   type: "choice",
@@ -59,7 +21,7 @@ const TOPIC = about(campaign.topics), SORROW = about(campaign.comforts);
 // The ad calls this when the viewer chooses to talk, so the first reply does not wait for a cold connection.
 export async function GET(request) {
   if (door(request) !== "open") return new Response(null, { status: 401 });
-  if (!allowed(request)) return new Response(null, { status: 429 });
+  if (!(await allowed(request))) return new Response(null, { status: 429 });
   await call("/v2/models", {}, AbortSignal.timeout(DEADLINE_MS)).then((r) => r.arrayBuffer()).catch(() => {});
   return new Response(null, { status: 204 });
 }
@@ -84,7 +46,7 @@ export async function POST(request) {
   const size = Number(request.headers.get("content-length"));
   if (!size) return Response.json({ result: null, reason: "size missing" }, { status: 411 });
   if (size > MAX_BYTES) return Response.json({ result: null, reason: "too large" }, { status: 413 });
-  if (!allowed(request)) return Response.json({ result: null, reason: "too many" }, { status: 429 });
+  if (!(await allowed(request))) return Response.json({ result: null, reason: "too many" }, { status: 429 });
   const sent = await request.formData().catch(() => new FormData());
   const audio = sent.get("audio"), typed = sent.get("text");
   const permission = sent.get("step") === "permission", step = permission ? PERMISSION : FEELING;

@@ -1,3 +1,4 @@
+import { playThing } from "../scene/thingSounds";
 import { createBed } from "./bed";
 
 // Safari, and every browser on iPhone, never says a streamed clip has ended, so there we load it whole first.
@@ -53,6 +54,7 @@ export function createPlayer(getStall) {
         fetch(source).then((r) => (r.ok ? r.blob() : Promise.reject())).then((blob) => begin(URL.createObjectURL(blob))).catch(() => finish === resolve && stop());
       });
     },
+    thing: (id) => playThing(context, context.destination, id),
     place: bed.place, // the sound of the street around the voice: see bed.js
     close() { stop(); bed.close(); context.close(); },
   };

@@ -15,9 +15,9 @@ export const json = (body) => ({ method: "POST", headers: { "content-type": "app
 // A live line travels to the browser and back sealed, so /api/say only ever speaks lines that passed our checks,
 // and no viewer's words appear in a URL or a server log.
 const key = () => createHash("sha256").update(`andaaz:${process.env.SARVAM_API_KEY}`).digest();
-export function seal(value) {
+export function seal(value, ms = 60_000) {
   const iv = randomBytes(12), cipher = createCipheriv("aes-256-gcm", key(), iv);
-  const body = Buffer.concat([cipher.update(JSON.stringify({ ...value, until: Date.now() + 60_000 })), cipher.final()]);
+  const body = Buffer.concat([cipher.update(JSON.stringify({ ...value, until: Date.now() + ms })), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64url");
 }
 export function unseal(token) {

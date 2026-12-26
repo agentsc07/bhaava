@@ -13,3 +13,14 @@ export function door(request) {
   const given = (request.headers.get("cookie") ?? "").split(/; */).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
   return same(Buffer.from(given), Buffer.from(pass())) ? "open" : "locked";
 }
+
+// The console has its own password on top of the site's.
+export const CONSOLE_COOKIE = "andaaz_console";
+const consoleSign = (text) => createHmac("sha256", "andaaz console").update(text).digest();
+export const consolePass = () => consoleSign(process.env.CONSOLE_PASSWORD).toString("base64url");
+export const opensConsole = (password) => Boolean(process.env.CONSOLE_PASSWORD) && same(consoleSign(password), consoleSign(process.env.CONSOLE_PASSWORD));
+export function consoleDoor(request) {
+  if (!process.env.CONSOLE_PASSWORD) return process.env.VERCEL ? "unset" : "open";
+  const given = (request.headers.get("cookie") ?? "").split(/; */).find((c) => c.startsWith(`${CONSOLE_COOKIE}=`))?.slice(CONSOLE_COOKIE.length + 1) ?? "";
+  return same(Buffer.from(given), Buffer.from(consolePass())) ? "open" : "locked";
+}
