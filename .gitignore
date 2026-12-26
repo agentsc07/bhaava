@@ -14,3 +14,5 @@ __pycache__/
 .DS_Store
 .impeccable/
 web/AGENTS.md
+# Private notes, never in the repo
+*product spec*.md
