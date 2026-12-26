@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import campaign from "../campaign.json";
 import Stall from "../scene/Stall";
 import { useScene } from "../scene/useScene";
@@ -193,7 +193,22 @@ export default function Ad() {
     else go(START);
   }
 
-  const lines = linesFor(now).slice(0, shown);
+  // Every line takes its space from the start, so nothing jumps and the lettering can be sized to clear the signboard.
+  useLayoutEffect(() => {
+    const words = stage.current?.querySelector(".words");
+    function fit() {
+      const below = stage.current?.querySelector(innerWidth >= innerHeight ? ".answers" : ".sign");
+      const limit = below ? below.getBoundingClientRect().top - 8 : innerHeight;
+      let size = 1;
+      do words.style.setProperty("--fit", size.toFixed(2)); while (words.getBoundingClientRect().bottom > limit && (size -= 0.04) > 0.55);
+    }
+    fit();
+    document.fonts?.ready.then(fit);
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [step, mood, now.live, now.topic]);
+
+  const lines = linesFor(now);
   const style = step === "closed" ? "comfort" : mood ?? "";
   const scene = step === "closed" ? "closed" : mood ?? "opening";
   const talkButton = talk && mic !== "off" && (
@@ -209,7 +224,7 @@ export default function Ad() {
         <p className="label">{step === "closed" || step === "care" ? "Ad ended" : talk ? "Ad, AI voice" : "Ad, made with AI"}</p>
         {step === "mode" && <h1 className="say">{campaign.invite}</h1>}
         {lines.map(({ text }, i) => (
-          <div key={step + mood + i} className={i ? "more" : step === "closed" && !talk ? "late" : ""}>
+          <div key={`${step}${mood}${i}${i < shown}`} aria-hidden={i >= shown} className={`${i ? "more" : step === "closed" && !talk ? "late" : ""} ${i < shown ? "" : "unsaid"}`}>
             <Say text={text} style={style} as={i ? "p" : "h1"} start={i && !talk ? words(lines[0].text).length : 0} />
           </div>
         ))}
