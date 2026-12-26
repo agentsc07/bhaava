@@ -109,10 +109,16 @@ export default function Ad() {
     }
     waitFor(next, id, talking, 0);
   }
-  // Silence never means yes. No reply to the first question gets the plain style, which still asks.
+  // Silence never means yes. Complete silence gets the plain style, which still asks permission.
+  // A reply we could not understand may have been about something serious, so silence after one closes the stall.
   function waitFor(at, id, talking, reading) {
-    const next = at.step === "question" ? { ...at, step: "asking", mood: "straight", unsaid: true } : at.step === "asking" ? { ...at, step: "closed" } : null;
+    const next = at.step === "question" ? (at.tried ? { ...at, step: "closed" } : { ...at, step: "asking", mood: "straight", unsaid: true }) : at.step === "asking" ? { ...at, step: "closed" } : null;
     if (next && id === turn.current) timer.current = setTimeout(() => enter(next, talking), reading + SILENCE_MS);
+  }
+  function missed(id) {
+    const at = { ...now, tried: true };
+    go(at);
+    waitFor(at, id, talk, talk ? 0 : SILENCE_MS);
   }
   function choose(result, { topic = null, reaction = null } = {}) {
     if (result === "danger") enter({ step: "care", mood: null });
@@ -138,7 +144,7 @@ export default function Ad() {
   async function reply() {
     const id = interrupt();
     setShown(9);
-    const giveUp = (state) => { if (id === turn.current) { setMic(state); waitFor(now, id, talk, 0); } };
+    const giveUp = (state) => { if (id === turn.current) { setMic(state); missed(id); } };
     let audio;
     try {
       audio = await record((stop) => {
@@ -179,7 +185,7 @@ export default function Ad() {
     setMic("thinking");
     const ok = await understand({ text }, id);
     if (id === turn.current) setMic("idle");
-    if (ok) setTyped(""); else if (id === turn.current) waitFor(now, id, talk, SILENCE_MS);
+    if (ok) setTyped(""); else if (id === turn.current) missed(id);
   }
   function leave() {
     interrupt();
