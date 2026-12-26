@@ -10,22 +10,43 @@
       "chaiadda",
       "chai addas"
     ],
+    "items": [
+      "masala chai and bun mas",
+      "masala chai and bun mus",
+      "masala chai & bun mas",
+      "masala chai and bun masca",
+      "masala chai and bun maska",
+      "masala chai and bun masaka",
+      "masala chai and bun muska"
+    ],
     "price": [
       "79",
       "seventy nine"
     ],
+    "days": [
+      "every day",
+      "everyday"
+    ],
     "ends": [
-      "till 9",
-      "until 9",
-      "til 9",
-      "till nine",
-      "until nine",
-      "til nine"
+      "till 9 at night",
+      "till 9 pm",
+      "till nine at night",
+      "till nine pm",
+      "until 9 at night",
+      "until 9 pm",
+      "until nine at night",
+      "until nine pm",
+      "til 9 at night",
+      "til 9 pm",
+      "til nine at night",
+      "til nine pm",
+      "till 9 00 at night",
+      "till 9 00 pm"
     ]
   },
   "invite": "A chai stall wants a word.",
   "question": "Hey. How’s your day been?",
-  "offer": "Masala chai and bun maska at Chai Adda, seventy-nine rupees, till nine tonight.",
+  "offer": "Masala chai and bun maska at Chai Adda, seventy-nine rupees, every day till nine at night.",
   "goodbye": "Nothing to sell, then. Take care of yourself.",
   "ended": "This ad ended early. The rest of the time is yours.",
   "leave": "I can’t do ads today",

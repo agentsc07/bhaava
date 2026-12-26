@@ -186,7 +186,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       <g className="board">
         <rect className="board-frame" x="289" y="364" width="91" height="96" rx="3" /><rect className="board-face" x="294" y="369" width="81" height="86" rx="1" />
         <g className="price">
-          <text x="334.500" y="406" className="rupees">₹79</text><text x="334.500" y="422">Masala chai</text><text x="334.500" y="434">+ bun maska</text><text x="334.500" y="448">till 9 pm today</text>
+          <text x="334.500" y="400" className="rupees">₹79</text><text x="334.500" y="414">Masala chai</text><text x="334.500" y="425.500">+ bun maska</text><text x="334.500" y="438">every day</text><text x="334.500" y="449.500">till 9 at night</text>
         </g>
       </g>
     </svg>
