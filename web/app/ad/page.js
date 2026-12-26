@@ -54,7 +54,7 @@ export default function Ad() {
   const [shown, setShown] = useState(1);
   const [back, setBack] = useState("music"); // the app says what was playing
   const [ready, setReady] = useState(false); // no buttons until taps will be heard
-  const [me, setMe] = useState(NOBODY); // only what the viewer chose to share, kept in this tab
+  const [me, setMe] = useState(NOBODY); // only what the viewer chose to share; the city and life go to our server and Sarvam to help write one line
   const [typed, setTyped] = useState("");
   const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null);
   const { step, mood } = now;
@@ -236,7 +236,7 @@ export default function Ad() {
             <div role="group" aria-label="Your day">
               {Object.entries(campaign.lives).map(([key, { label }]) => <button key={key} type="button" aria-pressed={me.life === key} onClick={() => share({ life: me.life === key ? "" : key })}>{label}</button>)}
             </div>
-            <p>Stays in this tab. The brand never sees it.</p>
+            <p>Your city and what you do help write one line. The brand never sees them.</p>
           </details>
           <button className="wide" onClick={() => begin(true)}>Talk to it</button>
           <button className="wide soft" onClick={() => begin(false)}>Keep it silent</button>
