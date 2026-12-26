@@ -4,6 +4,7 @@
     python andaaz.py make en     8 clips, fact-checked, plus out/en/listen.html
     python andaaz.py score en    reads results.en.txt, one listener code per line
     python andaaz.py ad          the chai stall ad: every line in web/app/campaign.json
+    python andaaz.py takes       3 takes of the offer in each mood, to choose from in out/takes/takes.html
     python andaaz.py ad straight only the clips whose name contains "straight"
 
 Languages: en (English), te (Telugu), hi (Hindi).
@@ -198,6 +199,54 @@ def ad(only=""):
         sys.exit(1)
 
 
+# The words are locked, so only the delivery differs. "tag" uses the voice model's own tags.
+OFFER_TAKES = {
+    "gentle": [("whisper", {"tag": "<whisper>", "pace": 0.95}), ("whisper, slower", {"tag": "<whisper>", "pace": 0.85, "loudness": 1.2}),
+               ("near-whisper", {"tag": "", "pace": 0.82, "loudness": 0.55, "pitch": -0.05})],
+    "cheerful": [("happy, laugh first", {"tag": "<happy>[LAUGH] ", "pace": 1.0}), ("happy, laugh first", {"tag": "<happy>[LAUGH] ", "pace": 1.05}),
+                 ("happy, laugh first, brighter", {"tag": "<happy>[LAUGH] ", "pace": 1.05, "pitch": 0.08})],
+    "straight": [("plain, quick", {"tag": "", "pace": 1.15}), ("plain, quicker", {"tag": "", "pace": 1.25}), ("plain, quick", {"tag": "", "pace": 1.2})],
+    "comfort": [("warm, slow", {"tag": "", "pace": 0.85}), ("warm, slow, a little lower", {"tag": "", "pace": 0.85, "pitch": -0.08}),
+                ("warm, slower, a little lower", {"tag": "", "pace": 0.78, "pitch": -0.05, "loudness": 0.9})],
+}
+
+
+def takes():
+    plan = json.loads((ROOT / "web/app/campaign.json").read_text(encoding="utf-8"))
+    out = OUT / "takes"
+    out.mkdir(parents=True, exist_ok=True)
+    spoken = plan["offer"].replace("Chai Adda", "चाय अड्डा")
+
+    def record(job):
+        mood, number, label, delivery = job
+        settings = {k: v for k, v in delivery.items() if k != "tag"}
+        for attempt in range(1, MAX_TAKES + 1):
+            audio = speak(delivery["tag"] + spoken, plan["language"], plan["voice"], **settings)
+            heard = hear(audio, plan["language"])
+            missing = missing_facts(heard, plan["facts"])
+            if not missing:
+                break
+        code = f"{mood}-{number}"
+        (out / f"{code}.mp3").write_bytes(audio)
+        print(f"{code:12} {label:30} {'ok' if not missing else 'NOT HEARD: ' + ', '.join(missing)} (try {attempt}) | {heard}")
+        return code, mood, label, missing, base64.b64encode(audio).decode()
+
+    jobs = [(mood, i, label, d) for mood, options in OFFER_TAKES.items() for i, (label, d) in enumerate(options, 1)]
+    with ThreadPoolExecutor(4) as pool:
+        made = list(pool.map(record, jobs))
+    page = ['<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Choose the offer takes</title>'
+            '<style>body{font:17px/1.5 system-ui;max-width:640px;margin:32px auto;padding:0 16px;color-scheme:light dark}audio{width:100%}h2{margin:32px 0 4px}section{margin:12px 0}</style>'
+            f"<h1>Choose one take per mood</h1><p>The words are the same in all of them: “{plan['offer']}”</p>"]
+    for mood in OFFER_TAKES:
+        page.append(f"<h2>{mood.capitalize()}</h2>")
+        for code, of, label, missing, audio in made:
+            if of == mood:
+                page.append(f"<section><b>{code}</b> · {label}{' · FACTS NOT HEARD' if missing else ''}<audio controls src='data:audio/mpeg;base64,{audio}'></audio></section>")
+    (out / "takes.html").write_text("".join(page), encoding="utf-8")
+    if any(row[3] for row in made):
+        sys.exit(1)
+
+
 def score(lang):
     key = json.loads((OUT / lang / "key.json").read_text(encoding="utf-8"))
     path = ROOT / f"results.{lang}.txt"
@@ -238,6 +287,9 @@ if __name__ == "__main__":
     if args == ["check"]:
         load_env()
         check()
+    elif args == ["takes"]:
+        load_env()
+        takes()
     elif args[:1] == ["ad"] and len(args) < 3:
         load_env()
         ad(*args[1:])
