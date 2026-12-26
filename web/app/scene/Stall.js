@@ -248,8 +248,8 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
           <g className="price">
             <text x="334.500" y="400" className="rupees">₹79</text>
             {/* The price is drawn once and never redrawn. Only the words around it turn to the new language. */}
-            {lang !== "en" && english.board.map((line, i) => <text key={line} className="was" style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
-            {words.board.map((line, i) => <text key={line} className={lang === "en" ? "" : "turned"} style={{ "--i": i }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
+            {lang !== "en" && english.board.map((line, i) => <text key={line} className="was" style={{ "--i": i, transformOrigin: `334.5px ${BOARD_Y[i] - 5}px` }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
+            {words.board.map((line, i) => <text key={line} className={lang === "en" ? "" : "turned"} style={{ "--i": i, transformOrigin: `334.5px ${BOARD_Y[i] - 5}px` }} x="334.500" y={BOARD_Y[i]}>{line}</text>)}
           </g>
         </g>
       )}

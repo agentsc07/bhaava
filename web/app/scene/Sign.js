@@ -42,7 +42,7 @@ export default function Sign({ lang, text, quiet }) {
   }, [lang, text]);
   return (
     <g ref={painted} className="sign-name">
-      {flip ? flip.map(({ letter, x, y, size: big, delay, way }) => <text key={`${way}${x} ${y}`} className={`flip-${way}`} style={{ "--d": `${delay}ms` }} fontSize={big} x={x} y={y}>{letter}</text>)
+      {flip ? flip.map(({ letter, x, y, size: big, delay, way }) => <g key={`${way}${x} ${y}`} transform={`translate(${x} ${y})`}><text className={`flip-${way}`} style={{ "--d": `${delay}ms` }} fontSize={big}>{letter}</text></g>)
         : lines.map(({ text: line, size, y }, i) => <text key={lang + i} className={quiet ? "sign-quiet" : ""} fontSize={size} x={MIDDLE} y={y} textAnchor="middle">{line}</text>)}
     </g>
   );

@@ -7,7 +7,7 @@ import test from "node:test";
 process.env.ANDAAZ_DATA = mkdtempSync(join(tmpdir(), "andaaz-"));
 delete process.env.DATABASE_URL;
 const { act, desk } = await import("../app/api/console/desk.js");
-const { apply, inviteFor, nameProblem, newInvite, stateFor } = await import("../lib/join.js");
+const { apply, inviteFor, nameProblem, newInvite, oneScript, stateFor } = await import("../lib/join.js");
 const { candidates, isOpen } = await import("../lib/catalogue.js");
 const { FEELING } = await import("../lib/understand.js");
 const { goBack, shopFor } = await import("../lib/voices.js");
@@ -66,6 +66,10 @@ test("a shop that joins stays silent until the brand approves it and every line 
   await act({ do: "shop", brand: "chai-adda", shop: shop.id, yes: false });
   assert.equal(await list(), 0);
   assert.equal((await stateFor(made.key)).state, "refused");
+});
+test("a name with stray letters from the other script is put right", () => {
+  assert.equal(oneScript("రాజు టీ कॉर्नर", "te"), "రాజు టీ కార్నర్");
+  assert.equal(oneScript("राजु టీ", "hi"), "राजु टी");
 });
 test("a shop’s name must be its own, in the right letters", async () => {
   const wrong = async (...a) => assert.ok(await nameProblem(...a), a[0]), fine = async (...a) => assert.ok(!(await nameProblem(...a)), a[0]);

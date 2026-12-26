@@ -41,7 +41,8 @@
 .awning path, .cloth { fill:var(--cloth); } .awning .pale, .trim { fill:var(--cloth-pale); }
 .sign { fill:#e2a53c; } .sign-line { fill:var(--cloth); }
 .strip-board { fill:#f3c565; } .strip-line { stroke:#9c6a1c; stroke-width:1.200; } .strip-shade { fill:#17151c; opacity:.3; } .strip text { fill:#2b1712; font-family:var(--font-text),var(--font-telugu-text),sans-serif; font-weight:600; letter-spacing:.02em; }
-.sign-name text { fill:#ffe9bd; transform-box:fill-box; transform-origin:50% 55%; }
+/* Letters turn about a point on their own line: Safari misplaces a letter that turns about its own box */
+.sign-name text { fill:#ffe9bd; transform-box:view-box; transform-origin:0 -.32em; }
 .sign-name .flip-out { animation:flipout .17s ease-in var(--d) both; } .sign-name .flip-in { animation:flipin .42s cubic-bezier(.2,1.5,.4,1) calc(var(--d) + .17s) both; }
 .sign-name .sign-quiet { animation:write 1.6s linear; }
 @keyframes flipout { to { transform:scaleY(0); } } @keyframes flipin { from { transform:scaleY(0); fill:#fff; } 45% { fill:#fff; } }
@@ -96,7 +97,7 @@
 [data-spot=stool] .stool { opacity:1; transform:none; } [data-spot=counter] .glass:not(.far) { opacity:0; }
 
 /* The board opens in English. Once the price is still, the words around it turn to the new language, line by line */
-.price .was, .price .turned { transform-box:fill-box; transform-origin:50% 55%; } .price .turned { transform:scaleY(0); }
+.price .was, .price .turned { transform-box:view-box; } .price .turned { transform:scaleY(0); }
 [data-offer=true] .was { animation:flipout .18s ease-in calc(1.2s + var(--i) * .14s) both; } [data-offer=true] .turned { transform:none; animation:flipin .4s cubic-bezier(.2,1.4,.4,1) calc(1.38s + var(--i) * .14s) both; }
 
 /* Gentle: the street quietens and it starts to rain */

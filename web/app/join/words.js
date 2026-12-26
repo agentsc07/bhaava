@@ -1,0 +1,193 @@
+// Everything the shopkeeper reads. The Hindi and Telugu are drafts until a fluent speaker has checked them.
+export const LANGUAGES = { en: "English", hi: "हिन्दी", te: "తెలుగు" };
+
+export const WORDS = {
+  en: {
+    steps: ["Show your shop", "Your stall", "Shop’s name", "Place and hours", "Shopkeeper", "What you sell", "Check and send"],
+    step: (n, all, name) => `${n} of ${all}: ${name}`,
+    back: "Back", next: "Go on", done: "Done", language: "Page language", cancel: "Cancel", retry: "Try again", yourShop: "Your shop",
+    hello: {
+      title: (brand) => `${brand} invites your shop`,
+      what: (brand) => `Your shop becomes a drawn stall in ${brand}’s ads.`,
+      parts: (brand) => ["Show us your shop. We draw the stall.", `${brand} sets the products, prices and words.`, `${brand} checks your shop before any ad plays.`],
+      start: "Make my stall", resume: "Carry on with my stall", time: "It takes a few minutes.",
+    },
+    show: {
+      title: "Show us your shop", how: "Pick what is easiest for you.", photo: ["Take a photo", "Stand across the street"], say: ["Say it", "In any of the three languages"], write: ["Write it", "One or two lines are enough"],
+      keep: "Keep the stall you have", plain: "Start with a plain stall and pick the pieces myself",
+    },
+    photo: {
+      title: "A photo of your shop",
+      rules: ["We use it only to choose the drawn pieces for your stall.", "It goes to Sarvam’s AI, which reads it once. We don’t keep it.", "Any people in it are ignored."],
+      agree: "I agree. Read my photo this way.", open: "Open the camera", pick: "Choose from my photos", first: "Tick the box to use a photo.", none: "No photo was taken. Try again, choose one from your photos, or describe the shop instead.",
+      instead: "Describe it instead", getting: "Getting the photo ready…", reading: "Looking at your shop…", wiped: "We’ve deleted our copy of the photo.",
+    },
+    tell: {
+      about: ["What covers the front?", "What is on the shelves?", "What do you hand to customers?"],
+      sayTitle: "Tell us about your shop", sayHow: "Talk for up to 20 seconds.", start: "Start talking", stop: "Done talking", asking: "Allow the microphone when your phone asks.", go: "Talk now", private: "Your recording goes to Sarvam’s AI to be written down. We don’t keep it.", reading: "Listening to you…",
+      writeTitle: "Write about your shop", label: "About your shop", example: "A small tea stall with a tin roof. Glass jars of biscuits. I serve hot tea.", send: "Draw my stall", left: (n) => `${n} letters left`, drawing: "Choosing your pieces…",
+      blocked: "The microphone is blocked. Allow it for this page in your browser’s settings, or write it instead.", noMic: "No microphone was found. You can write it instead.", quiet: "We could hardly hear you. Hold the phone closer and try again.", cut: "The recording stopped early. Please try again.",
+    },
+    wait: { slow: "The internet is slow. We’re still trying.", hold: "This takes a few seconds." },
+    stall: {
+      building: "Building your stall", ask: "Is this your shop?", how: "Tap any part of the picture to change it.", check: (list) => `We weren’t sure about: ${list}.`, heard: (words) => `You said: “${words}”`,
+      parts: "Parts of the stall", unsure: "please check", choose: (slot) => `${slot}: choose one`, yes: "Yes, that’s my shop", again: "Not my shop, start again",
+    },
+    name: {
+      title: "What is your shop called?", how: "Write it as it is on your board.", strip: (brand) => `${brand}’s name stays under yours, because these are its ads.`, fields: { en: "In English", hi: "In Hindi", te: "In Telugu" },
+      letters: { en: "Use English letters for the English name.", hi: "Use Hindi letters for the Hindi name.", te: "Use Telugu letters for the Telugu name." }, asking: "Writing it in the other two…", check: "Check the spelling in all three. You can change any of them.", failed: "We couldn’t write it in every language. Please fill in what’s empty.", empty: "Write the name in all three.", one: "Write your shop’s name first.",
+    },
+    place: {
+      title: "Where, and when?", area: "Area", hours: "Opening hours", opens: "Opens", closes: "Closes", night: "Open all night", nightHow: "Open 24 hours, every day", late: (time) => `You close at ${time}, after midnight.`, same: "Opening and closing time can’t be the same. If you never close, switch on “Open all night”.",
+      far: "That place is far from the area you chose. Check the area, or remove the place.", noArea: "Choose your area.", noHours: "Fill in both times.",
+      here: "I’m at the shop now, use this place", why: "Used only to tell customers how far your shop is. You can skip this.", finding: "Finding this place…", got: "Your shop’s place is added.", drop: "Remove it", refused: "Your phone didn’t share the place. You can skip this, or allow it in your browser’s settings.", lost: "We couldn’t find the place. Try again near the door, or skip this.",
+    },
+    keeper: { title: "Who stands in your stall?", woman: "A woman", man: "A man", pick: "Choose one." },
+    sell: { title: (brand) => `What do you sell from ${brand}?`, how: "Tick what you keep in your shop.", price: (brand) => `${brand} sets the price and the words.`, none: "Tick at least one.", count: (n) => (n === 1 ? "1 ticked" : `${n} ticked`) },
+    look: { title: "All set?", how: (brand) => `Have a last look, then send it to ${brand}.`, change: "Change", stall: "Stall", stallHow: "Change the pieces", name: "Name", area: "Area", hours: "Hours", placed: "Place added", keeper: "Shopkeeper", sells: "You sell", send: (brand) => `Send to ${brand}`, sending: "Sending…" },
+    sent: {
+      waiting: ["Sent!", (brand) => `${brand} will look at it. Then its lines are recorded and checked, and it goes live.`],
+      recording: [(brand) => `${brand} said yes`, () => "Your stall’s lines are being recorded and checked."],
+      live: ["Your shop is live", (brand) => `Your stall is in ${brand}’s ads now.`],
+      refused: [(brand) => `${brand} didn’t approve this one`, (brand) => `Ask ${brand} what to change. Then fix it and send it again.`],
+      off: ["Your stall is switched off", (brand) => `It isn’t playing in ads now. Ask ${brand} about it.`],
+      gone: ["We can’t find this shop", (brand) => `It may have been removed. Ask ${brand}, or make it again.`],
+      loading: "Checking…", ready: (n, all) => `${n} of ${all} lines ready`, open: "You can close this page. Open the same link on this phone to see how it’s going.", offline: "No internet right now. We’ll keep checking.",
+      fix: "Fix it and send again", another: "Add another shop", others: "Your shops",
+      short: { waiting: "Waiting", recording: "Being recorded", live: "Live", refused: "Not approved", off: "Switched off", gone: "Not found" },
+    },
+    errors: {
+      key: "This invite has stopped working. Ask the brand for a new one.", agree: "Tick the box first.", photo: "We couldn’t open that photo. Try another one, or describe your shop.", large: "That photo is too big. Try another one, or describe your shop.",
+      notShop: "We couldn’t see a shop in that photo. Stand across the street and try again, or describe it.", unclear: "We couldn’t make out the shop from that. Tell us what is on the shelves and what you sell.", limit: "Today’s limit is reached. You can pick the pieces yourself, or come back tomorrow.", limitSend: "Today’s limit is reached. Your answers are kept while this page is open. Please try again tomorrow.",
+      busy: "Too many tries just now. Wait a few minutes and try again.", slow: "That took too long. Please try again.", sorry: "Something went wrong. Please try again.", offline: "No internet. Check your connection and try again.",
+      name: "This name can’t be used in the ads. Please write only your shop’s name.", full: "This brand has no room for more shops right now. Please tell the brand.", fields: "Something is missing here. Please check it.",
+    },
+  },
+  hi: {
+    steps: ["दुकान दिखाइए", "आपकी दुकान", "दुकान का नाम", "जगह और समय", "दुकानदार", "आप क्या बेचते हैं", "देखकर भेजें"],
+    step: (n, all, name) => `${all} में से ${n}: ${name}`,
+    back: "पीछे", next: "आगे बढ़ें", done: "हो गया", language: "पेज की भाषा", cancel: "रहने दें", retry: "फिर कोशिश करें", yourShop: "आपकी दुकान",
+    hello: {
+      title: (brand) => `${brand} का आपकी दुकान को न्योता`,
+      what: (brand) => `${brand} के विज्ञापनों में आपकी दुकान एक चित्र बनकर दिखेगी।`,
+      parts: (brand) => ["आप दुकान दिखाइए, चित्र हम बनाएँगे।", `सामान, दाम और बोल ${brand} तय करता है।`, `विज्ञापन चलने से पहले ${brand} आपकी दुकान देखेगा।`],
+      start: "मेरी दुकान बनाइए", resume: "जहाँ छोड़ा था, वहीं से", time: "बस कुछ मिनट लगेंगे।",
+    },
+    show: {
+      title: "अपनी दुकान दिखाइए", how: "जो आसान लगे, वही चुनिए।", photo: ["फ़ोटो खींचिए", "सड़क के उस पार से"], say: ["बोलकर बताइए", "तीनों में से किसी भी भाषा में"], write: ["लिखकर बताइए", "एक-दो लाइन काफ़ी हैं"],
+      keep: "जो बनी है, वही रखें", plain: "सादी दुकान से शुरू करें, हिस्से मैं ख़ुद चुनूँ",
+    },
+    photo: {
+      title: "आपकी दुकान की फ़ोटो",
+      rules: ["इससे हम सिर्फ़ आपकी दुकान के चित्र के हिस्से चुनते हैं।", "फ़ोटो सर्वम के एआई के पास जाती है, जो उसे एक बार पढ़ता है। हम उसे नहीं रखते।", "फ़ोटो में कोई व्यक्ति हो तो उस पर ध्यान नहीं दिया जाता।"],
+      agree: "मुझे मंज़ूर है। मेरी फ़ोटो ऐसे ही पढ़िए।", open: "कैमरा खोलें", pick: "मेरी फ़ोटो में से चुनें", first: "फ़ोटो के लिए पहले निशान लगाइए।", none: "कोई फ़ोटो नहीं आई। फिर से खींचिए, अपनी फ़ोटो में से चुनिए, या दुकान के बारे में बताइए।",
+      instead: "फ़ोटो नहीं, बताना है", getting: "फ़ोटो तैयार हो रही है…", reading: "आपकी दुकान देख रहे हैं…", wiped: "हमने फ़ोटो की अपनी कॉपी मिटा दी है।",
+    },
+    tell: {
+      about: ["दुकान के आगे ऊपर क्या लगा है?", "शेल्फ़ पर क्या रखा है?", "ग्राहक के हाथ में क्या देते हैं?"],
+      sayTitle: "अपनी दुकान के बारे में बताइए", sayHow: "20 सेकंड तक बोलिए।", start: "बोलना शुरू करें", stop: "बोल लिया", asking: "फ़ोन पूछे तो माइक की इजाज़त दीजिए।", go: "अब बोलिए", private: "आपकी रिकॉर्डिंग सर्वम के एआई के पास लिखने के लिए जाती है। हम उसे नहीं रखते।", reading: "आपकी बात सुन रहे हैं…",
+      writeTitle: "दुकान के बारे में लिखिए", label: "आपकी दुकान के बारे में", example: "टीन की छत वाली चाय की छोटी दुकान। बिस्कुट के मर्तबान। गरम चाय देता हूँ।", send: "मेरी दुकान बनाइए", left: (n) => `${n} अक्षर और`, drawing: "हिस्से चुन रहे हैं…",
+      blocked: "माइक बंद है। ब्राउज़र की सेटिंग में इस पेज को माइक की इजाज़त दीजिए, या लिखकर बताइए।", noMic: "कोई माइक नहीं मिला। आप लिखकर बता सकते हैं।", quiet: "आपकी आवाज़ बहुत धीमी आई। फ़ोन पास रखकर फिर बोलिए।", cut: "रिकॉर्डिंग बीच में रुक गई। फिर से कोशिश कीजिए।",
+    },
+    wait: { slow: "इंटरनेट धीमा है। कोशिश जारी है।", hold: "कुछ सेकंड लगेंगे।" },
+    stall: {
+      building: "आपकी दुकान बन रही है", ask: "क्या यही आपकी दुकान है?", how: "जो बदलना हो, चित्र में उसी पर दबाइए।", check: (list) => `इन पर हमें पक्का नहीं था: ${list}।`, heard: (words) => `आपने कहा: “${words}”`,
+      parts: "दुकान के हिस्से", unsure: "एक बार देख लीजिए", choose: (slot) => `${slot}: एक चुनिए`, yes: "हाँ, यही है", again: "यह नहीं, फिर से बनाइए",
+    },
+    name: {
+      title: "आपकी दुकान का नाम क्या है?", how: "जैसे बोर्ड पर लिखा है, वैसे ही लिखिए।", strip: (brand) => `नीचे ${brand} का नाम रहेगा, क्योंकि विज्ञापन उसी के हैं।`, fields: { en: "अंग्रेज़ी में", hi: "हिन्दी में", te: "तेलुगु में" },
+      letters: { en: "अंग्रेज़ी वाला नाम अंग्रेज़ी अक्षरों में लिखिए।", hi: "हिन्दी वाला नाम हिन्दी अक्षरों में लिखिए।", te: "तेलुगु वाला नाम तेलुगु अक्षरों में लिखिए।" }, asking: "बाक़ी दो भाषाओं में लिख रहे हैं…", check: "तीनों में नाम देख लीजिए। कोई भी बदल सकते हैं।", failed: "हर भाषा में नहीं लिख पाए। जो ख़ाली है, उसे आप भर दीजिए।", empty: "तीनों भाषाओं में नाम लिखिए।", one: "पहले दुकान का नाम लिखिए।",
+    },
+    place: {
+      title: "दुकान कहाँ है, कब खुलती है?", area: "इलाक़ा", hours: "दुकान का समय", opens: "खुलती है", closes: "बंद होती है", night: "रात भर खुली", nightHow: "हर दिन, 24 घंटे", late: (time) => `दुकान ${time} बजे बंद होती है, आधी रात के बाद।`, same: "खुलने और बंद होने का समय एक नहीं हो सकता। दुकान कभी बंद न होती हो तो “रात भर खुली” चुनिए।",
+      far: "यह जगह आपके चुने इलाक़े से बहुत दूर है। इलाक़ा देख लीजिए, या जगह हटा दीजिए।", noArea: "अपना इलाक़ा चुनिए।", noHours: "दोनों समय भरिए।",
+      here: "मैं अभी दुकान पर हूँ, यही जगह लें", why: "सिर्फ़ ग्राहकों को यह बताने के लिए कि दुकान कितनी दूर है। न देना चाहें तो रहने दीजिए।", finding: "जगह ढूँढ रहे हैं…", got: "दुकान की जगह जुड़ गई।", drop: "हटाएँ", refused: "फ़ोन ने जगह नहीं बताई। इसे रहने दीजिए, या ब्राउज़र की सेटिंग में इजाज़त दीजिए।", lost: "जगह नहीं मिली। दरवाज़े के पास आकर फिर कोशिश कीजिए, या रहने दीजिए।",
+    },
+    keeper: { title: "आपकी दुकान में कौन खड़ा हो?", woman: "महिला", man: "पुरुष", pick: "कोई एक चुनिए।" },
+    sell: { title: (brand) => `${brand} का क्या-क्या बेचते हैं?`, how: "जो दुकान में रखते हैं, उस पर निशान लगाइए।", price: (brand) => `दाम और बोल ${brand} तय करता है।`, none: "कम से कम एक पर निशान लगाइए।", count: (n) => `${n} चुने` },
+    look: { title: "सब ठीक है?", how: (brand) => `एक बार देख लीजिए, फिर ${brand} को भेज दीजिए।`, change: "बदलें", stall: "दुकान", stallHow: "हिस्से बदलें", name: "नाम", area: "इलाक़ा", hours: "समय", placed: "जगह जुड़ी है", keeper: "दुकानदार", sells: "आप बेचते हैं", send: (brand) => `${brand} को भेजें`, sending: "भेज रहे हैं…" },
+    sent: {
+      waiting: ["भेज दिया!", (brand) => `${brand} इसे देखेगा। फिर इसके बोल रिकॉर्ड होंगे, जाँचे जाएँगे, और दुकान विज्ञापनों में आ जाएगी।`],
+      recording: [(brand) => `${brand} ने हाँ कह दी`, () => "आपकी दुकान के बोल रिकॉर्ड हो रहे हैं और जाँचे जा रहे हैं।"],
+      live: ["आपकी दुकान चालू है", (brand) => `आपकी दुकान अब ${brand} के विज्ञापनों में है।`],
+      refused: [(brand) => `${brand} ने इसे मंज़ूर नहीं किया`, (brand) => `${brand} से पूछिए कि क्या बदलना है। फिर ठीक करके दोबारा भेजिए।`],
+      off: ["आपकी दुकान अभी बंद है", (brand) => `यह अभी विज्ञापनों में नहीं चल रही। ${brand} से पूछिए।`],
+      gone: ["यह दुकान नहीं मिली", (brand) => `शायद इसे हटा दिया गया है। ${brand} से पूछिए, या फिर से बनाइए।`],
+      loading: "देख रहे हैं…", ready: (n, all) => `${all} में से ${n} लाइनें तैयार`, open: "यह पेज बंद कर सकते हैं। हाल जानने के लिए इसी फ़ोन पर यही लिंक खोलिए।", offline: "अभी इंटरनेट नहीं है। हम फिर देखते रहेंगे।",
+      fix: "ठीक करके फिर भेजें", another: "एक और दुकान जोड़ें", others: "आपकी दुकानें",
+      short: { waiting: "इंतज़ार में", recording: "रिकॉर्ड हो रही है", live: "चालू", refused: "मंज़ूर नहीं", off: "बंद", gone: "नहीं मिली" },
+    },
+    errors: {
+      key: "यह न्योता अब काम नहीं कर रहा। ब्रांड से नया लिंक माँगिए।", agree: "पहले निशान लगाइए।", photo: "यह फ़ोटो नहीं खुली। दूसरी फ़ोटो लीजिए, या दुकान के बारे में बताइए।", large: "यह फ़ोटो बहुत बड़ी है। दूसरी फ़ोटो लीजिए, या दुकान के बारे में बताइए।",
+      notShop: "इस फ़ोटो में दुकान नहीं दिखी। सड़क के उस पार से फिर खींचिए, या बताइए।", unclear: "इससे दुकान समझ नहीं आई। बताइए कि शेल्फ़ पर क्या रखा है और आप क्या बेचते हैं।", limit: "आज की सीमा पूरी हो गई। हिस्से ख़ुद चुन लीजिए, या कल फिर आइए।", limitSend: "आज की सीमा पूरी हो गई। यह पेज खुला रहे तो आपके जवाब बने रहेंगे। कल फिर कोशिश कीजिए।",
+      busy: "अभी बहुत बार कोशिश हो चुकी है। कुछ मिनट बाद फिर कीजिए।", slow: "बहुत देर लग गई। फिर से कोशिश कीजिए।", sorry: "कुछ गड़बड़ हो गई। फिर से कोशिश कीजिए।", offline: "इंटरनेट नहीं है। कनेक्शन देखकर फिर कोशिश कीजिए।",
+      name: "यह नाम विज्ञापन में नहीं आ सकता। सिर्फ़ अपनी दुकान का नाम लिखिए।", full: "इस ब्रांड में अभी और दुकानों की जगह नहीं है। ब्रांड को बताइए।", fields: "यहाँ कुछ छूट गया है। एक बार देख लीजिए।",
+    },
+  },
+  te: {
+    steps: ["షాపు చూపించండి", "మీ బొమ్మ షాపు", "షాపు పేరు", "చోటు, సమయం", "షాపులో ఎవరు", "ఏం అమ్ముతారు", "చూసి పంపండి"],
+    step: (n, all, name) => `${all}లో ${n}: ${name}`,
+    back: "వెనక్కి", next: "ముందుకు", done: "సరే", language: "పేజీ భాష", cancel: "వద్దు", retry: "మళ్ళీ ప్రయత్నించండి", yourShop: "మీ షాపు",
+    hello: {
+      title: (brand) => `మీ షాపుకు ${brand} ఆహ్వానం`,
+      what: (brand) => `${brand} ప్రకటనల్లో మీ షాపు ఒక బొమ్మగా కనిపిస్తుంది.`,
+      parts: (brand) => ["మీ షాపు చూపించండి, బొమ్మ మేము వేస్తాం.", `వస్తువులు, ధరలు, మాటలు ${brand} నిర్ణయిస్తుంది.`, `ప్రకటన వచ్చే ముందు ${brand} మీ షాపును చూస్తుంది.`],
+      start: "నా షాపు బొమ్మ వేయండి", resume: "ఆపిన చోటి నుంచి", time: "కొన్ని నిమిషాలే పడుతుంది.",
+    },
+    show: {
+      title: "మీ షాపు చూపించండి", how: "మీకు సులువైనది ఎంచుకోండి.", photo: ["ఫోటో తీయండి", "రోడ్డుకు అవతలి నుంచి"], say: ["నోటితో చెప్పండి", "మూడు భాషల్లో ఏదైనా"], write: ["రాసి చెప్పండి", "ఒకటి రెండు వాక్యాలు చాలు"],
+      keep: "ఇప్పుడున్నదే ఉంచండి", plain: "సాదా షాపుతో మొదలుపెట్టి, భాగాలు నేనే ఎంచుకుంటాను",
+    },
+    photo: {
+      title: "మీ షాపు ఫోటో",
+      rules: ["మీ బొమ్మ షాపుకు భాగాలు ఎంచుకోవడానికి మాత్రమే దీన్ని వాడతాం.", "ఫోటో సర్వం ఏఐకి వెళ్తుంది. అది ఒక్కసారి చూస్తుంది. మేము ఫోటోను ఉంచుకోం.", "ఫోటోలో మనుషులు ఉంటే వాళ్ళను పట్టించుకోం."],
+      agree: "నాకు సమ్మతమే. నా ఫోటో ఇలాగే చూడండి.", open: "కెమెరా తెరవండి", pick: "నా ఫోటోల్లోంచి ఎంచుకోండి", first: "ఫోటో కోసం ముందు టిక్ పెట్టండి.", none: "ఫోటో రాలేదు. మళ్ళీ తీయండి, మీ ఫోటోల్లోంచి ఎంచుకోండి, లేదా షాపు గురించి చెప్పండి.",
+      instead: "ఫోటో వద్దు, చెబుతాను", getting: "ఫోటో సిద్ధమవుతోంది…", reading: "మీ షాపు చూస్తున్నాం…", wiped: "మా దగ్గరున్న ఫోటో కాపీ తొలగించాం.",
+    },
+    tell: {
+      about: ["షాపు ముందు పైన ఏముంది?", "అరల్లో ఏమున్నాయి?", "వచ్చినవాళ్ళ చేతికి ఏమిస్తారు?"],
+      sayTitle: "మీ షాపు గురించి చెప్పండి", sayHow: "20 సెకన్ల వరకు మాట్లాడండి.", start: "మాట్లాడటం మొదలుపెట్టండి", stop: "చెప్పేశాను", asking: "ఫోన్ అడిగినప్పుడు మైక్‌కు అనుమతి ఇవ్వండి.", go: "ఇప్పుడు మాట్లాడండి", private: "మీ మాటలు రాయడానికి రికార్డింగ్ సర్వం ఏఐకి వెళ్తుంది. మేము దాన్ని ఉంచుకోం.", reading: "మీ మాటలు వింటున్నాం…",
+      writeTitle: "మీ షాపు గురించి రాయండి", label: "మీ షాపు గురించి", example: "రేకు కప్పు ఉన్న చిన్న టీ కొట్టు. సీసాల్లో బిస్కెట్లు. వేడి టీ ఇస్తాను.", send: "నా షాపు బొమ్మ వేయండి", left: (n) => `ఇంకా ${n} అక్షరాలు`, drawing: "భాగాలు ఎంచుకుంటున్నాం…",
+      blocked: "మైక్‌కు అనుమతి లేదు. బ్రౌజర్ సెట్టింగ్స్‌లో ఈ పేజీకి మైక్ అనుమతి ఇవ్వండి, లేదా రాసి చెప్పండి.", noMic: "మైక్ దొరకలేదు. మీరు రాసి చెప్పవచ్చు.", quiet: "మీ మాట సరిగా వినపడలేదు. ఫోన్ దగ్గరగా పెట్టుకుని మళ్ళీ చెప్పండి.", cut: "రికార్డింగ్ మధ్యలో ఆగిపోయింది. మళ్ళీ ప్రయత్నించండి.",
+    },
+    wait: { slow: "ఇంటర్నెట్ నెమ్మదిగా ఉంది. ఇంకా ప్రయత్నిస్తున్నాం.", hold: "కొన్ని సెకన్లు పడుతుంది." },
+    stall: {
+      building: "మీ షాపు తయారవుతోంది", ask: "ఇది మీ షాపేనా?", how: "మార్చాలంటే బొమ్మలో ఆ భాగాన్ని నొక్కండి.", check: (list) => `వీటిపై మాకు నమ్మకం లేదు: ${list}.`, heard: (words) => `మీరు చెప్పింది: “${words}”`,
+      parts: "షాపు భాగాలు", unsure: "ఒకసారి చూడండి", choose: (slot) => `${slot}: ఒకటి ఎంచుకోండి`, yes: "అవును, ఇదే", again: "ఇది కాదు, మళ్ళీ మొదలు",
+    },
+    name: {
+      title: "మీ షాపు పేరేంటి?", how: "మీ బోర్డుపై ఉన్నట్టే రాయండి.", strip: (brand) => `కింద ${brand} పేరు ఉంటుంది, ఎందుకంటే ఇవి వాళ్ళ ప్రకటనలు.`, fields: { en: "ఇంగ్లిష్‌లో", hi: "హిందీలో", te: "తెలుగులో" },
+      letters: { en: "ఇంగ్లిష్ పేరు ఇంగ్లిష్ అక్షరాల్లో రాయండి.", hi: "హిందీ పేరు హిందీ అక్షరాల్లో రాయండి.", te: "తెలుగు పేరు తెలుగు అక్షరాల్లో రాయండి." }, asking: "మిగతా రెండు భాషల్లో రాస్తున్నాం…", check: "మూడింటిలోనూ పేరు సరిచూసుకోండి. ఏదైనా మార్చవచ్చు.", failed: "అన్ని భాషల్లో రాయలేకపోయాం. ఖాళీగా ఉన్నది మీరు నింపండి.", empty: "మూడు భాషల్లోనూ పేరు రాయండి.", one: "ముందు మీ షాపు పేరు రాయండి.",
+    },
+    place: {
+      title: "షాపు ఎక్కడ, ఎప్పుడు తెరుస్తారు?", area: "ఏరియా", hours: "షాపు సమయం", opens: "తెరిచేది", closes: "మూసేది", night: "రాత్రంతా తెరిచి ఉంటుంది", nightHow: "ప్రతి రోజూ 24 గంటలూ", late: (time) => `${time} గంటలకి మూస్తారు, అర్ధరాత్రి దాటాక.`, same: "తెరిచే, మూసే సమయాలు ఒకటే ఉండకూడదు. ఎప్పుడూ మూయకపోతే “రాత్రంతా తెరిచి ఉంటుంది” ఎంచుకోండి.",
+      far: "ఆ చోటు మీరు ఎంచుకున్న ఏరియాకు చాలా దూరంగా ఉంది. ఏరియా సరిచూడండి, లేదా చోటు తీసేయండి.", noArea: "మీ ఏరియా ఎంచుకోండి.", noHours: "రెండు సమయాలూ పెట్టండి.",
+      here: "నేను షాపులోనే ఉన్నాను, ఈ చోటు తీసుకోండి", why: "మీ షాపు ఎంత దూరమో వచ్చేవాళ్ళకు చెప్పడానికి మాత్రమే. వద్దనుకుంటే వదిలేయండి.", finding: "చోటు వెతుకుతున్నాం…", got: "మీ షాపు చోటు చేర్చాం.", drop: "తీసేయండి", refused: "ఫోన్ చోటు చెప్పలేదు. దీన్ని వదిలేయండి, లేదా బ్రౌజర్ సెట్టింగ్స్‌లో అనుమతి ఇవ్వండి.", lost: "చోటు దొరకలేదు. గుమ్మం దగ్గరికి వచ్చి మళ్ళీ ప్రయత్నించండి, లేదా వదిలేయండి.",
+    },
+    keeper: { title: "మీ షాపులో ఎవరు నిలబడాలి?", woman: "మహిళ", man: "పురుషుడు", pick: "ఒకరిని ఎంచుకోండి." },
+    sell: { title: (brand) => `${brand} వాటిలో ఏం అమ్ముతారు?`, how: "మీ షాపులో ఉంచేవాటికి టిక్ పెట్టండి.", price: (brand) => `ధర, మాటలు ${brand} నిర్ణయిస్తుంది.`, none: "కనీసం ఒకదానికి టిక్ పెట్టండి.", count: (n) => `${n} ఎంచుకున్నారు` },
+    look: { title: "అంతా సరేనా?", how: (brand) => `ఒకసారి చూసుకుని ${brand}కు పంపండి.`, change: "మార్చండి", stall: "షాపు", stallHow: "భాగాలు మార్చండి", name: "పేరు", area: "ఏరియా", hours: "సమయం", placed: "చోటు చేర్చాం", keeper: "షాపులో", sells: "మీరు అమ్మేవి", send: (brand) => `${brand}కు పంపండి`, sending: "పంపుతున్నాం…" },
+    sent: {
+      waiting: ["పంపించాం!", (brand) => `${brand} దీన్ని చూస్తుంది. తర్వాత దీని మాటలు రికార్డ్ చేసి, సరిచూసి, ప్రకటనల్లోకి తెస్తాం.`],
+      recording: [(brand) => `${brand} సరే అంది`, () => "మీ షాపు మాటలు రికార్డ్ చేసి, సరిచూస్తున్నాం."],
+      live: ["మీ షాపు ప్రకటనల్లోకి వచ్చింది", (brand) => `మీ షాపు ఇప్పుడు ${brand} ప్రకటనల్లో ఉంది.`],
+      refused: [(brand) => `${brand} దీనికి ఒప్పుకోలేదు`, (brand) => `ఏం మార్చాలో ${brand}ను అడగండి. సరిచేసి మళ్ళీ పంపండి.`],
+      off: ["మీ షాపు ప్రకటనలు ఆపారు", (brand) => `ఇప్పుడు ప్రకటనల్లో రావడం లేదు. ${brand}ను అడగండి.`],
+      gone: ["ఈ షాపు దొరకలేదు", (brand) => `దీన్ని తీసేసి ఉండవచ్చు. ${brand}ను అడగండి, లేదా మళ్ళీ తయారుచేయండి.`],
+      loading: "చూస్తున్నాం…", ready: (n, all) => `${all} వాక్యాల్లో ${n} సిద్ధం`, open: "ఈ పేజీ మూసేయవచ్చు. ఎంతవరకు వచ్చిందో చూడాలంటే ఇదే ఫోన్‌లో ఇదే లింక్ తెరవండి.", offline: "ఇప్పుడు ఇంటర్నెట్ లేదు. మళ్ళీ చూస్తూ ఉంటాం.",
+      fix: "సరిచేసి మళ్ళీ పంపండి", another: "ఇంకో షాపు చేర్చండి", others: "మీ షాపులు",
+      short: { waiting: "చూడాల్సి ఉంది", recording: "రికార్డ్ అవుతోంది", live: "ప్రకటనల్లో ఉంది", refused: "ఒప్పుకోలేదు", off: "ఆపారు", gone: "దొరకలేదు" },
+    },
+    errors: {
+      key: "ఈ ఆహ్వానం ఇప్పుడు పనిచేయడం లేదు. కొత్త లింక్ కోసం బ్రాండ్‌ను అడగండి.", agree: "ముందు టిక్ పెట్టండి.", photo: "ఆ ఫోటో తెరుచుకోలేదు. ఇంకో ఫోటో పెట్టండి, లేదా షాపు గురించి చెప్పండి.", large: "ఆ ఫోటో చాలా పెద్దది. ఇంకో ఫోటో పెట్టండి, లేదా షాపు గురించి చెప్పండి.",
+      notShop: "ఆ ఫోటోలో షాపు కనిపించలేదు. రోడ్డుకు అవతలి నుంచి మళ్ళీ తీయండి, లేదా చెప్పండి.", unclear: "దాన్నుంచి షాపు ఎలా ఉంటుందో అర్థం కాలేదు. అరల్లో ఏమున్నాయో, ఏం అమ్ముతారో చెప్పండి.", limit: "ఈ రోజు పరిమితి అయిపోయింది. భాగాలు మీరే ఎంచుకోండి, లేదా రేపు రండి.", limitSend: "ఈ రోజు పరిమితి అయిపోయింది. ఈ పేజీ తెరిచి ఉంటే మీ జవాబులు అలాగే ఉంటాయి. రేపు మళ్ళీ ప్రయత్నించండి.",
+      busy: "ఇప్పుడే చాలాసార్లు ప్రయత్నించారు. కొన్ని నిమిషాలు ఆగి మళ్ళీ చేయండి.", slow: "చాలా సమయం పట్టింది. మళ్ళీ ప్రయత్నించండి.", sorry: "ఏదో పొరపాటు జరిగింది. మళ్ళీ ప్రయత్నించండి.", offline: "ఇంటర్నెట్ లేదు. కనెక్షన్ చూసుకుని మళ్ళీ ప్రయత్నించండి.",
+      name: "ఈ పేరు ప్రకటనల్లో వాడలేం. మీ షాపు పేరు మాత్రమే రాయండి.", full: "ఈ బ్రాండ్‌లో ఇప్పుడు కొత్త షాపులకు చోటు లేదు. బ్రాండ్‌కు చెప్పండి.", fields: "ఇక్కడ ఏదో మిగిలిపోయింది. ఒకసారి చూడండి.",
+    },
+  },
+};
+export const NO_KEY = {
+  en: ["This invite doesn’t open", "Ask the brand to send you the link or QR code again."],
+  hi: ["यह न्योता नहीं खुला", "ब्रांड से कहिए कि लिंक या QR कोड फिर से भेजें।"],
+  te: ["ఈ ఆహ్వానం తెరుచుకోలేదు", "లింక్ లేదా QR కోడ్ మళ్ళీ పంపమని బ్రాండ్‌ను అడగండి."],
+};
