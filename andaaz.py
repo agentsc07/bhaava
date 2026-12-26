@@ -163,10 +163,14 @@ def ad(only=""):
     out.mkdir(parents=True, exist_ok=True)
     comfort = plan["moods"]["comfort"]["delivery"]
     jobs = [("question", plan["question"], {"tag": "", "pace": 1.0}), ("goodbye", plan["goodbye"], comfort)]
+    jobs += [(f"comfort-about-{name}", about["opening"], comfort) for name, about in plan["comforts"].items()]
+    jobs += [(f"question-{name}", life["question"], {"tag": "", "pace": 1.0}) for name, life in plan["lives"].items()]
     for mood, m in plan["moods"].items():
         for kind in ("openings", "asks", "closings"):
             jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m["delivery"]) for i, line in enumerate(m[kind], 1)]
         # The facts are always spoken at a normal pace and volume.
+        if mood != "comfort":
+            jobs += [(f"{mood}-topic-{name}", topic["ask"], m["delivery"]) for name, topic in plan["topics"].items()]
         jobs.append((f"{mood}-offer", plan["offer"], {"tag": m["delivery"]["tag"], "pace": 1.0}))
 
     def record(job):

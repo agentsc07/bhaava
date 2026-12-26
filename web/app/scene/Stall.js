@@ -8,8 +8,9 @@ const CUP = {
   comfort: ["No rush", "."],
 };
 
-export function cupLine(scene, name) {
-  if (!CUP[scene]) return name;
+export function cupLine(scene, name, line) {
+  if (!CUP[scene]) return scene === "closed" ? "" : name;
+  if (line) return name ? `${line.replace(/[.?]$/, "")}, ${name}${line.at(-1)}` : line;
   const [before, after] = CUP[scene];
   if (!name) return before ? before + after : "2 min.";
   return `${before ? `${before}, ` : ""}${name}${after}`;
@@ -59,8 +60,8 @@ function Glass({ x, i }) {
   );
 }
 
-export default function Stall({ scene = "opening", name = "", offer = false }) {
-  const lines = wrap(cupLine(scene, name));
+export default function Stall({ scene = "opening", name = "", cup = "", offer = false }) {
+  const lines = wrap(cupLine(scene, name, cup));
   const longest = Math.max(1, ...lines.map((line) => line.length));
   const size = Math.min(18, 148 / longest, 60 / Math.max(1, lines.length));
 

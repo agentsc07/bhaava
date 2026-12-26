@@ -1,3 +1,7 @@
+// Safari, and every browser on iPhone, never says a streamed clip has ended, so there we load it whole first.
+const WHOLE = typeof navigator !== "undefined" && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent);
+const LONGEST_MS = 15000; // no clip may hold up the ad for longer than this
+
 // One player for the whole ad. The loudness of the playing clip drives the lamp and steam through --level.
 export function createPlayer(getStall) {
   const context = new AudioContext();
@@ -16,7 +20,7 @@ export function createPlayer(getStall) {
   drops.start();
 
   const samples = new Uint8Array(meter.fftSize);
-  let frame = 0, finish = null;
+  let frame = 0, finish = null, limit = 0;
   function glow() {
     meter.getByteTimeDomainData(samples);
     let sum = 0;
@@ -25,22 +29,30 @@ export function createPlayer(getStall) {
     frame = requestAnimationFrame(glow);
   }
   function stop() {
+    clearTimeout(limit);
     voice.pause();
     cancelAnimationFrame(frame);
     getStall()?.style.setProperty("--level", "0");
-    finish?.(); finish = null;
+    finish?.(false); finish = null;
   }
   return {
     wake: () => context.resume(),
     stop,
-    // Resolves when the clip ends, is stopped, or cannot play. The words are on screen either way.
-    play(name) {
+    // Resolves true when the clip ends, false if it was stopped or could not play. The words are on screen either way.
+    play(source) {
       stop();
       return new Promise((resolve) => {
         finish = resolve;
-        voice.src = `/clips/${name}.mp3`;
-        voice.onended = voice.onerror = () => finish === resolve && stop();
-        voice.play().then(() => { if (finish === resolve) { cancelAnimationFrame(frame); glow(); } }, () => finish === resolve && stop());
+        voice.onended = () => { if (finish === resolve) { finish = null; stop(); resolve(true); } };
+        voice.onerror = () => finish === resolve && stop();
+        limit = setTimeout(() => finish === resolve && stop(), LONGEST_MS);
+        const begin = (src) => {
+          if (finish !== resolve) return;
+          voice.src = src;
+          voice.play().then(() => { if (finish === resolve) { cancelAnimationFrame(frame); glow(); } }, () => finish === resolve && stop());
+        };
+        if (!WHOLE || !source.startsWith("/api/")) return begin(source);
+        fetch(source).then((r) => (r.ok ? r.blob() : Promise.reject())).then((blob) => begin(URL.createObjectURL(blob))).catch(() => finish === resolve && stop());
       });
     },
     rain(on) { rain.gain.setTargetAtTime(on ? 0.035 : 0, context.currentTime, 0.6); },

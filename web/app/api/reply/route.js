@@ -1,5 +1,9 @@
-const API = "https://api.sarvam.ai";
+import campaign from "../../campaign.json";
+import { liveLine } from "../live";
+import { call, json, seal } from "../sarvam";
+
 const DEADLINE_MS = 2500; // after this the tappable lines take over
+const LIVE_MS = 1800; // after this an approved opening plays instead
 const MAX_BYTES = 1_000_000;
 
 const FEELING = {
@@ -7,9 +11,9 @@ const FEELING = {
   instructions: "How does the person who gave this reply feel?",
   criteria: {
     cheerful: "Happy, excited, celebrating, out with friends, or had a good day",
-    straight: "Fine, okay, neutral, busy, in a hurry, or just wants the facts",
-    gentle: "Tired, sleepy, low on energy, stressed by work or traffic, or had a long day, but not sad",
-    comfort: "Sad, low, upset, lonely, missing home or someone, or says the day was bad or terrible, without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
+    straight: "Fine, okay, neutral, busy, in a hurry, or asks to just be told quickly",
+    gentle: "Worn out or fed up with everyday life: tired, sleepy, exams, workload, traffic, delays, rain, heat, a headache or a long day",
+    comfort: "Emotionally hurt: sad, crying, lonely, humiliated, missing home or someone, or calls the day bad or terrible; without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
     grief: "Names a serious loss or crisis: someone died or passed away, someone is ill or in hospital, an accident, a breakup or divorce, or losing a job",
     no_ads: "Asks to be left alone or left in peace, even if they also say the day was bad, or wants no ad, or tells the ad to stop or go away",
     danger: "Says they may hurt or kill themselves, do not want to live, or someone is hurting them or they are in danger now",
@@ -41,56 +45,69 @@ const PERMISSION = {
   },
 };
 
-async function call(path, init, signal) {
-  const reply = await fetch(API + path, {
-    ...init, signal,
-    headers: { ...init.headers, "api-subscription-key": process.env.SARVAM_API_KEY },
-  });
-  if (!reply.ok) throw new Error(`${path} answered ${reply.status}`);
-  return reply.json();
-}
+const about = (group) => ({
+  type: "choice",
+  instructions: "What is this reply mainly about?",
+  criteria: { ...Object.fromEntries(Object.entries(group).map(([name, { when }]) => [name, when])), other: "Anything else, or no clear topic" },
+});
+const TOPIC = about(campaign.topics), SORROW = about(campaign.comforts);
 
 // The ad calls this when the viewer chooses to talk, so the first reply does not wait for a cold connection.
 export async function GET() {
-  await fetch(`${API}/v2/models`, { signal: AbortSignal.timeout(DEADLINE_MS) }).then((r) => r.arrayBuffer()).catch(() => {});
+  await call("/v2/models", {}, AbortSignal.timeout(DEADLINE_MS)).then((r) => r.arrayBuffer()).catch(() => {});
   return new Response(null, { status: 204 });
 }
 
-// Uses the viewer's words only, never their tone. Nothing they say is stored, logged or sent back.
+async function transcribe(audio, signal) {
+  const type = audio.type.split(";")[0] || "audio/webm";
+  const form = new FormData();
+  form.set("file", new Blob([await audio.arrayBuffer()], { type }), `reply.${type.split("/")[1]}`);
+  form.set("model", "saaras:v4");
+  form.set("mode", "transcribe");
+  form.set("language_code", "unknown");
+  return (await (await call("/speech-to-text", { method: "POST", body: form }, signal)).json()).transcript?.trim();
+}
+
+// Uses the viewer's words only, never their tone. Nothing they say is stored or logged.
+// Answers in two lines of JSON: the mood at once, so the stall can change, then the live reaction if it passed its checks.
 export async function POST(request) {
   const started = Date.now();
-  const answer = (result, reason) => Response.json({ result, reason, ms: Date.now() - started });
-  try {
-    const sent = await request.formData();
-    const audio = sent.get("audio");
-    const step = sent.get("step") === "permission" ? PERMISSION : FEELING;
-    if (!(audio instanceof Blob) || !audio.size || audio.size > MAX_BYTES) {
-      return Response.json({ result: null, reason: "bad audio" }, { status: 400 });
-    }
-    const signal = AbortSignal.timeout(DEADLINE_MS);
-    const type = audio.type.split(";")[0] || "audio/webm";
-    const form = new FormData();
-    form.set("file", new Blob([await audio.arrayBuffer()], { type }), `reply.${type.split("/")[1]}`);
-    form.set("model", "saaras:v4");
-    form.set("mode", "transcribe");
-    form.set("language_code", "unknown");
-    const heard = (await call("/speech-to-text", { method: "POST", body: form }, signal)).transcript?.trim();
-    if (!heard) return answer(null, "nothing heard");
+  const sent = await request.formData().catch(() => new FormData());
+  const audio = sent.get("audio"), typed = sent.get("text");
+  const permission = sent.get("step") === "permission", step = permission ? PERMISSION : FEELING;
+  // Only what the viewer chose to share. Cleaned here because it reaches the writing model.
+  const life = campaign.lives[sent.get("life")] ? { student: "a student", work: "working", home: "at home most of the day" }[sent.get("life")] : "";
+  const city = String(sent.get("city") ?? "").replace(/[^\p{L}\p{M} ]/gu, "").trim().slice(0, 24);
+  const known = [life && `they are ${life}`, city && `they live in ${city}`].filter(Boolean).join(", ");
+  const spoken = audio instanceof Blob && audio.size > 0 && audio.size <= MAX_BYTES;
+  if (!spoken && (typeof typed !== "string" || !typed.trim())) return Response.json({ result: null, reason: "bad reply" }, { status: 400 });
 
-    const { answers } = await call("/v2/systemone", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        model: "sarvam-prism",
-        state: { question: step.asked, reply: heard },
-        questions: { reply: { type: "choice", instructions: step.instructions, criteria: step.criteria } },
-      }),
-    }, signal);
-    const result = step.decide(answers.reply.probabilities, answers.reply.choice);
-    return answer(result, result ? "ok" : "unsure");
-  } catch (error) {
-    if (error.name === "TimeoutError") return answer(null, "too slow");
-    console.error("reply:", error.message);
-    return answer(null, "failed");
-  }
+  const stream = new ReadableStream({
+    async start(out) {
+      const send = (value) => !request.signal.aborted && out.enqueue(new TextEncoder().encode(JSON.stringify({ ...value, ms: Date.now() - started }) + "\n"));
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]);
+      try {
+        const heard = spoken ? await transcribe(audio, signal) : typed.trim().slice(0, 160);
+        if (!heard) return send({ result: null, reason: "nothing heard" });
+        const reaction = permission ? null : liveLine(heard, known, AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)])).catch(() => null);
+        const { answers } = await (await call("/v2/systemone", json({
+          model: "sarvam-prism",
+          state: { question: permission ? step.asked : (campaign.lives[sent.get("life")]?.question ?? step.asked), reply: heard },
+          questions: { reply: { type: "choice", instructions: step.instructions, criteria: step.criteria }, ...(!permission && { topic: TOPIC, sorrow: SORROW }) },
+        }), signal)).json();
+        const result = step.decide(answers.reply.probabilities, answers.reply.choice);
+        const mood = result in campaign.moods ? result : null;
+        const subject = mood === "comfort" ? answers.sorrow : answers.topic;
+        const topic = mood && subject.choice !== "other" && subject.probabilities[subject.choice] >= 0.6 ? subject.choice : null;
+        send({ result, topic, reason: result ? "ok" : "unsure" });
+        if (!mood || mood === "comfort") return; // a sad person hears only approved words
+        const text = await reaction;
+        send({ live: text && { text, token: seal({ text, mood }) } });
+      } catch (error) {
+        if (error.name !== "TimeoutError" && error.name !== "AbortError") console.error("reply:", error.message);
+        send({ result: null, reason: error.name === "TimeoutError" ? "too slow" : "failed" });
+      } finally { try { out.close(); } catch {} }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" } });
 }

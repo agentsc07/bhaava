@@ -4,9 +4,24 @@
   "voice": "roopa_hi_narration",
   "language": "en-IN",
   "facts": {
-    "brand": ["chai adda", "chai ada", "chaiadda", "chai addas"],
-    "price": ["79", "seventy nine"],
-    "ends": ["till 9", "until 9", "til 9", "till nine", "until nine", "til nine"]
+    "brand": [
+      "chai adda",
+      "chai ada",
+      "chaiadda",
+      "chai addas"
+    ],
+    "price": [
+      "79",
+      "seventy nine"
+    ],
+    "ends": [
+      "till 9",
+      "until 9",
+      "til 9",
+      "till nine",
+      "until nine",
+      "til nine"
+    ]
   },
   "invite": "A chai stall wants a word.",
   "question": "Hey. How’s your day been?",
@@ -18,34 +33,202 @@
     "gentle": {
       "tap": "Long day, I’m tired",
       "why": "You said you were tired, so we spoke softly.",
-      "delivery": { "tag": "", "pace": 0.88, "loudness": 0.8 },
-      "openings": ["Long day, hmm?", "Sounds like today took it out of you.", "That’s a lot for one day."],
-      "asks": ["Want the chai offer, or shall I leave you be?", "There’s a small chai offer. Shall I tell you, or let you rest?"],
-      "closings": ["That’s all. Rest easy.", "That’s it. Take it slow."]
+      "delivery": {
+        "tag": "",
+        "pace": 0.88,
+        "loudness": 0.8
+      },
+      "openings": [
+        "Long day, hmm?",
+        "Sounds like today took it out of you.",
+        "That’s a lot for one day."
+      ],
+      "asks": [
+        "Want the chai offer, or shall I leave you be?",
+        "There’s a small chai offer. Shall I tell you, or let you rest?"
+      ],
+      "closings": [
+        "That’s all. Rest easy.",
+        "That’s it. Take it slow."
+      ]
     },
     "cheerful": {
       "tap": "Out with friends!",
       "why": "You said it was a good day, so we joined in.",
-      "delivery": { "tag": "<happy>", "pace": 1.05, "loudness": 1.0 },
-      "openings": ["Now that’s a good day!", "Oh, I like the sound of that!", "Ha! Somebody’s having fun."],
-      "asks": ["Want to hear today’s chai offer?", "Got a second for a chai offer?"],
-      "closings": ["That’s it! Have fun.", "Okay, back to the good stuff!"]
+      "delivery": {
+        "tag": "<happy>",
+        "pace": 1.05,
+        "loudness": 1.0
+      },
+      "openings": [
+        "Now that’s a good day!",
+        "Oh, I like the sound of that!",
+        "Ha! Somebody’s having fun."
+      ],
+      "asks": [
+        "Want to hear today’s chai offer?",
+        "Got a second for a chai offer?"
+      ],
+      "closings": [
+        "That’s it! Have fun.",
+        "Okay, back to the good stuff!"
+      ]
     },
     "straight": {
       "tap": "Busy, just tell me",
       "why": "You said you were busy, so we kept it short.",
-      "delivery": { "tag": "", "pace": 1.08, "loudness": 1.0 },
-      "openings": ["Quick one.", "Got it. I’ll be brief.", "Okay, the short version."],
-      "asks": ["Want the chai offer, yes or no?", "One chai offer. Want it?"],
-      "closings": ["That’s it. Bye.", "Done. Back to your day."]
+      "delivery": {
+        "tag": "",
+        "pace": 1.08,
+        "loudness": 1.0
+      },
+      "openings": [
+        "Quick one.",
+        "Got it. I’ll be brief.",
+        "Okay, the short version."
+      ],
+      "asks": [
+        "Want the chai offer, yes or no?",
+        "One chai offer. Want it?"
+      ],
+      "closings": [
+        "That’s it. Bye.",
+        "Done. Back to your day."
+      ]
     },
     "comfort": {
       "tap": "It’s been a sad day",
       "why": "You said it was a hard day, so we asked first.",
-      "delivery": { "tag": "", "pace": 0.92, "loudness": 0.9 },
-      "openings": ["That sounds like a heavy day. No rush here.", "I’m sorry today was hard. Take your time.", "Some days are just heavy. You don’t have to say more."],
-      "asks": ["I have a chai offer. Want to hear it, or shall I just leave the light on?", "There’s a chai offer, only if you want it. Shall I say it, or stay quiet?"],
-      "closings": ["That’s all. Go gently.", "That’s everything. Take care of yourself."]
+      "delivery": {
+        "tag": "",
+        "pace": 0.92,
+        "loudness": 0.9
+      },
+      "openings": [
+        "That sounds like a heavy day. No rush here.",
+        "I’m sorry today was hard. Take your time.",
+        "Some days are just heavy. You don’t have to say more."
+      ],
+      "asks": [
+        "I have a chai offer. Want to hear it, or shall I just leave the light on?",
+        "There’s a chai offer, only if you want it. Shall I say it, or stay quiet?"
+      ],
+      "closings": [
+        "That’s all. Go gently.",
+        "That’s everything. Take care of yourself."
+      ]
+    }
+  },
+  "topics": {
+    "friends": {
+      "when": "with friends, family, classmates or a group of people right now",
+      "why": "You mentioned your people.",
+      "cup": "One more round?",
+      "ask": "There’s a chai offer, if your people are up for it. Want to hear it?"
+    },
+    "work": {
+      "when": "office, a boss, meetings, study, college or exams",
+      "why": "You mentioned work or studies.",
+      "cup": "Break time.",
+      "ask": "There’s a chai offer for your next break. Want to hear it?"
+    },
+    "travel": {
+      "when": "traffic, a commute, a bus, train, metro or a journey",
+      "why": "You mentioned the journey.",
+      "cup": "You made it.",
+      "ask": "There’s a chai offer for when you get there. Want to hear it?"
+    },
+    "celebration": {
+      "when": "good news: a win, a result, a new job, a birthday or a festival",
+      "why": "You mentioned good news.",
+      "cup": "Cheers to that.",
+      "ask": "There’s a chai offer to go with the good news. Want to hear it?"
+    },
+    "weather": {
+      "when": "rain, cold, heat or the weather",
+      "why": "You mentioned the weather.",
+      "cup": "Come, sit.",
+      "ask": "There’s a chai offer for this weather. Want to hear it?"
+    }
+  },
+  "topic_note": "Comfort never uses live lines or topic questions: a sad person hears only approved words, and sadness is never a reason to sell.",
+  "live": {
+    "examples": [
+      [
+        "I finished my exams and I’m dead",
+        "Exams over? No wonder you’re wiped out."
+      ],
+      [
+        "Meeting my school gang after ages!",
+        "Oh, the whole gang! That’s going to be loud."
+      ],
+      [
+        "Stuck at Silk Board, quickly tell",
+        "Silk Board. Say no more."
+      ],
+      [
+        "I miss my mom",
+        "Missing mom hits hard some days."
+      ],
+      [
+        "ఆఫీస్ లో చాలా పని",
+        "All that office work, uff."
+      ],
+      [
+        "we won the finals",
+        "You won the finals! Look at you!"
+      ],
+      [
+        "nothing much, just normal",
+        "Normal is good. I’ll take normal."
+      ],
+      [
+        "my manager screamed at me",
+        "In front of you like that? That’s rough."
+      ],
+      [
+        "caught in the rain, fully wet",
+        "Full soaking, huh. Classic."
+      ],
+      [
+        "out with my cousins after two years",
+        "Two years! You lot must have so much gossip."
+      ],
+      [
+        "train is late by three hours",
+        "Three hours on a platform. Uff."
+      ]
+    ]
+  },
+  "lives": {
+    "student": {
+      "label": "I’m studying",
+      "question": "Hey. How was class today?"
+    },
+    "work": {
+      "label": "I’m working",
+      "question": "Hey. How was work today?"
+    },
+    "home": {
+      "label": "I’m at home",
+      "question": "Hey. How’s everything at home today?"
+    }
+  },
+  "comforts": {
+    "home": {
+      "when": "missing home, family or someone, or feeling lonely",
+      "why": "You said you were missing someone or somewhere.",
+      "opening": "Missing your people is hard. No rush here."
+    },
+    "hurt": {
+      "when": "someone was unkind, shouted, left them out, or let them down",
+      "why": "You said someone hurt you.",
+      "opening": "That wasn’t fair on you. No rush here."
+    },
+    "setback": {
+      "when": "something they tried did not work out, such as a result, an interview or a plan",
+      "why": "You said something didn’t work out.",
+      "opening": "You tried, and that counts. No rush here."
     }
   }
 }

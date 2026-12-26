@@ -17,6 +17,7 @@ body:has(> .demo) { background:#0d3b38; }
 .demo :is(.lead,.act,.note) { display:none; }
 .demo .picker { display:flex; gap:4px; }
 .demo .picker button { flex:1; font-size:16px; border-radius:10px; transition:background-color .2s; }
+.demo .people { display:none; }
 .demo .picker b { font-weight:600; } .demo .picker span { display:none; }
 .demo .picker button[aria-pressed=true] { background:var(--cream); color:var(--night); }
 .demo .picker .shut { flex:0 0 44px; background:#125c55; }
@@ -128,6 +129,7 @@ body:has(> .demo) { background:#0d3b38; }
   .demo .lead { display:block; margin-top:20px; font-size:20px; max-width:30em; text-wrap:pretty; }
   .demo .picker { flex-direction:column; gap:0; margin-top:36px; border-top:1px solid #3b6b66; }
   .demo .picker button { flex:none; display:flex; justify-content:space-between; align-items:center; min-height:56px; padding:0 18px; border-radius:0; border-bottom:1px solid #3b6b66; font-size:17px; }
+  .demo .people { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; } .demo .people p { flex:1 1 100%; margin:0; font-size:16px; } .demo .people button { min-height:44px; padding:0 14px; border:1px solid #3b6b66; border-radius:10px; font-size:16px; } .demo .people button[aria-pressed=true] { background:var(--cream); color:var(--night); } .demo .people button:hover:not([aria-pressed=true]) { background:#125049; }
   .demo .picker b { font-size:20px; } .demo .picker span { display:inline; }
   .demo .picker button:hover:not([aria-pressed=true]) { background:#125049; } .demo .picker .shut { display:none; }
   .demo .act { display:block; margin-top:24px; min-height:56px; min-width:236px; padding:0 26px; font-size:18px; font-weight:600; background:var(--lamp); color:var(--night); transition:background-color .2s; } .demo .act:hover { background:#ffd99c; }

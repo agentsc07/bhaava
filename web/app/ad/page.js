@@ -11,16 +11,25 @@ const READ_MS_PER_WORD = 330;
 const START = { step: "mode", mood: null };
 const RAINY = ["gentle", "comfort"];
 const any = (list) => Math.floor(Math.random() * list.length);
+const NOBODY = { name: "", city: "", life: "" };
+const RUDE = /fuck|shit|bitch|cunt|dick|chut|gand|lund|madar|bhench|randi|lanja|puku|modda|punda|otha/i;
+const cleanName = (name) => { const kept = name.replace(/[^\p{L}\p{M} ]/gu, "").slice(0, 16); return RUDE.test(kept.replace(/ /g, "")) ? "" : kept; };
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Code only selects. Every line comes from the approved library in campaign.json.
-function linesFor({ step, mood, pick }) {
-  if (step === "question") return [{ text: campaign.question, clip: "question" }];
+// Every word about the brand is selected from the approved library in campaign.json, never written.
+// Only the first reaction can be live, and it is checked on the server before it gets here.
+function linesFor({ step, mood, pick, life, topic, live }) {
+  if (step === "question") return [campaign.lives[life] ? { text: campaign.lives[life].question, clip: `question-${life}` } : { text: campaign.question, clip: "question" }];
   if (step === "closed") return [{ text: campaign.goodbye, clip: "goodbye", wait: 3000 }];
   const m = campaign.moods[mood];
+  const sorrow = mood === "comfort" && campaign.comforts[topic];
+  if (step === "asking" && mood === "comfort") return [
+    sorrow ? { text: sorrow.opening, clip: `comfort-about-${topic}`, wait: 500 } : { text: m.openings[pick.opening], clip: `comfort-opening-${pick.opening + 1}`, wait: 500 },
+    { text: m.asks[pick.ask], clip: `comfort-ask-${pick.ask + 1}`, wait: 350 },
+  ];
   if (step === "asking") return [
-    { text: m.openings[pick.opening], clip: `${mood}-opening-${pick.opening + 1}`, wait: 500 },
-    { text: m.asks[pick.ask], clip: `${mood}-ask-${pick.ask + 1}`, wait: 350 },
+    { text: m.openings[pick.opening], clip: `${mood}-opening-${pick.opening + 1}`, wait: 500, ...(live && { text: live.text, token: live.token }) },
+    topic ? { text: campaign.topics[topic].ask, clip: `${mood}-topic-${topic}`, wait: 350 } : { text: m.asks[pick.ask], clip: `${mood}-ask-${pick.ask + 1}`, wait: 350 },
   ];
   if (step === "offer") return [
     { text: campaign.offer, clip: `${mood}-offer`, wait: 500 },
@@ -46,6 +55,8 @@ export default function Ad() {
   const [shown, setShown] = useState(1);
   const [back, setBack] = useState("music"); // the app says what was playing
   const [ready, setReady] = useState(false); // no buttons until taps will be heard
+  const [me, setMe] = useState(NOBODY); // only what the viewer chose to share, kept in this tab
+  const [typed, setTyped] = useState("");
   const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null);
   const { step, mood } = now;
 
@@ -53,6 +64,7 @@ export default function Ad() {
     setReady(true);
     const what = new URLSearchParams(location.search).get("back");
     if (["music", "story", "video"].includes(what)) setBack(what);
+    try { setMe({ ...NOBODY, ...JSON.parse(sessionStorage.getItem("andaaz:me") ?? "{}") }); } catch {}
     return () => { interrupt(); player.current?.close(); player.current = null; };
   }, []);
 
@@ -64,11 +76,19 @@ export default function Ad() {
     player.current?.stop();
     return id;
   }
-  async function enter(next, talking = talk, again = false) {
+  const share = (change) => setMe((was) => { const now = { ...was, ...change }; sessionStorage.setItem("andaaz:me", JSON.stringify(now)); return now; });
+  // `reaction` is a live line that may still be on its way; the stall changes without waiting for it.
+  async function enter(next, talking = talk, again = false, reaction = null) {
     const id = interrupt();
     setMic((was) => (was === "off" ? "off" : "idle"));
     go(next);
     player.current?.rain(talking && (RAINY.includes(next.mood) && next.step !== "mode" || next.step === "closed"));
+    if (reaction) {
+      setShown(0);
+      const live = await reaction;
+      if (id !== turn.current) return;
+      if (live) { next = { ...next, live }; go(next); }
+    }
     const lines = linesFor(next);
     if (!talking) {
       setShown(lines.length);
@@ -79,7 +99,12 @@ export default function Ad() {
       await pause(again ? 0 : line.wait ?? 0);
       if (id !== turn.current) return;
       setShown(i + 1);
-      await player.current.play(line.clip);
+      const heard = await player.current.play(line.token ? `/api/say?t=${line.token}` : `/clips/${line.clip}.mp3`);
+      if (id !== turn.current) return;
+      if (!heard && line.token) { // the live voice failed: say the approved opening instead
+        const { live, ...plain } = next;
+        return enter(plain, talking, true);
+      }
       if (id !== turn.current) return;
     }
     waitFor(next, id, talking, 0);
@@ -89,11 +114,11 @@ export default function Ad() {
     const next = at.step === "question" ? { ...at, step: "asking", mood: "straight", unsaid: true } : at.step === "asking" ? { ...at, step: "closed" } : null;
     if (next && id === turn.current) timer.current = setTimeout(() => enter(next, talking), reading + SILENCE_MS);
   }
-  function choose(result) {
+  function choose(result, { topic = null, reaction = null } = {}) {
     if (result === "danger") enter({ step: "care", mood: null });
     else if (result === "leave" || result === "no") enter({ ...now, step: "closed" });
     else if (result === "yes") enter({ ...now, step: "offer" });
-    else enter({ ...now, step: "asking", mood: result, unsaid: false });
+    else enter({ ...now, step: "asking", mood: result, topic, unsaid: false }, talk, false, reaction);
   }
   function begin(talking) {
     if (talking) wakeSound();
@@ -101,7 +126,7 @@ export default function Ad() {
     const pick = { opening: Math.floor(Math.random() * 3), ask: any(campaign.moods.gentle.asks), closing: any(campaign.moods.gentle.closings) };
     if (talking) fetch("/api/reply").catch(() => {});
     if (talking) for (const key of Object.keys(campaign.moods)) fetch(`/clips/${key}-opening-${pick.opening + 1}.mp3`).catch(() => {});
-    enter({ step: "question", mood: null, pick }, talking);
+    enter({ step: "question", mood: null, pick, life: me.life }, talking);
   }
   function wakeSound() { (player.current ??= createPlayer(() => stage.current?.querySelector(".stall"))).wake(); }
   function switchMode() {
@@ -125,14 +150,36 @@ export default function Ad() {
     if (id !== turn.current) return;
     stopMic.current = null;
     setMic("thinking");
+    if (!(await understand({ audio }, id))) giveUp("idle");
+  }
+  // The server answers twice: the mood first, then the live reaction.
+  async function understand(said, id) {
     const body = new FormData();
-    body.set("audio", audio);
-    body.set("step", step === "asking" ? "permission" : "feeling");
+    for (const [key, value] of Object.entries({ ...said, step: step === "asking" ? "permission" : "feeling", city: me.city, life: me.life })) body.set(key, value);
     try {
-      const { result } = await (await fetch("/api/reply", { method: "POST", body, signal: AbortSignal.timeout(4000) })).json();
-      if (id !== turn.current) return;
-      if (result) choose(result); else giveUp("idle");
-    } catch { giveUp("idle"); }
+      const answer = await fetch("/api/reply", { method: "POST", body, signal: AbortSignal.timeout(5000) });
+      const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader();
+      let text = "";
+      const line = async () => {
+        while (!text.includes("\n")) { const { value, done } = await reader.read(); if (done) return {}; text += value; }
+        const end = text.indexOf("\n"), first = text.slice(0, end);
+        text = text.slice(end + 1);
+        return JSON.parse(first);
+      };
+      const { result, topic } = await line();
+      if (id !== turn.current) return true;
+      if (result) choose(result, { topic, reaction: campaign.moods[result] && result !== "comfort" && line().then((next) => next.live ?? null, () => null) });
+      return Boolean(result);
+    } catch { return id !== turn.current; }
+  }
+  async function send(event) {
+    event.preventDefault();
+    if (!typed.trim()) return;
+    const id = interrupt(), text = typed;
+    setMic("thinking");
+    const ok = await understand({ text }, id);
+    if (id === turn.current) setMic("idle");
+    if (ok) setTyped(""); else if (id === turn.current) waitFor(now, id, talk, SILENCE_MS);
   }
   function leave() {
     interrupt();
@@ -152,7 +199,7 @@ export default function Ad() {
 
   return (
     <main className="stage" ref={stage}>
-      {step !== "care" && <Stall scene={scene} offer={step === "offer"} />}
+      {step !== "care" && <Stall name={cleanName(me.name).trim()} cup={mood !== "comfort" && campaign.topics[now.topic]?.cup} scene={scene} offer={step === "offer"} />}
       <div className="words" aria-live="polite">
         <p className="label">{step === "closed" || step === "care" ? "Ad ended" : talk ? "Ad, AI voice" : "Ad, made with AI"}</p>
         {step === "mode" && <h1 className="say">{campaign.invite}</h1>}
@@ -177,6 +224,15 @@ export default function Ad() {
 
       {ready && step === "mode" && (
         <div className="answers" key="mode">
+          <details className="mine">
+            <summary>{me.name || me.life || me.city ? `Made for ${me.name || "you"}. Change` : "Make it yours (optional)"}</summary>
+            <label>Name for your cup<input value={me.name} maxLength={16} autoComplete="off" onChange={(e) => share({ name: cleanName(e.target.value) })} /></label>
+            <label>City<input value={me.city} maxLength={24} autoComplete="off" onChange={(e) => share({ city: e.target.value })} /></label>
+            <div role="group" aria-label="Your day">
+              {Object.entries(campaign.lives).map(([key, { label }]) => <button key={key} type="button" aria-pressed={me.life === key} onClick={() => share({ life: me.life === key ? "" : key })}>{label}</button>)}
+            </div>
+            <p>Stays in this tab. The brand never sees it.</p>
+          </details>
           <button className="wide" onClick={() => begin(true)}>Talk to it</button>
           <button className="wide soft" onClick={() => begin(false)}>Keep it silent</button>
         </div>
@@ -184,6 +240,12 @@ export default function Ad() {
       {step === "question" && (
         <div className="answers" key="question">
           {talkButton}
+          {!talk && (
+            <form className="type" onSubmit={send}>
+              <input value={typed} maxLength={160} aria-label="Say it your way" placeholder="Say it your way" autoComplete="off" onFocus={() => clearTimeout(timer.current)} onChange={(e) => { clearTimeout(timer.current); setTyped(e.target.value); }} />
+              <button disabled={mic === "thinking"}>{mic === "thinking" ? "One moment" : "Send"}</button>
+            </form>
+          )}
           {Object.entries(campaign.moods).map(([key, { tap }]) => <button key={key} onClick={() => choose(key)}>{tap}</button>)}
           <button className="wide soft" onClick={() => choose("leave")}>{campaign.leave}</button>
         </div>
@@ -197,7 +259,7 @@ export default function Ad() {
       )}
       {step === "offer" && (
         <div className="answers" key="offer">
-          <p className="why"><b>Why this ad?</b> {now.unsaid ? "You didn’t say, so we kept it plain." : campaign.moods[mood].why} Price unchanged.{talk && " AI voice."}</p>
+          <p className="why"><b>Why this ad?</b> {now.unsaid ? "You didn’t say, so we kept it plain." : now.topic ? `${(mood === "comfort" ? campaign.comforts : campaign.topics)[now.topic].why}${now.live ? " Our first line was written for you." : ""}` : campaign.moods[mood].why} Price unchanged.{talk && " AI voice."}</p>
           <button className="wide" onClick={leave}>Back to your {back}</button>
         </div>
       )}

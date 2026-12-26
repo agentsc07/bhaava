@@ -13,8 +13,15 @@ const fresh = (id) => {
   return { i, t: APPS[id].items[i].start, on: true, liked: [], speed: 1 };
 };
 
+const LISTENERS = [
+  { name: "Asha", city: "Hyderabad", life: "student" },
+  { name: "Ravi", city: "Bengaluru", life: "work" },
+  { name: "Meera", city: "Vijayawada", life: "home" },
+];
+
 export default function Demo({ fonts }) {
   const [id, setId] = useState("music");
+  const [listener, setListener] = useState(null); // an invented person who has shared a few details
   const [states, setStates] = useState(() => Object.fromEntries(Object.keys(APPS).map((k) => [k, fresh(k)])));
   const [phase, setPhase] = useState("before"); // before, ad, leaving, after
   const [wait, setWait] = useState(WAIT);
@@ -105,6 +112,16 @@ export default function Demo({ fonts }) {
           ))}
           {inAd && <button className="shut" aria-label="Close the ad" onClick={end}><Icon name="close" /></button>}
         </div>
+        <div className="people" role="group" aria-label="Who is listening?">
+          <p>Who is listening?</p>
+          {LISTENERS.map((person) => (
+            <button key={person.name} aria-pressed={listener === person.name} onClick={() => {
+              const same = listener === person.name;
+              sessionStorage.setItem("andaaz:me", JSON.stringify(same ? {} : person));
+              setListener(same ? null : person.name);
+            }}><b>{person.name}</b> {person.city}</button>
+          ))}
+        </div>
         <button className="act" onClick={act}>{action}</button>
         <p className="note">Chai Adda is an invented brand. So are the three apps and everything playing in them.</p>
       </div>
@@ -117,7 +134,7 @@ export default function Demo({ fonts }) {
           {inAd && (
             <div className="break">
               <p>The ad is starting</p>
-              <iframe ref={frame} src={`/ad?back=${app.what}`} title="Chai Adda ad" allow="microphone; autoplay" />
+              <iframe key={listener ?? ""} ref={frame} src={`/ad?back=${app.what}`} title="Chai Adda ad" allow="microphone; autoplay" />
             </div>
           )}
         </div>
