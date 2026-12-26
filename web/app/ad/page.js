@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import campaign from "../campaign.json";
 import Stall from "../scene/Stall";
 import { useScene } from "../scene/useScene";
+import { cleanName } from "./name";
 import { createPlayer, record } from "./sound";
 import "../scene/scene.css";
 
@@ -12,8 +13,6 @@ const START = { step: "mode", mood: null };
 const RAINY = ["gentle", "comfort"];
 const any = (list) => Math.floor(Math.random() * list.length);
 const NOBODY = { name: "", city: "", life: "" };
-const RUDE = /fuck|shit|bitch|cunt|dick|chut|gand|lund|madar|bhench|randi|lanja|puku|modda|punda|otha/i;
-const cleanName = (name) => { const kept = name.replace(/[^\p{L}\p{M} ]/gu, "").slice(0, 16); return RUDE.test(kept.replace(/ /g, "")) ? "" : kept; };
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Every word about the brand is selected from the approved library in campaign.json, never written.
