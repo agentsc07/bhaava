@@ -56,8 +56,9 @@
       "why": "You said you were tired, so we spoke softly.",
       "delivery": {
         "tag": "",
-        "pace": 0.88,
-        "loudness": 0.8
+        "pace": 0.82,
+        "loudness": 0.55,
+        "pitch": -0.05
       },
       "openings": [
         "Long day, hmm?",
@@ -71,7 +72,13 @@
       "closings": [
         "That’s all. Rest easy.",
         "That’s it. Take it slow."
-      ]
+      ],
+      "offer_delivery": {
+        "tag": "",
+        "pace": 0.82,
+        "loudness": 0.55,
+        "pitch": -0.05
+      }
     },
     "cheerful": {
       "tap": "Out with friends!",
@@ -93,15 +100,18 @@
       "closings": [
         "That’s it! Have fun.",
         "Okay, back to the good stuff!"
-      ]
+      ],
+      "offer_delivery": {
+        "tag": "<happy>[LAUGH] ",
+        "pace": 1.05
+      }
     },
     "straight": {
       "tap": "Busy, just tell me",
       "why": "You said you were busy, so we kept it short.",
       "delivery": {
         "tag": "",
-        "pace": 1.08,
-        "loudness": 1.0
+        "pace": 1.2
       },
       "openings": [
         "Quick one.",
@@ -115,7 +125,11 @@
       "closings": [
         "That’s it. Bye.",
         "Done. Back to your day."
-      ]
+      ],
+      "offer_delivery": {
+        "tag": "",
+        "pace": 1.2
+      }
     },
     "comfort": {
       "tap": "It’s been a sad day",

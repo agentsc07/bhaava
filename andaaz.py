@@ -169,10 +169,12 @@ def ad(only=""):
     for mood, m in plan["moods"].items():
         for kind in ("openings", "asks", "closings"):
             jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m["delivery"]) for i, line in enumerate(m[kind], 1)]
-        # The facts are always spoken at a normal pace and volume.
         if mood != "comfort":
             jobs += [(f"{mood}-topic-{name}", topic["ask"], m["delivery"]) for name, topic in plan["topics"].items()]
-        jobs.append((f"{mood}-offer", plan["offer"], {"tag": m["delivery"]["tag"], "pace": 1.0}))
+        jobs.append((f"{mood}-offer", plan["offer"], m.get("offer_delivery", m["delivery"])))
+
+    # Offers are takes chosen by ear, so they are only recorded again when asked for by name.
+    jobs = [j for j in jobs if only in j[0] and (not j[0].endswith("offer") or only.endswith("offer") or not (out / f"{j[0]}.mp3").exists())]
 
     def record(job):
         name, text, delivery = job
@@ -192,8 +194,8 @@ def ad(only=""):
         print(f"{name:20} take {take}: {'ok' if not problem else 'CHECK ' + problem} | {heard}")
         return not problem
 
-    with ThreadPoolExecutor(6) as pool:
-        good = list(pool.map(record, [job for job in jobs if only in job[0]]))
+    with ThreadPoolExecutor(3) as pool:
+        good = list(pool.map(record, jobs))
     print(f"\n{sum(good)} of {len(good)} clips passed.")
     if not all(good):
         sys.exit(1)
