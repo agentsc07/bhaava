@@ -1,0 +1,201 @@
+"""Andaaz listening test: check the connection, make the clips, score the answers.
+
+    python andaaz.py check       one short clip, to prove the key works
+    python andaaz.py make en     8 clips, fact-checked, plus out/en/listen.html
+    python andaaz.py score en    reads results.en.txt, one listener code per line
+
+Languages: en (English), te (Telugu), hi (Hindi).
+"""
+import base64
+import json
+import os
+import random
+import re
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "out"
+MAX_TAKES = 3
+LISTENERS = 5
+PASS_RATE = 0.60
+RETRY_RATE = 0.40
+
+
+def load_env():
+    path = ROOT / ".env"
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                name, value = line.split("=", 1)
+                os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
+    missing = [n for n in ("SARVAM_API_KEY", "SARVAM_TTS_MODEL") if not os.environ.get(n)]
+    if missing:
+        sys.exit(f"Add {' and '.join(missing)} to the .env file, then run this again.")
+
+
+def redact(text):
+    for name in ("SARVAM_API_KEY", "SARVAM_TTS_MODEL"):
+        value = os.environ.get(name)
+        if value:
+            text = text.replace(value, f"[{name}]")
+    return text
+
+
+def post(path, **kwargs):
+    base = os.environ.get("SARVAM_BASE_URL", "https://api.sarvam.ai")
+    for attempt in range(3):
+        try:
+            reply = requests.post(
+                f"{base}/{path}",
+                headers={"api-subscription-key": os.environ["SARVAM_API_KEY"]},
+                timeout=90,
+                **kwargs,
+            )
+        except requests.RequestException as error:
+            sys.exit(redact(f"Could not reach Sarvam: {error}"))
+        if reply.status_code not in (429, 503, 504):
+            break
+        time.sleep(5 * (attempt + 1))
+    if not reply.ok:
+        sys.exit(redact(f"Sarvam answered {reply.status_code}: {reply.text[:400]}"))
+    return reply.json()
+
+
+def speak(text, language, speaker=None):
+    body = {
+        "text": text,
+        "language_code": language,
+        "model": os.environ["SARVAM_TTS_MODEL"],
+        "speaker": speaker or os.environ.get("SARVAM_SPEAKER", "roopa_hi_narration"),
+        "output_audio_codec": "mp3",
+    }
+    data = post("text-to-speech", json=body)
+    for warning in data.get("warnings") or []:
+        print(redact(f"    warning: {warning}"))
+    return base64.b64decode("".join(data["audios"][:1]))
+
+
+def hear(audio, language):
+    data = post(
+        "speech-to-text",
+        files={"file": ("clip.mp3", audio, "audio/mpeg")},
+        data={"model": "saaras:v4", "language_code": language, "mode": "transcribe"},
+    )
+    return data["transcript"]
+
+
+def normalise(text):
+    text = text.translate(str.maketrans("०१२३४५६७८९", "0123456789")).replace("\u093c", "").casefold()
+    text = re.sub(r"(?<=\d),(?=\d)", "", text)
+    return " " + " ".join(re.sub(r"[^\w\s\u0900-\u0dff]|[।॥]", " ", text).split()) + " "
+
+
+def missing_facts(transcript, facts):
+    heard = normalise(transcript)
+    return [name for name, options in facts.items()
+            if not any(normalise(option) in heard for option in options)]
+
+
+def check():
+    audio = speak("नमस्ते, अंदाज़ तैयार है।", "hi-IN")
+    OUT.mkdir(exist_ok=True)
+    (OUT / "check.mp3").write_bytes(audio)
+    print("Connected. Sarvam heard its own clip as:", hear(audio, "hi-IN"))
+    print("Listen to out/check.mp3, then run: python andaaz.py make")
+
+
+def make_clip(plan, offer, delivery):
+    for take in range(1, MAX_TAKES + 1):
+        audio = speak(plan["deliveries"][delivery]["prefix"] + offer["text"], plan["language"], plan.get("speaker"))
+        transcript = hear(audio, plan["language"])
+        missing = missing_facts(transcript, offer["facts"])
+        state = "facts ok" if not missing else "not heard: " + ", ".join(missing)
+        print(f"{offer['id']:7} {delivery:9} take {take}: {state}")
+        if not missing:
+            break
+    return audio, transcript, missing
+
+
+def make(lang):
+    plan = json.loads((ROOT / f"lines.{lang}.json").read_text(encoding="utf-8"))
+    out = OUT / lang
+    out.mkdir(parents=True, exist_ok=True)
+    clips, key, failed = [], {}, []
+    jobs = [(o, d) for o in plan["offers"] for d in plan["deliveries"]]
+    ids = random.sample(range(100, 1000), len(jobs))
+    with ThreadPoolExecutor(4) as pool:
+        made = list(pool.map(lambda job: make_clip(plan, *job), jobs))
+    for (offer, delivery), number, (audio, transcript, missing) in zip(jobs, ids, made):
+        if missing:
+            failed.append(f"{offer['id']} {delivery} (heard: {transcript})")
+        clip_id = str(number)
+        (out / f"{offer['id']}-{delivery}.mp3").write_bytes(audio)
+        key[clip_id] = {"offer": offer["id"], "delivery": delivery, "heard": transcript,
+                        "facts_ok": not missing}
+        clips.append({"id": clip_id, "audio": base64.b64encode(audio).decode()})
+    random.shuffle(clips)
+    (out / "key.json").write_text(json.dumps(key, ensure_ascii=False, indent=2), encoding="utf-8")
+    choices = [{"id": d, "label": v["listener"]} for d, v in plan["deliveries"].items()]
+    page = (ROOT / "listen.template.html").read_text(encoding="utf-8")
+    payload = json.dumps({"language": plan["name"], "clips": clips, "choices": choices}, ensure_ascii=False)
+    (out / "listen.html").write_text(page.replace("/*DATA*/null", payload.replace("<", "\\u003c")),
+                                     encoding="utf-8")
+    if failed:
+        print("\nListen to these before testing. The price, brand or date may be wrong:")
+        print("\n".join("  " + item for item in failed))
+        sys.exit(1)
+    print(f"\nDone. Send out/{lang}/listen.html to {LISTENERS} people. Do not tell them what you are testing.")
+
+
+def score(lang):
+    key = json.loads((OUT / lang / "key.json").read_text(encoding="utf-8"))
+    path = ROOT / f"results.{lang}.txt"
+    if not path.exists():
+        sys.exit(f"Paste each listener's code into {path.name}, one per line.")
+    codes = list(dict.fromkeys(l.strip() for l in path.read_text().splitlines() if l.strip()))
+    right, total, table = 0, 0, {}
+    for number, code in enumerate(codes, 1):
+        answers = dict(part.split("=", 1) for part in code.split(",") if "=" in part)
+        answers.pop("by", None)
+        if set(answers) != set(key):
+            sys.exit(f"Code {number} does not match these clips. Copy it again.")
+        for clip, answer in answers.items():
+            truth = key[clip]["delivery"]
+            table.setdefault(truth, []).append(answer)
+            right += answer == truth
+            total += 1
+    if not total:
+        sys.exit(f"{path.name} is empty.")
+    for truth, answers in sorted(table.items()):
+        wrong = sorted({a for a in answers if a != truth}, key=answers.count, reverse=True)
+        note = f"   mixed up with: {', '.join(wrong)}" if wrong else ""
+        print(f"{truth:9} {answers.count(truth)}/{len(answers)}{note}")
+    print(f"\nTotal {right}/{total} from {len(codes)} listeners. Guessing would get about {total / 4:.0f}.")
+    if len(codes) < LISTENERS:
+        print(f"Not enough yet: get {LISTENERS} listeners before deciding.")
+    elif right >= PASS_RATE * total:
+        print("PASS. Build it.")
+    elif right >= RETRY_RATE * total:
+        print("CLOSE. Drop the most confused delivery and test again.")
+    else:
+        print("FAIL. People cannot hear the difference. Change direction.")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    known = len(args) == 2 and (ROOT / f"lines.{args[1]}.json").exists()
+    if args == ["check"]:
+        load_env()
+        check()
+    elif known and args[0] == "make":
+        load_env()
+        make(args[1])
+    elif known and args[0] == "score":
+        score(args[1])
+    else:
+        sys.exit(__doc__)

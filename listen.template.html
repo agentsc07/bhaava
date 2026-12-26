@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who is this for?</title>
+<style>
+  :root { --ink:#1d2320; --quiet:#5c665f; --paper:#f4f6f1; --card:#ffffff; --line:#cdd5cc; --go:#125c45; --pick:#e3f0e6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#edf2ec; --quiet:#a3aea5; --paper:#121714; --card:#1b221e; --line:#38443c; --go:#7fd0ac; --pick:#22382d; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.5 "Avenir Next","Segoe UI",Roboto,sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:30px; line-height:1.15; margin:0 0 8px; letter-spacing:-.01em; }
+  p { margin:0 0 20px; color:var(--quiet); }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin-bottom:28px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--go); transition:width .25s; }
+  button { font:inherit; color:inherit; cursor:pointer; min-height:52px; border-radius:10px; width:100%; }
+  button:focus-visible { outline:3px solid var(--go); outline-offset:2px; }
+  .play, .next { background:var(--go); color:var(--paper); border:0; font-weight:600; }
+  .play { margin-bottom:24px; }
+  .choice { display:block; text-align:left; padding:12px 16px; margin-bottom:10px; background:var(--card); border:1.5px solid var(--line); }
+  .choice[aria-pressed=true] { background:var(--pick); border-color:var(--go); font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  .next { margin-top:14px; }
+  textarea { width:100%; height:120px; font:15px/1.4 ui-monospace,Menlo,monospace; padding:12px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); margin-bottom:12px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><h1>Open this page in your browser</h1><p>This preview cannot play the ads. Open the file in Chrome or Safari.</p></main>
+<script>
+const DATA = /*DATA*/null;
+const app = document.getElementById("app");
+const shuffle = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clips = shuffle(DATA.clips), choices = shuffle(DATA.choices), answers = {};
+let at = 0, sound = null;
+
+function el(tag, props, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
+function stop() { if (sound) { sound.pause(); sound = null; } }
+
+function start() {
+  app.replaceChildren(
+    el("h1", { textContent: "Who is this ad for?" }),
+    el("p", { textContent: `You will hear ${clips.length} short ${DATA.language} ads. After each one, choose the person it was made for. Listen to how it is said. It takes about two minutes. Please finish in one go and do not refresh the page.` }),
+    el("button", { className: "play", textContent: "Start", onclick: show }));
+}
+
+function show() {
+  const clip = clips[at];
+  let picked = null;
+  sound = new Audio("data:audio/mpeg;base64," + clip.audio);
+  const bar = el("div", { className: "bar" }, el("i"));
+  bar.firstChild.style.width = (at / clips.length * 100) + "%";
+  const next = el("button", { className: "next", textContent: at + 1 < clips.length ? "Next ad" : "Finish", disabled: true, onclick: () => {
+    answers[clip.id] = picked; stop(); at++; at < clips.length ? show() : finish(); } });
+  const options = choices.map(c => { const b = el("button", { className: "choice", textContent: c.label, disabled: true });
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { picked = c.id; options.forEach(o => o.setAttribute("aria-pressed", String(o === b))); next.disabled = false; };
+    return b; });
+  const play = el("button", { className: "play", textContent: "Play the ad", onclick: () => {
+    sound.currentTime = 0;
+    sound.play().then(() => { play.textContent = "Play again"; })
+      .catch(() => { play.textContent = "Could not play. Try again"; }); } });
+  sound.onended = () => options.forEach(o => o.disabled = false);
+  app.replaceChildren(bar, el("h1", { textContent: `Ad ${at + 1} of ${clips.length}` }), play,
+    el("p", { textContent: "Listen to the end, then choose. This ad was made for someone who is:" }), ...options, next);
+}
+
+function finish() {
+  const code = "by=" + Math.random().toString(36).slice(2, 8) + "," + Object.entries(answers).map(([id, a]) => id + "=" + a).join(",");
+  const box = el("textarea", { value: code, readOnly: true });
+  box.setAttribute("aria-label", "Your answer code");
+  const copy = el("button", { className: "play", textContent: "Copy code", onclick: async () => {
+    try { await navigator.clipboard.writeText(code); copy.textContent = "Copied"; }
+    catch { box.select(); copy.textContent = document.execCommand("copy") ? "Copied" : "Select the text and copy it"; } } });
+  app.replaceChildren(el("h1", { textContent: "Thank you" }),
+    el("p", { textContent: "Copy this code and send it back to the person who shared this page." }), box, copy);
+}
+start();
+</script>
+</body>
+</html>

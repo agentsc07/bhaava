@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+out/
+results*.txt
+*.mp3
+*.wav
+*.webm
+node_modules/
+.next/
+__pycache__/
+.DS_Store
+.impeccable/
