@@ -136,8 +136,9 @@
       "why": "You said it was a hard day, so we asked first.",
       "delivery": {
         "tag": "",
-        "pace": 0.92,
-        "loudness": 0.9
+        "pace": 0.85,
+        "loudness": 0.85,
+        "pitch": -0.08
       },
       "openings": [
         "That sounds like a heavy day. No rush here.",
@@ -151,7 +152,18 @@
       "closings": [
         "That’s all. Go gently.",
         "That’s everything. Take care of yourself."
-      ]
+      ],
+      "opening_delivery": {
+        "tag": "[SIGH] ",
+        "pace": 0.88,
+        "pitch": -0.08
+      },
+      "offer_delivery": {
+        "tag": "",
+        "pace": 0.85,
+        "loudness": 0.85,
+        "pitch": -0.08
+      }
     }
   },
   "topics": {

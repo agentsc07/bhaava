@@ -164,11 +164,11 @@ def ad(only=""):
     out.mkdir(parents=True, exist_ok=True)
     comfort = plan["moods"]["comfort"]["delivery"]
     jobs = [("question", plan["question"], {"tag": "", "pace": 1.0}), ("goodbye", plan["goodbye"], comfort)]
-    jobs += [(f"comfort-about-{name}", about["opening"], comfort) for name, about in plan["comforts"].items()]
+    jobs += [(f"comfort-about-{name}", about["opening"], plan["moods"]["comfort"]["opening_delivery"]) for name, about in plan["comforts"].items()]
     jobs += [(f"question-{name}", life["question"], {"tag": "", "pace": 1.0}) for name, life in plan["lives"].items()]
     for mood, m in plan["moods"].items():
         for kind in ("openings", "asks", "closings"):
-            jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m["delivery"]) for i, line in enumerate(m[kind], 1)]
+            jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m.get(f"{kind[:-1]}_delivery", m["delivery"])) for i, line in enumerate(m[kind], 1)]
         if mood != "comfort":
             jobs += [(f"{mood}-topic-{name}", topic["ask"], m["delivery"]) for name, topic in plan["topics"].items()]
         jobs.append((f"{mood}-offer", plan["offer"], m.get("offer_delivery", m["delivery"])))
