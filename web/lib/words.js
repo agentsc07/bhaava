@@ -45,7 +45,7 @@ export const REASONS = {
   no_cooking: { when: "does not want to cook, or has nothing ready to eat", en: "You said you didn’t want to cook.", hi: "आपने कहा कि खाना बनाने का मन नहीं है।", te: "మీకు వంట చేయాలని లేదన్నారు." },
   hungry: { when: "says they are hungry or have not eaten", en: "You said you were hungry.", hi: "आपने कहा कि भूख लगी है।", te: "మీకు ఆకలిగా ఉందన్నారు." },
   people: { when: "is with friends, family or guests, or people are coming over", en: "You mentioned the people with you.", hi: "आपने अपने साथ के लोगों का ज़िक्र किया।", te: "మీతో ఉన్న వాళ్ళ గురించి చెప్పారు." },
-  good_news: { when: "shares good news or something to celebrate", en: "You had good news to share.", hi: "आपने ख़ुशख़बरी सुनाई।", te: "మీరు శుభవార్త చెప్పారు." },
+  good_news: { when: "names a specific piece of good news, such as a result, a job, a birthday or a win; not just feeling happy or having a good day", en: "You had good news to share.", hi: "आपने ख़ुशख़बरी सुनाई।", te: "మీరు శుభవార్త చెప్పారు." },
   late_work: { when: "is studying, working or awake late", en: "You said you were working or studying.", hi: "आपने काम या पढ़ाई की बात की।", te: "పని లేదా చదువు గురించి చెప్పారు." },
   hot: { when: "says it is hot, sunny, sweaty or they are thirsty", en: "You mentioned the heat.", hi: "आपने गर्मी की बात की।", te: "ఎండ లేదా వేడి గురించి చెప్పారు." },
   cold_rain: { when: "says it is raining or cold", en: "You mentioned the rain or cold.", hi: "आपने बारिश या ठंड की बात की।", te: "వాన లేదా చలి గురించి చెప్పారు." },

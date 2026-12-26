@@ -29,6 +29,8 @@ const best = ({ probabilities: p }, tapped) => {
   const [first, second] = Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a]);
   return p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.75) ? first : null;
 };
+// They must also have said something particular. “Good” or “busy” alone is no reason to suggest anything.
+const particular = ({ probabilities: p }) => p.none < 0.1 && Object.entries(p).filter(([key]) => key !== "none").map(([, n]) => n).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0) >= 0.8;
 const sure = (answer, least) => (answer && answer.choice !== "none" && answer.probabilities[answer.choice] >= least ? answer.choice : null);
 
 async function prism(state, questions, signal) {
@@ -123,7 +125,7 @@ export async function POST(request) {
         }
         // They asked for something nobody here sells: count only which kind of thing it was.
         if (!before && !fit && wish) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [wish]]]);
-        const pick = feeling && fit && nearest(list, fit, order);
+        const pick = feeling && fit && ((tap && !before) || particular(answers.reason)) && nearest(list, fit, order);
         if (!pick) return unsure(lang, heard, feeling ? "none" : "bye");
         const mood = feeling, reason = sure(answers.reason, 0.6);
         const reaction = liveLine(said, "", lang, AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)]), pick.shop).catch((error) => { if (process.env.ANDAAZ_DEBUG) console.log("no live line:", error.message); return null; });
