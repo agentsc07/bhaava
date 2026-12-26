@@ -169,8 +169,8 @@ def ad(only=""):
     for mood, m in plan["moods"].items():
         for kind in ("openings", "asks", "closings"):
             jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m.get(f"{kind[:-1]}_delivery", m["delivery"])) for i, line in enumerate(m[kind], 1)]
-        if mood != "comfort":
-            jobs += [(f"{mood}-topic-{name}", topic["ask"], m["delivery"]) for name, topic in plan["topics"].items()]
+        leads = {"none": plan["leads"]["none"]} if mood == "comfort" else plan["leads"]
+        jobs += [(f"{mood}-lead-{who}", line, m["delivery"]) for who, line in leads.items()]
         jobs.append((f"{mood}-offer", plan["offer"], m.get("offer_delivery", m["delivery"])))
 
     # Offers are takes chosen by ear, so they are only recorded again when asked for by name.

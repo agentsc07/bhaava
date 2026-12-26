@@ -28,10 +28,13 @@ function linesFor({ step, mood, pick, life, topic, live }) {
   ];
   if (step === "asking") return [
     { text: m.openings[pick.opening], clip: `${mood}-opening-${pick.opening + 1}`, wait: 500, ...(live && { text: live.text, token: live.token }) },
-    topic ? { text: campaign.topics[topic].ask, clip: `${mood}-topic-${topic}`, wait: 350 } : { text: m.asks[pick.ask], clip: `${mood}-ask-${pick.ask + 1}`, wait: 350 },
+    { text: m.asks[pick.ask], clip: `${mood}-ask-${pick.ask + 1}`, wait: 350 },
   ];
+  // Lead-in, then the locked offer, then a closing. The offer is the same clip whoever is listening.
+  const who = mood !== "comfort" && campaign.leads[life] ? life : "none";
   if (step === "offer") return [
-    { text: campaign.offer, clip: `${mood}-offer`, wait: 500 },
+    { text: campaign.leads[who], clip: `${mood}-lead-${who}`, wait: 500 },
+    { text: campaign.offer, clip: `${mood}-offer`, wait: 250 },
     { text: m.closings[pick.closing], clip: `${mood}-closing-${pick.closing + 1}`, wait: 600 },
   ];
   return [];

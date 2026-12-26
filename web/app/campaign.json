@@ -170,35 +170,30 @@
     "friends": {
       "when": "with friends, family, classmates or a group of people right now",
       "why": "You mentioned your people.",
-      "cup": "One more round?",
-      "ask": "There’s a chai offer, if your people are up for it. Want to hear it?"
+      "cup": "Good company."
     },
     "work": {
       "when": "office, a boss, meetings, study, college or exams",
       "why": "You mentioned work or studies.",
-      "cup": "Break time.",
-      "ask": "There’s a chai offer for your next break. Want to hear it?"
+      "cup": "Break time."
     },
     "travel": {
       "when": "traffic, a commute, a bus, train, metro or a journey",
       "why": "You mentioned the journey.",
-      "cup": "You made it.",
-      "ask": "There’s a chai offer for when you get there. Want to hear it?"
+      "cup": "You made it."
     },
     "celebration": {
       "when": "good news: a win, a result, a new job, a birthday or a festival",
       "why": "You mentioned good news.",
-      "cup": "Cheers to that.",
-      "ask": "There’s a chai offer to go with the good news. Want to hear it?"
+      "cup": "Cheers to that."
     },
     "weather": {
       "when": "rain, cold, heat or the weather",
       "why": "You mentioned the weather.",
-      "cup": "Come, sit.",
-      "ask": "There’s a chai offer for this weather. Want to hear it?"
+      "cup": "Come, sit."
     }
   },
-  "topic_note": "Comfort never uses live lines or topic questions: a sad person hears only approved words, and sadness is never a reason to sell.",
+  "topic_note": "Topics choose the cup line and the reason shown. They never change the question or the offer. Comfort never uses live lines: a sad person hears only approved words.",
   "live": {
     "examples": [
       [
@@ -277,5 +272,12 @@
       "why": "You said something didn’t work out.",
       "opening": "You tried, and that counts. No rush here."
     }
-  }
+  },
+  "leads": {
+    "student": "Class done for the day?",
+    "work": "Heading home from work?",
+    "home": "Stepping out for a bit?",
+    "none": "One chai offer, then."
+  },
+  "lead_note": "A lead-in comes before the offer and never changes it. Comfort always uses the one for no profile."
 }

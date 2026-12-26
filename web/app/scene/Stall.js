@@ -3,7 +3,7 @@
 
 const CUP = {
   gentle: ["Sit", "."],
-  cheerful: ["One more round", "?"],
+  cheerful: ["Good to see you", "."],
   straight: ["", ". 2 min."],
   comfort: ["No rush", "."],
 };
