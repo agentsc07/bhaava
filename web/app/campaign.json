@@ -1,15 +1,51 @@
 {
-  "status": "draft: not yet approved by the brand",
+  "status": "draft: waiting for the brand to approve the wording",
   "brand": "Chai Adda",
-  "offer": "Masala chai and bun maska, seventy-nine rupees, till nine tonight.",
-  "opening": "Hey. How’s your day been?",
-  "closing": "Nothing to sell, then. Take care of yourself.",
-  "ended": "This ad ended early. The rest of the time is yours.",
-  "moods": {
-    "gentle": { "tap": "Long day, I’m tired", "opening": "Long day, hmm?", "ask": "Want the chai offer, or shall I leave you be?", "why": "You said you were tired, so we spoke softly." },
-    "cheerful": { "tap": "Out with friends!", "opening": "Now that’s a good day!", "ask": "Want to hear today’s chai offer?", "why": "You said you were out with friends, so we joined in." },
-    "straight": { "tap": "Busy, just tell me", "opening": "Quick one.", "ask": "Want the chai offer, yes or no?", "why": "You said you were busy, so we kept it short." },
-    "comfort": { "tap": "It’s been a sad day", "opening": "That sounds like a heavy day. No rush here.", "ask": "I have a chai offer. Want to hear it, or shall I just leave the light on?", "why": "You said it was a sad day, so we asked first." }
+  "voice": "roopa_hi_narration",
+  "language": "en-IN",
+  "facts": {
+    "brand": ["chai adda", "chai ada", "chaiadda", "chai addas"],
+    "price": ["79", "seventy nine"],
+    "ends": ["till 9", "until 9", "til 9", "till nine", "until nine", "til nine"]
   },
-  "leave": "I can’t do ads today"
+  "invite": "A chai stall wants a word.",
+  "question": "Hey. How’s your day been?",
+  "offer": "Masala chai and bun maska at Chai Adda, seventy-nine rupees, till nine tonight.",
+  "goodbye": "Nothing to sell, then. Take care of yourself.",
+  "ended": "This ad ended early. The rest of the time is yours.",
+  "leave": "I can’t do ads today",
+  "moods": {
+    "gentle": {
+      "tap": "Long day, I’m tired",
+      "why": "You said you were tired, so we spoke softly.",
+      "delivery": { "tag": "", "pace": 0.88, "loudness": 0.8 },
+      "openings": ["Long day, hmm?", "Sounds like today took it out of you.", "That’s a lot for one day."],
+      "asks": ["Want the chai offer, or shall I leave you be?", "There’s a small chai offer. Shall I tell you, or let you rest?"],
+      "closings": ["That’s all. Rest easy.", "That’s it. Take it slow."]
+    },
+    "cheerful": {
+      "tap": "Out with friends!",
+      "why": "You said it was a good day, so we joined in.",
+      "delivery": { "tag": "<happy>", "pace": 1.05, "loudness": 1.0 },
+      "openings": ["Now that’s a good day!", "Oh, I like the sound of that!", "Ha! Somebody’s having fun."],
+      "asks": ["Want to hear today’s chai offer?", "Got a second for a chai offer?"],
+      "closings": ["That’s it! Have fun.", "Okay, back to the good stuff!"]
+    },
+    "straight": {
+      "tap": "Busy, just tell me",
+      "why": "You said you were busy, so we kept it short.",
+      "delivery": { "tag": "", "pace": 1.08, "loudness": 1.0 },
+      "openings": ["Quick one.", "Got it. I’ll be brief.", "Okay, the short version."],
+      "asks": ["Want the chai offer, yes or no?", "One chai offer. Want it?"],
+      "closings": ["That’s it. Bye.", "Done. Back to your day."]
+    },
+    "comfort": {
+      "tap": "It’s been a sad day",
+      "why": "You said it was a hard day, so we asked first.",
+      "delivery": { "tag": "", "pace": 0.92, "loudness": 0.9 },
+      "openings": ["That sounds like a heavy day. No rush here.", "I’m sorry today was hard. Take your time.", "Some days are just heavy. You don’t have to say more."],
+      "asks": ["I have a chai offer. Want to hear it, or shall I just leave the light on?", "There’s a chai offer, only if you want it. Shall I say it, or stay quiet?"],
+      "closings": ["That’s all. Go gently.", "That’s everything. Take care of yourself."]
+    }
+  }
 }

@@ -9,7 +9,7 @@ const SCENES = ["opening", "gentle", "cheerful", "straight", "comfort", "closed"
 
 export default function ScenePage() {
   const [scene, change] = useScene("opening");
-  const line = campaign.moods[scene]?.opening ?? (scene === "closed" ? campaign.closing : campaign.opening);
+  const line = campaign.moods[scene]?.openings[0] ?? (scene === "closed" ? campaign.goodbye : campaign.question);
   return (
     <main className="stage">
       <Stall scene={scene} name="Asha" />

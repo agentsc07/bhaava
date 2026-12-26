@@ -40,16 +40,20 @@ Guessing gets about 10.
 
 ## Run the ad
 
-One spoken reply changes one ad. Needs Node 20.9 or newer and the same `.env`.
+Needs Node 20.9 or newer and the same `.env`. Clips are not in the repo, so make them first.
 
 ```bash
+python andaaz.py ad      # records and checks every line in web/app/campaign.json
 cd web
 npm install
 npm run build
 npm start
 ```
 
-Open http://localhost:3000 in Chrome. The microphone only works on localhost or HTTPS.
+- http://localhost:3000/demo shows the ad inside three invented apps
+- http://localhost:3000/ad is the ad alone
+
+Change a line in `campaign.json`, then run `python andaaz.py ad gentle-ask-1` to record just that clip. The microphone only works on localhost or HTTPS.
 
 ## Keep private
 

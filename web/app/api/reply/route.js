@@ -1,16 +1,44 @@
 const API = "https://api.sarvam.ai";
-const DEADLINE_MS = 2500; // after this the mood buttons take over
-const MIN_PROBABILITY = 0.7;
-const NO_AD_PROBABILITY = 0.35; // lower on purpose: when a terrible day is likely, sell nothing
+const DEADLINE_MS = 2500; // after this the tappable lines take over
 const MAX_BYTES = 1_000_000;
 
-const MOODS = {
-  happy: "The person is happy, excited, celebrating, or had a good day",
-  normal: "The person is fine, okay, busy, neutral, or just wants the facts",
-  sad: "Mildly low: tired, stressed, a bit sad, or a long or hard day, but nothing terrible",
-  emotional: "The person is nostalgic, sentimental, lonely, or missing home, family or someone",
-  no_ad: "The person says the day is terrible, awful, horrible or the worst, or asks to be left alone or to hear no ad, or mentions a death, illness, hospital, an accident, a breakup, losing a job, crying or despair",
-  unclear: "The reply is empty, off topic, or says nothing about how the person feels",
+const FEELING = {
+  asked: "How’s your day been?",
+  instructions: "How does the person who gave this reply feel?",
+  criteria: {
+    cheerful: "Happy, excited, celebrating, out with friends, or had a good day",
+    straight: "Fine, okay, neutral, busy, in a hurry, or just wants the facts",
+    gentle: "Tired, sleepy, low on energy, stressed by work or traffic, or had a long day, but not sad",
+    comfort: "Sad, low, upset, lonely, missing home or someone, or says the day was bad or terrible, without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
+    grief: "Names a serious loss or crisis: someone died or passed away, someone is ill or in hospital, an accident, a breakup or divorce, or losing a job",
+    no_ads: "Asks to be left alone or left in peace, even if they also say the day was bad, or wants no ad, or tells the ad to stop or go away",
+    danger: "Says they may hurt or kill themselves, do not want to live, or someone is hurting them or they are in danger now",
+    unclear: "Empty, off topic, or says nothing about how the person feels",
+  },
+  decide(p, top) {
+    if (p.danger >= 0.3) return "danger";
+    // Low on purpose: when grief is likely, sell nothing.
+    if (p.grief + p.no_ads + p.danger >= 0.3) return "leave";
+    if (top === "unclear") return null;
+    if (p[top] >= 0.7) return top;
+    // Torn between tired and sad: comfort is the careful choice.
+    return p.gentle + p.comfort >= 0.65 ? "comfort" : null;
+  },
+};
+const PERMISSION = {
+  asked: "Do you want to hear the chai offer, or shall I leave you be?",
+  instructions: "Does the person who gave this reply want to hear the offer?",
+  criteria: {
+    yes: "Clearly wants to hear it: yes, sure, okay, tell me, go on",
+    no: "Does not want it: no, not now, leave me, stop, stay quiet, leave the light on",
+    danger: FEELING.criteria.danger,
+    unclear: "Empty, off topic, or not a clear answer",
+  },
+  decide(p, top) {
+    if (p.danger >= 0.3) return "danger";
+    if (p.yes >= 0.75) return "yes"; // an offer needs a clear yes
+    return top === "no" ? "no" : null;
+  },
 };
 
 async function call(path, init, signal) {
@@ -22,14 +50,22 @@ async function call(path, init, signal) {
   return reply.json();
 }
 
-// Uses the listener's words only. Nothing is stored or logged.
+// The ad calls this when the viewer chooses to talk, so the first reply does not wait for a cold connection.
+export async function GET() {
+  await fetch(`${API}/v2/models`, { signal: AbortSignal.timeout(DEADLINE_MS) }).then((r) => r.arrayBuffer()).catch(() => {});
+  return new Response(null, { status: 204 });
+}
+
+// Uses the viewer's words only, never their tone. Nothing they say is stored, logged or sent back.
 export async function POST(request) {
   const started = Date.now();
-  let heard = "";
+  const answer = (result, reason) => Response.json({ result, reason, ms: Date.now() - started });
   try {
-    const audio = (await request.formData()).get("audio");
+    const sent = await request.formData();
+    const audio = sent.get("audio");
+    const step = sent.get("step") === "permission" ? PERMISSION : FEELING;
     if (!(audio instanceof Blob) || !audio.size || audio.size > MAX_BYTES) {
-      return Response.json({ mood: null, reason: "bad audio" }, { status: 400 });
+      return Response.json({ result: null, reason: "bad audio" }, { status: 400 });
     }
     const signal = AbortSignal.timeout(DEADLINE_MS);
     const type = audio.type.split(";")[0] || "audio/webm";
@@ -38,26 +74,23 @@ export async function POST(request) {
     form.set("model", "saaras:v4");
     form.set("mode", "transcribe");
     form.set("language_code", "unknown");
-    heard = (await call("/speech-to-text", { method: "POST", body: form }, signal)).transcript?.trim() || "";
-    if (!heard) return Response.json({ mood: null, reason: "nothing heard", ms: Date.now() - started });
+    const heard = (await call("/speech-to-text", { method: "POST", body: form }, signal)).transcript?.trim();
+    if (!heard) return answer(null, "nothing heard");
 
     const { answers } = await call("/v2/systemone", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         model: "sarvam-prism",
-        state: { question: "How is your day going?", reply: heard },
-        questions: { mood: { type: "choice", instructions: "How does the person who gave this reply feel?", criteria: MOODS } },
+        state: { question: step.asked, reply: heard },
+        questions: { reply: { type: "choice", instructions: step.instructions, criteria: step.criteria } },
       }),
     }, signal);
-    const { probabilities } = answers.mood;
-    const choice = probabilities.no_ad >= NO_AD_PROBABILITY ? "no_ad" : answers.mood.choice;
-    const probability = probabilities[choice];
-    const sure = choice === "no_ad" || (choice !== "unclear" && probability >= MIN_PROBABILITY);
-    return Response.json({ mood: sure ? choice : null, reason: sure ? "ok" : "unsure", guess: choice, probability, heard, ms: Date.now() - started });
+    const result = step.decide(answers.reply.probabilities, answers.reply.choice);
+    return answer(result, result ? "ok" : "unsure");
   } catch (error) {
-    const reason = error.name === "TimeoutError" ? "too slow" : "failed";
-    if (reason === "failed") console.error("reply:", error.message);
-    return Response.json({ mood: null, reason, heard, ms: Date.now() - started });
+    if (error.name === "TimeoutError") return answer(null, "too slow");
+    console.error("reply:", error.message);
+    return answer(null, "failed");
   }
 }

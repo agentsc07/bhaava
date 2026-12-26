@@ -3,10 +3,13 @@
     python andaaz.py check       one short clip, to prove the key works
     python andaaz.py make en     8 clips, fact-checked, plus out/en/listen.html
     python andaaz.py score en    reads results.en.txt, one listener code per line
+    python andaaz.py ad          the chai stall ad: every line in web/app/campaign.json
+    python andaaz.py ad straight only the clips whose name contains "straight"
 
 Languages: en (English), te (Telugu), hi (Hindi).
 """
 import base64
+import difflib
 import json
 import os
 import random
@@ -66,13 +69,14 @@ def post(path, **kwargs):
     return reply.json()
 
 
-def speak(text, language, speaker=None):
+def speak(text, language, speaker=None, **settings):
     body = {
         "text": text,
         "language_code": language,
         "model": os.environ["SARVAM_TTS_MODEL"],
         "speaker": speaker or os.environ.get("SARVAM_SPEAKER", "roopa_hi_narration"),
         "output_audio_codec": "mp3",
+        **settings,
     }
     data = post("text-to-speech", json=body)
     for warning in data.get("warnings") or []:
@@ -152,6 +156,44 @@ def make(lang):
     print(f"\nDone. Send out/{lang}/listen.html to {LISTENERS} people. Do not tell them what you are testing.")
 
 
+def ad(only=""):
+    """One whole clip per approved line. Offers must carry the locked facts; other lines must be heard as written."""
+    plan = json.loads((ROOT / "web/app/campaign.json").read_text(encoding="utf-8"))
+    out = ROOT / "web/public/clips"
+    out.mkdir(parents=True, exist_ok=True)
+    comfort = plan["moods"]["comfort"]["delivery"]
+    jobs = [("question", plan["question"], {"tag": "", "pace": 1.0}), ("goodbye", plan["goodbye"], comfort)]
+    for mood, m in plan["moods"].items():
+        for kind in ("openings", "asks", "closings"):
+            jobs += [(f"{mood}-{kind[:-1]}-{i}", line, m["delivery"]) for i, line in enumerate(m[kind], 1)]
+        # The facts are always spoken at a normal pace and volume.
+        jobs.append((f"{mood}-offer", plan["offer"], {"tag": m["delivery"]["tag"], "pace": 1.0}))
+
+    def record(job):
+        name, text, delivery = job
+        settings = {k: v for k, v in delivery.items() if k != "tag"}
+        spoken = text.replace("’", "'").replace("Chai Adda", "चाय अड्डा")
+        for take in range(1, MAX_TAKES + 1):
+            audio = speak(delivery["tag"] + spoken, plan["language"], plan["voice"], **settings)
+            heard = hear(audio, plan["language"])
+            if name.endswith("offer"):
+                problem = ", ".join(missing_facts(heard, plan["facts"]))
+            else:
+                same = difflib.SequenceMatcher(None, normalise(text.replace("’", "'")), normalise(heard)).ratio()
+                problem = "" if same >= 0.75 else "wording"
+            if not problem:
+                break
+        (out / f"{name}.mp3").write_bytes(audio)
+        print(f"{name:20} take {take}: {'ok' if not problem else 'CHECK ' + problem} | {heard}")
+        return not problem
+
+    with ThreadPoolExecutor(6) as pool:
+        good = list(pool.map(record, [job for job in jobs if only in job[0]]))
+    print(f"\n{sum(good)} of {len(good)} clips passed.")
+    if not all(good):
+        sys.exit(1)
+
+
 def score(lang):
     key = json.loads((OUT / lang / "key.json").read_text(encoding="utf-8"))
     path = ROOT / f"results.{lang}.txt"
@@ -192,6 +234,9 @@ if __name__ == "__main__":
     if args == ["check"]:
         load_env()
         check()
+    elif args[:1] == ["ad"] and len(args) < 3:
+        load_env()
+        ad(*args[1:])
     elif known and args[0] == "make":
         load_env()
         make(args[1])
