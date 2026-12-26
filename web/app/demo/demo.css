@@ -1,0 +1,145 @@
+/* /demo only. Everything sits under .demo so the ad's and the brand page's styles never meet it. */
+body:has(> .demo) { background:#0d3b38; }
+.demo { --cream:#fff1d8; --lamp:#ffc774; --night:#17151c; --out:cubic-bezier(.16,1,.3,1);
+  max-width:none; margin:0; padding:0; color:var(--cream); background:#0d3b38; font:400 17px/1.5 var(--font-text),sans-serif; color-scheme:light;
+  height:100svh; display:flex; flex-direction:column; overflow:hidden; }
+.demo ::selection { background:var(--lamp); color:var(--night); }
+.demo :is(h1,h2,p,ul) { margin:0; padding:0; } .demo ul { list-style:none; }
+.demo h1 { font:400 34px/1.1 var(--font-display),serif; letter-spacing:0; text-wrap:balance; }
+.demo button { font:inherit; color:inherit; min-height:44px; min-width:44px; padding:0; margin:0; border:0; border-radius:12px; background:none; cursor:pointer; touch-action:manipulation; }
+.demo button:focus-visible, .demo input:focus-visible { outline:3px solid var(--ring,var(--lamp)); outline-offset:2px; }
+.demo button[aria-pressed=true] { font-weight:inherit; }
+.demo .icon { display:block; margin:auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .demo .icon.filled { fill:currentColor; }
+
+/* On a phone the intro is just the switcher; the heading stays for screen readers. */
+.demo .intro { flex:none; padding:max(6px,env(safe-area-inset-top)) 8px 6px; }
+.demo h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.demo :is(.lead,.act,.note) { display:none; }
+.demo .picker { display:flex; gap:4px; }
+.demo .picker button { flex:1; font-size:16px; border-radius:10px; transition:background-color .2s; }
+.demo .picker b { font-weight:600; } .demo .picker span { display:none; }
+.demo .picker button[aria-pressed=true] { background:var(--cream); color:var(--night); }
+.demo .picker .shut { flex:0 0 44px; background:#125c55; }
+.demo .phone { flex:1; min-height:0; }
+.demo .screen { position:relative; width:100%; height:100%; overflow:hidden; background:var(--night); container-type:size; }
+.demo .under { position:absolute; inset:0; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); }
+.demo .status { display:none; }
+
+/* Shared app plumbing. Looks live in each app below. */
+.demo[data-app=music] { --bg:#f0b429; --fg:#231530; --soft:#56310f; --ring:#231530; }
+.demo[data-app=story] { --bg:#0f211e; --fg:#f6ead2; --soft:#9db5aa; --glow:#f5ad5c; }
+.demo[data-app=clips] { --bg:#fff; --fg:#141a33; --soft:#4d5673; --blue:#2440d2; --ring:#2440d2; }
+.demo .intro { --ring:var(--lamp); }
+.demo .app { flex:1; min-height:0; display:flex; flex-direction:column; }
+.demo .app > header { flex:none; display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 20px; color:var(--soft); font-size:15px; }
+.demo .brand { color:var(--fg); }
+.demo .app h2 { text-wrap:balance; }
+.demo .art { flex:1; min-height:0; position:relative; overflow:hidden; }
+.demo :is(.cover,.film) { display:block; width:100%; height:100%; }
+.demo .art > svg { position:absolute; inset:0; }
+.demo .now { flex:none; display:flex; align-items:center; gap:12px; } .demo .now > div { flex:1; min-width:0; }
+.demo .controls { flex:none; display:flex; align-items:center; justify-content:center; }
+.demo .play { flex:none; transition:transform .25s var(--out); } .demo .play:active { transform:scale(.94); }
+.demo .scrub { flex:none; }
+.demo .scrub input { -webkit-appearance:none; appearance:none; display:block; width:100%; height:44px; margin:0; background:none; cursor:pointer; border-radius:8px; }
+.demo .scrub input::-webkit-slider-runnable-track { height:var(--h,6px); border-radius:var(--rad,3px); background:linear-gradient(to right,var(--fill) var(--p),var(--rest) var(--p)); }
+.demo .scrub input::-moz-range-track { height:var(--h,6px); border-radius:var(--rad,3px); background:linear-gradient(to right,var(--fill) var(--p),var(--rest) var(--p)); }
+.demo .scrub input::-webkit-slider-thumb { -webkit-appearance:none; width:var(--th,18px); height:var(--th,18px); margin-top:calc((var(--h,6px) - var(--th,18px)) / 2); border-radius:50%; background:var(--fill); }
+.demo .scrub input::-moz-range-thumb { width:var(--th,18px); height:var(--th,18px); border:0; border-radius:50%; background:var(--fill); }
+.demo .times { display:flex; justify-content:space-between; margin-top:-8px; font-size:14px; line-height:1.3; color:var(--soft); font-variant-numeric:tabular-nums; }
+.demo .slot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:60px; padding:8px 12px 8px 20px; padding-bottom:max(8px,env(safe-area-inset-bottom)); font:600 15px/1.25 var(--font-text),sans-serif; }
+.demo .slot small { display:block; font-weight:400; font-size:13px; }
+.demo .slot p:empty { display:none; }
+.demo .slot button { flex:none; padding:0 16px; font-weight:600; background:var(--act,var(--fg)); color:var(--on,var(--bg)); }
+
+/* Dhunpeti: poster colours, edge-to-edge sleeve, very heavy type */
+.demo .music { font-family:var(--font-music),sans-serif; }
+.demo .music .brand { font-size:23px; font-weight:800; letter-spacing:-.02em; }
+.demo .music .now { padding:18px 12px 0 20px; }
+.demo .music h2 { font-size:36px; line-height:1; font-weight:800; letter-spacing:-.03em; }
+.demo .music .now p { margin-top:4px; font-size:17px; font-weight:500; color:var(--soft); }
+.demo .music .like[aria-pressed=true] { color:#a3123f; }
+.demo .music .scrub { --h:10px; --rad:0; --th:22px; --fill:#231530; --rest:#c98a12; padding:0 20px; }
+.demo .music .controls { gap:26px; padding:2px 0 12px; }
+.demo .music .round { width:52px; height:52px; border-radius:50%; }
+.demo .music .play { width:72px; height:72px; border-radius:50%; background:#231530; color:#f0b429; }
+.demo .music .queue { flex:none; background:#231530; color:#fff1d8; --ring:#ffc774; padding:6px 8px 0; }
+.demo .queue button { display:flex; align-items:center; gap:12px; width:100%; padding:6px 12px; text-align:left; } .demo .queue button:hover { background:#37254a; }
+.demo .queue .cover { width:44px; height:44px; flex:none; } .demo .queue span { flex:1; min-width:0; line-height:1.2; }
+.demo .queue b { display:block; font-size:17px; font-weight:600; } .demo .queue small { font-size:14px; color:#cdbccb; font-variant-numeric:tabular-nums; }
+.demo .music .slot { background:#231530; color:#fff1d8; --act:#f0b429; --on:#231530; --ring:#fff1d8; }
+
+/* Lalten: the words are the picture; the line being read is lit */
+.demo .story { font-family:var(--font-story),serif; }
+.demo .story .brand { font-size:24px; font-weight:700; color:var(--glow); }
+.demo .speed { padding:0 14px !important; font:600 15px/1 var(--font-text),sans-serif !important; background:#1c3a34 !important; color:var(--fg) !important; }
+.demo .story h2 { flex:none; padding:4px 20px 0; font-size:25px; line-height:1.2; font-weight:700; }
+.demo .lane { flex:none; display:flex; gap:10px; padding:16px 20px 0; border-bottom:4px solid #29504a; }
+.demo .lane button { flex:1; height:74px; border-radius:40px 40px 0 0; background:#1a3631; color:var(--soft); display:flex; align-items:flex-end; justify-content:center; padding-bottom:10px; font-size:19px; line-height:1; transition:background-color .5s,color .5s; }
+.demo .lane button:hover { background:#23463f; } .demo .lane button[aria-pressed=true] { background:var(--glow); color:#2a1606; font-weight:700; }
+.demo .chapter { flex:none; padding:12px 20px 0; font-family:var(--font-text),sans-serif; font-size:16px; color:var(--soft); }
+.demo .page { flex:1; min-height:0; overflow:hidden; padding:14px 20px 0; mask-image:linear-gradient(#000 calc(100% - 36px),transparent); }
+.demo .page p { font-size:20px; line-height:1.4; margin-bottom:12px; color:#8ba399; transition:color .7s; text-wrap:pretty; } .demo .page p.lit { color:#ffe2b0; }
+.demo .story .scrub { --fill:#f5ad5c; --rest:#2f5850; --h:4px; --th:16px; padding:0 20px; } .demo .story .times { font-family:var(--font-text),sans-serif; }
+.demo .story .controls { gap:30px; padding:4px 0 14px; }
+.demo .story .play { width:64px; height:64px; border-radius:32px 32px 8px 8px; background:var(--fg); color:#0f211e; }
+.demo .jump { width:60px; height:56px; font:600 14px/1.1 var(--font-text),sans-serif !important; }
+.demo .story .slot { background:#1a3631; --act:#f6ead2; --on:#0f211e; }
+
+/* Palchhin: the film owns the screen, everything else is one white panel */
+.demo .clips { font-family:var(--font-clips),sans-serif; }
+.demo .clips .brand { font-size:25px; font-weight:800; color:var(--blue); letter-spacing:-.02em; }
+.demo .clips .art { margin:0 8px; border-radius:16px; }
+.demo .turn { position:absolute; right:12px; bottom:12px; display:grid; gap:8px; } .demo .turn button { width:48px; height:48px; border-radius:50%; background:#fff; color:#141a33; } .demo .turn button:hover { background:#dfe5ff; }
+.demo .soft { transition:stroke-dashoffset .25s linear,opacity .3s; }
+.demo .kite { transform:translate(var(--x),var(--y)) rotate(var(--r)); transition:transform .25s linear; }
+.demo .block { transform:translate(var(--x),var(--y)); transition:transform .4s var(--out); }
+.demo .clips .scrub { --fill:#2440d2; --rest:#cfd6f5; --th:16px; padding:0 20px; }
+.demo .clips .now { padding:8px 12px 12px 20px; } .demo .clips h2 { font-size:20px; line-height:1.2; font-weight:700; } .demo .clips .now p { font-size:16px; line-height:1.3; color:var(--soft); }
+.demo .clips .play { width:52px; height:52px; border-radius:50%; background:var(--blue); color:#fff; }
+.demo .clips .like[aria-pressed=true] { color:#c81e4a; }
+.demo .clips .slot { background:#e7ebff; --act:#2440d2; --on:#fff; }
+
+/* The ad break. Each app gives way in its own manner: from the sleeve, from the lit page, or as the next video. */
+.demo .break { position:absolute; inset:0; background:var(--night); }
+.demo .break p { position:absolute; inset:0; display:grid; place-items:center; color:var(--cream); }
+.demo iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+.demo[data-app=music] .break { animation:sleeve .7s var(--out); } .demo[data-app=story] .break { animation:lamp .9s var(--out); } .demo[data-app=clips] .break { animation:swipe .6s var(--out); }
+.demo[data-app=clips][data-phase=ad] .under { transform:translateY(-100%); transition:transform .6s var(--out); }
+.demo[data-app=clips][data-phase=leaving] .under { transform:none; transition:transform .52s var(--out); }
+.demo[data-phase=leaving] .break { animation-duration:.52s; animation-direction:reverse; animation-fill-mode:forwards; animation-timing-function:cubic-bezier(.7,0,.84,0); }
+.demo[data-app=music][data-phase=leaving] .break { animation-name:sleeve-out; animation-direction:normal; animation-timing-function:var(--out); }
+.demo[data-app=story][data-phase=leaving] .break { animation-name:lamp-out; animation-direction:normal; animation-timing-function:var(--out); }
+.demo[data-app=clips][data-phase=leaving] .break { animation-name:swipe-out; animation-direction:normal; animation-timing-function:var(--out); }
+@keyframes sleeve { from { clip-path:inset(12% 0 48% 0); } to { clip-path:inset(0); } } @keyframes sleeve-out { from { clip-path:inset(0); } to { clip-path:inset(12% 0 88% 0); } }
+@keyframes lamp { from { clip-path:circle(0 at 50% 45%); } to { clip-path:circle(75% at 50% 45%); } } @keyframes lamp-out { from { clip-path:circle(75% at 50% 45%); } to { clip-path:circle(0 at 50% 45%); } }
+@keyframes swipe { from { transform:translateY(100%); } } @keyframes swipe-out { to { transform:translateY(100%); } }
+
+/* Short screens lose the second song and some air, never a control. */
+@container (max-height:700px) {
+  .demo .queue li + li { display:none; } .demo .music h2 { font-size:30px; } .demo .music .now { padding-top:12px; } .demo .music .play { width:60px; height:60px; }
+  .demo .lane button { height:52px; } .demo .story h2 { font-size:22px; } .demo .page p { font-size:18px; }
+}
+
+@media (min-width:860px) {
+  .demo { min-height:560px; display:grid; grid-template-columns:minmax(0,560px) auto; justify-content:center; align-items:center; gap:clamp(48px,9vw,150px); padding:0 48px; }
+  .demo .intro { padding:0; }
+  .demo h1 { position:static; width:auto; height:auto; overflow:visible; clip-path:none; font-size:clamp(38px,4.3vw,64px); line-height:1.08; }
+  .demo .lead { display:block; margin-top:20px; font-size:20px; max-width:30em; text-wrap:pretty; }
+  .demo .picker { flex-direction:column; gap:0; margin-top:36px; border-top:1px solid #3b6b66; }
+  .demo .picker button { flex:none; display:flex; justify-content:space-between; align-items:center; min-height:56px; padding:0 18px; border-radius:0; border-bottom:1px solid #3b6b66; font-size:17px; }
+  .demo .picker b { font-size:20px; } .demo .picker span { display:inline; }
+  .demo .picker button:hover:not([aria-pressed=true]) { background:#125049; } .demo .picker .shut { display:none; }
+  .demo .act { display:block; margin-top:24px; min-height:56px; min-width:236px; padding:0 26px; font-size:18px; font-weight:600; background:var(--lamp); color:var(--night); transition:background-color .2s; } .demo .act:hover { background:#ffd99c; }
+  .demo .note { display:block; margin-top:20px; font-size:15px; color:#bcd3cb; max-width:34em; text-wrap:balance; }
+  /* 390 x 844 plus the bezel, scaled to the window height */
+  .demo .phone { --s:min(1,tan(atan2(100svh - 48px,868px))); width:calc(414px * var(--s)); height:calc(868px * var(--s)); }
+  .demo .screen { width:414px; height:868px; border:12px solid #0b0a0e; border-radius:54px; transform:scale(var(--s)); transform-origin:0 0; box-shadow:0 30px 60px -20px #03201ecc; }
+  .demo .status { flex:none; display:flex; justify-content:space-between; align-items:center; height:42px; padding:6px 28px 0; font-size:15px; font-weight:600; }
+  .demo .slot { min-height:56px; padding:8px 20px 14px; justify-content:center; } .demo .slot :is(button,small) { display:none; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .demo *, .demo[data-phase] .break, .demo[data-app=clips] .under { animation:none !important; transition:none !important; }
+  .demo .kite { transform:none; }
+}
