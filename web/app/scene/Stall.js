@@ -1,15 +1,17 @@
 // One stall engine, one camera shot. `scene` picks the state; scene.css moves the lights, weather and objects.
-// `look` swaps the parts (Looks.js) and colours, `keeper` who stands inside. With `product` the shop sells that one thing.
+// `look` names the pieces (pieces.js, drawn in Looks.js), `keeper` who stands inside, `brand` the strip under the sign. With `product` the shop sells that one thing.
 // Drawn on a 390 x 844 phone frame. The street runs past it, so wider and taller screens see more, never a cut.
 
+import { useEffect, useRef, useState } from "react";
 import campaign from "../campaign.json";
 import Keeper from "./Keeper";
 import PriceBoard from "./PriceBoard";
-import Sign from "./Sign";
+import Sign, { Strip } from "./Sign";
 import { GoodsShape, isHot } from "./Goods";
 import { LOOKS } from "./Looks";
+import { BUILD, SLOTS, piecesOf } from "./pieces";
 import { Thing, placeOf } from "./ThingShapes";
-import { letters, useLeaving } from "./fit";
+import { letters, useLeaving, useRuler, wrapTo } from "./fit";
 
 // `line` is the approved cup line for what the viewer mentioned, if any.
 // A Hindi full stop after a name in English letters looks like an extra letter, so it is left out there.
@@ -31,6 +33,43 @@ function wrap(text, lang, max = 11) {
   }
   return lines;
 }
+
+// The shop's name on a bag, box or pot: as large as it can be on as few lines as that takes. Long words change to the narrower plain letters.
+const LEAD = { en: 1.06, hi: 1.26, te: 1.3 };
+function NameOn({ text, lang, room, plain = false }) {
+  const [x, y, w, h] = room, at = useRef(null), measure = useRuler(at, text), wide = plain ? w * 0.95 : w;
+  let size = 19, lines = [];
+  do lines = wrapTo(text, size -= 0.5, wide, measure); while (size > 6 && (lines.length * size * LEAD[lang] > h || lines.some((line) => measure(line, size) > wide)));
+  return (
+    <g ref={at} className={plain ? "plain" : undefined}>
+      {size < 11 && !plain ? <NameOn text={text} lang={lang} room={room} plain /> : (
+        <text key={text} className="cup-text" x={x} textAnchor="middle" fontSize={size}>
+          {lines.map((line, i) => <tspan key={i} x={x} y={y + (i - (lines.length - 1) / 2) * size * LEAD[lang] + size * 0.32}>{line}</tspan>)}
+        </text>
+      )}
+    </g>
+  );
+}
+
+// While a shop is being made, a piece that joins or is swapped lands. Everywhere else it is simply there.
+function Placed({ slot, lands, children }) {
+  const [landing] = useState(lands);
+  return <g className={landing ? `placed ${slot}` : undefined}>{children}</g>;
+}
+
+// Where each part can be tapped, on the 390 x 844 frame: [x, y, width, height]. Later ones lie on top.
+const TOUCH = {
+  colours: [24, 380, 250, 178], roof: [-2, 324, 304, 60], shelf: [20, 385, 258, 62], front: [8, 577, 282, 129], making: [107, 486, 76, 89], serving: [6, 500, 99, 75], vessel: [184, 446, 100, 129],
+};
+const Picks = ({ lang, picked, onPick, label }) => (
+  <div className="layer picks">
+    {BUILD.map((slot) => {
+      const [x, y, w, h] = TOUCH[slot];
+      return <button key={slot} type="button" className="pick" aria-pressed={picked === slot} aria-label={label?.(slot) ?? SLOTS[slot].name[lang]} style={{ "--x": x, "--y": y, "--w": w, "--h": h }} onClick={() => onPick(slot)} />;
+    })}
+  </div>
+);
+const BESIDE = [26, 46, 66, 86]; // where small servings stand, left of whatever is being made
 
 // [x, width, height, windows lit]
 const HOUSES = [
@@ -67,9 +106,15 @@ function Served({ icon, how = "" }) {
   );
 }
 
-export default function Stall({ scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "", look = "tea", keeper = "woman", signText, product, thing = null }) {
+export default function Stall({ scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "", look = "tea", keeper = "woman", signText, product, thing = null, brand, built, onPick, picked, pickLabel }) {
   const words = campaign.languages[lang], english = campaign.languages.en;
-  const parts = LOOKS[look] ?? LOOKS.tea;
+  const pieces = piecesOf(look), making = Boolean(built || onPick), here = useRef(false);
+  useEffect(() => { here.current = true; }, []);
+  const part = (slot) => (!built || built.includes(slot) ? LOOKS[slot][pieces[slot]] : null);
+  const place = (slot, drawing) => drawing && <Placed key={making ? pieces[slot] : slot} slot={slot} lands={making && here.current}>{drawing}</Placed>;
+  const roof = part("roof"), shelf = part("shelf"), front = part("front"), work = part("making"), serving = part("serving"), vessel = part("vessel");
+  const eaves = roof ? 340 : 326; // with no roof yet, the wall and posts reach up to the sign
+  const sign = signText ?? words.sign;
   const shop = product !== undefined; // left out, this is the chai ad with its own board and offer
   const selling = scene === "closed" ? null : product ?? null;
   const lines = wrap(shop ? cupLine(scene, name, cup, words.cup).replace(/(\d) /g, "$1\u00a0") : cupLine(scene, name, cup, words.cup), lang, selling ? 8 : 11);
@@ -83,8 +128,8 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
   );
 
   return (
-    <div className="stall" data-look={look in LOOKS ? look : "tea"} data-scene={scene} data-offer={offer && !shop} data-product={shop ? Boolean(selling) : undefined} data-spot={spot || undefined} data-turn={turning} data-lang={lang} aria-hidden="true">
-    <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
+    <div className="stall" data-colours={built && !built.includes("colours") ? "bare" : pieces.colours} data-making={making || undefined} data-scene={scene} data-offer={offer && !shop} data-product={shop ? Boolean(selling) : undefined} data-spot={spot || undefined} data-turn={turning} data-lang={lang} aria-hidden={onPick ? undefined : "true"}>
+    <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
         <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#16263a" /><stop offset=".5" stopColor="#2f3f58" />
@@ -100,7 +145,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
         <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a3437" /><stop offset=".45" stopColor="#231d25" /><stop offset="1" stopColor="#17151c" /></linearGradient>
         <linearGradient id="clay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a5512f" /><stop offset=".3" stopColor="#cf7448" /><stop offset="1" stopColor="#8f4328" /></linearGradient>
         <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#a4adb1" /><stop offset=".25" stopColor="#edf1f1" /><stop offset=".7" stopColor="#c9d0d2" /><stop offset="1" stopColor="#8b959a" /></linearGradient>
-        <clipPath id="opening"><rect x="24" y="366" width="250" height="196" /></clipPath>
+        <clipPath id="opening"><rect x="24" y={roof ? 366 : 326} width="250" height={roof ? 196 : 236} /></clipPath>
       </defs>
 
       <rect className="sky" x="-1000" y="-700" width="2400" height="1410" fill="url(#dusk)" />
@@ -111,19 +156,19 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       {arriving(["sky"])}
     </svg>
     <div className="rain far" />
-    <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet">
+    <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <rect x="-1000" y="700" width="2400" height="900" fill="url(#ground)" />
       <ellipse className="pool" cx="150" cy="716" rx="230" ry="26" fill="url(#glow)" />
 
       {arriving(["street"])}
 
       {/* Inside the stall */}
-      <rect className="wall" x="20" y="340" width="258" height="230" />
-      <g className="shelf">{parts.shelf}</g>
+      <rect className="wall" x="20" y={eaves} width="258" height={570 - eaves} />
+      <g className="shelf">{place("shelf", shelf)}</g>
       <circle className="lampglow inside" cx="150" cy="450" r="170" fill="url(#glow)" clipPath="url(#opening)" />
 
-      <Keeper who={keeper} tool={parts.tool} cap={<g className="head">{arriving(["head"])}</g>} />
-      {parts.set && <g className="signature">{parts.set}</g>}
+      <Keeper who={keeper} tool={place("making", work?.tool)} cap={<g className="head">{arriving(["head"])}</g>} />
+      {work?.set && place("making", <g className="signature">{work.set}</g>)}
       <rect className="dark" x="20" y="340" width="258" height="230" />
 
       <g clipPath="url(#opening)">
@@ -135,19 +180,15 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       </g>
 
       {/* Counter, posts and awning */}
-      <path className="post" d="M16 340h9v364h-9zM273 340h9v364h-9z" />
-      <path className="counter" d="M10 574h278v128H10z" />
-      {parts.front}
+      <path className="post" d={`M16 ${eaves}h9V704h-9zM273 ${eaves}h9V704h-9z`} />
+      {!(front && pieces.front === "cart") && <path className="counter" d="M10 574h278v128H10z" />}
+      {place("front", front)}
       <path className="top" d="M4 558h290v17H4z" />
-      <g className="awning">
-        {Array.from({ length: 9 }, (_, i) => {
-          const a = 14 + i * 29.8, b = -4 + i * 33.8;
-          return <path key={i} className={i % 2 ? "pale" : ""} d={`M${a} 326h29.8L${b + 33.8} 366c0 14-33.8 14-33.8 0z`} />;
-        })}
-      </g>
+      {place("roof", roof)}
       <rect className="sign" x="12" y="262" width="272" height="64" rx="4" />
       <rect className="sign-line" x="18" y="268" width="260" height="52" rx="2" />
-      <Sign lang={lang} text={signText ?? words.sign} quiet={scene === "closed"} />
+      <Sign lang={lang} text={sign} quiet={scene === "closed"} />
+      {brand && <Strip text={brand} />}
 
       {/* The lamp that never goes out */}
       <path className="cord" d="M150 372v24" />
@@ -162,16 +203,26 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
         </g>
       ))}
 
-      {parts.serving.at.map((x, i) => <g key={x} transform={`translate(${x} 0)`}><g className={x > 100 ? "glass far" : "glass"} style={{ "--i": i }}>{parts.serving.draw}</g></g>)}
+      {place("serving", serving && ((pieces.making === "kettle" && work && !making && serving.at) || BESIDE).map((x, i) => (
+        <g key={x} transform={`translate(${x} 0)`}><g className={x > 100 ? "glass far" : "glass"} style={{ "--i": i }}>{typeof serving.draw === "function" ? serving.draw(i) : serving.draw}</g></g>
+      )))}
 
-      <g className="steam over">
-        <path d="M214 464c-9-13 8-20 0-34s7-20 1-32" /><path d="M231 462c-10-15 9-24 0-40s8-22 1-38" /><path d="M248 464c-9-13 8-20 0-34s7-20 1-32" />
-      </g>
+      {vessel?.hot && (
+        <g className="steam over">
+          <path d="M214 464c-9-13 8-20 0-34s7-20 1-32" /><path d="M231 462c-10-15 9-24 0-40s8-22 1-38" /><path d="M248 464c-9-13 8-20 0-34s7-20 1-32" />
+        </g>
+      )}
       <g className="cup">
-        {parts.vessel}
-        <text key={lines.join()} className="cup-text" x="231" textAnchor="middle" fontSize={size}>
-          {lines.map((line, i) => <tspan key={i} x="231" y={526 + (i - (lines.length - 1) / 2) * size * 1.08 + size * 0.32}>{line.replace("\u00a0", " ")}</tspan>)}
-        </text>
+        {place("vessel", vessel && (
+          <g style={{ "--written": vessel.ink }}>
+            {vessel.draw}
+            {vessel.room ? sign && <NameOn text={sign} lang={lang} room={vessel.room} /> : (
+              <text key={lines.join()} className="cup-text" x="231" textAnchor="middle" fontSize={size}>
+                {lines.map((line, i) => <tspan key={i} x="231" y={526 + (i - (lines.length - 1) / 2) * size * 1.08 + size * 0.32}>{line.replace("\u00a0", " ")}</tspan>)}
+              </text>
+            )}
+          </g>
+        ))}
       </g>
 
       {/* Your place */}
@@ -204,6 +255,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       )}
     </svg>
     <div className="rain near" />
+    {onPick && <Picks lang={lang} picked={picked} onPick={onPick} label={pickLabel} />}
     </div>
   );
 }

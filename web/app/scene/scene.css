@@ -3,12 +3,17 @@
   --cloth:#b5382f; --cloth-pale:#f3dcb2; --paint:#125049; --paint-dark:#0d3b38; --timber:#5b3428;
   position:fixed; inset:0; max-width:none; margin:0; padding:0; overflow:hidden; background:#17151c; color:var(--cream); font-family:var(--font-text),var(--font-telugu-text),sans-serif; }
 .stage ::selection { background:var(--lamp); color:var(--ink); }
-/* The four looks. A stall also works outside .stage, such as in the console, so it brings its own colours. */
+/* The palettes. A stall also works outside .stage, such as in the console, so it brings its own colours. */
 .stall { --ink:#17151c; --cream:#fff1d8; --lamp:#ffc774; --ease:cubic-bezier(.16,1,.3,1); --level:0; font-family:var(--font-display),var(--font-telugu),serif;
-  --cloth:#b5382f; --cloth-pale:#f3dcb2; --paint:#125049; --paint-dark:#0d3b38; --timber:#5b3428; --wall:#6b3a2c; --written:#fff1d8; --blouse:#7c2636; --sari:#1f7a74; }
-.stall[data-look=restaurant] { --cloth:#1f6277; --paint:#96482a; --paint-dark:#6d2f1c; --timber:#4d3325; --wall:#75522f; --written:#2f2a2c; --blouse:#a34a1f; --sari:#b8862b; }
-.stall[data-look=grocery] { --cloth:#2f7343; --cloth-pale:#fbe7b5; --paint:#b87a26; --paint-dark:#7d4c16; --timber:#54341f; --wall:#5f4a30; --written:#4a2a17; --blouse:#8c2f4e; --sari:#3d6db0; }
-.stall[data-look=sweets] { --cloth:#a02a5c; --cloth-pale:#fbdcc4; --paint:#6a2350; --paint-dark:#4a1839; --timber:#6b3a2a; --wall:#7b3a45; --written:#6a1f45; --blouse:#256b62; --sari:#c9772b; }
+  --cloth:#b5382f; --cloth-pale:#f3dcb2; --paint:#125049; --paint-dark:#0d3b38; --timber:#5b3428; --wall:#6b3a2c; --blouse:#7c2636; --sari:#1f7a74; }
+.stall[data-colours=blue_clay] { --cloth:#1f6277; --paint:#96482a; --paint-dark:#6d2f1c; --timber:#4d3325; --wall:#75522f; --blouse:#a34a1f; --sari:#b8862b; }
+.stall[data-colours=green_mustard] { --cloth:#2f7343; --cloth-pale:#fbe7b5; --paint:#b87a26; --paint-dark:#7d4c16; --timber:#54341f; --wall:#5f4a30; --blouse:#8c2f4e; --sari:#3d6db0; }
+.stall[data-colours=pink_plum] { --cloth:#a02a5c; --cloth-pale:#fbdcc4; --paint:#6a2350; --paint-dark:#4a1839; --timber:#6b3a2a; --wall:#7b3a45; --blouse:#256b62; --sari:#c9772b; }
+.stall[data-colours=orange_lime] { --cloth:#ae4508; --cloth-pale:#fbe9b4; --paint:#7d9a2c; --paint-dark:#4f661b; --timber:#5e3a20; --wall:#55562f; --blouse:#3f6b2f; --sari:#d9702a; }
+.stall[data-colours=cream_brown] { --cloth:#74442a; --cloth-pale:#fbefd6; --paint:#cdb283; --paint-dark:#9c784b; --timber:#6b452b; --wall:#806044; --blouse:#6d3b2a; --sari:#c79a5a; }
+.stall[data-colours=sky_yellow] { --cloth:#17688d; --cloth-pale:#ffd860; --paint:#4ba3bf; --paint-dark:#27718c; --timber:#5a3b28; --wall:#86652c; --blouse:#b0432f; --sari:#2f8fb0; }
+/* Not painted yet */
+.stall[data-colours=bare] { --cloth:#5d4a3e; --cloth-pale:#d8c6a8; --paint:#75604f; --paint-dark:#58463a; --timber:#4f3c31; --wall:#4a3b34; --blouse:#54403a; --sari:#7d6a5c; }
 .stall, .layer { position:absolute; inset:0; width:100%; height:100%; } .layer { overflow:visible; } .stall .layer { transition:none; }
 .stall * { transition:opacity 1.1s var(--ease), transform 1.3s var(--ease); }
 
@@ -33,8 +38,9 @@
 .dark { fill:#120f17; }
 .shutter { fill:#66727a; } .shutter path { stroke:#4b565e; stroke-width:2; } .shutter-bar { fill:#39434a; }
 .post { fill:#2e1c1a; } .counter { fill:var(--paint-dark); } .panel { fill:var(--paint); } .top { fill:var(--timber); }
-.awning path { fill:var(--cloth); } .awning .pale { fill:var(--cloth-pale); }
+.awning path, .cloth { fill:var(--cloth); } .awning .pale, .trim { fill:var(--cloth-pale); }
 .sign { fill:#e2a53c; } .sign-line { fill:var(--cloth); }
+.strip-board { fill:#f3c565; } .strip-line { stroke:#9c6a1c; stroke-width:1.200; } .strip-shade { fill:#17151c; opacity:.3; } .strip text { fill:#2b1712; font-family:var(--font-text),var(--font-telugu-text),sans-serif; font-weight:600; letter-spacing:.02em; }
 .sign-name text { fill:#ffe9bd; transform-box:fill-box; transform-origin:50% 55%; }
 .sign-name .flip-out { animation:flipout .17s ease-in var(--d) both; } .sign-name .flip-in { animation:flipin .42s cubic-bezier(.2,1.5,.4,1) calc(var(--d) + .17s) both; }
 .sign-name .sign-quiet { animation:write 1.6s linear; }
@@ -47,7 +53,7 @@
 .steam path:nth-child(2) { animation-delay:-1.3s; } .steam path:nth-child(3) { animation-delay:-2.4s; }
 .steam { opacity:calc(.55 + .45 * var(--level)); }
 @keyframes rise { 0% { opacity:0; transform:translateY(12px); } 35% { opacity:.5; } 100% { opacity:0; transform:translateY(-20px); } }
-.cup-body { fill:url(#clay); } .cup-rim { fill:#dd8a5c; } .cup-band { stroke:#f6ddb0; stroke-width:2; opacity:.75; } .cup-text { fill:var(--written); animation:write .9s var(--ease); }
+.cup-body { fill:url(#clay); } .cup-rim { fill:#dd8a5c; } .cup-band { stroke:#f6ddb0; stroke-width:2; opacity:.75; } .cup-text { fill:var(--written); animation:write .9s var(--ease); } .plain { font-family:var(--font-text),var(--font-telugu-text),sans-serif; font-weight:600; }
 @keyframes write { from { opacity:0; } }
 .stool { fill:#7b4631; transform:translateX(-120px); }
 .umbrella .stick { fill:#241c22; } .canopy { fill:#2f7f78; transform-box:view-box; transform-origin:354px 470px; transform:scale(.12,1); } .rib { fill:none; stroke:#205d59; stroke-width:1.6; }
@@ -76,7 +82,7 @@
 .signature { transform-box:fill-box; transform-origin:50% 100%; } [data-product=true] :is(.signature,.glass.far) { opacity:0; transform:translateX(-14px) scale(.9); transition-duration:.35s; }
 .cup { transform-box:view-box; transform-origin:231px 562px; } [data-product=true] .cup { transform:translateX(-6px) scale(.8); } [data-product=true] .steam.over { opacity:0; }
 [data-product=true] .umbrella { transform:translateY(42px); }
-:is([data-look=grocery],[data-look=sweets]) .steam.over { display:none; } .caselight { opacity:.34; } [data-scene=closed] .caselight { opacity:.06; }
+.caselight { opacity:.34; } [data-scene=closed] .caselight { opacity:.06; }
 
 /* Small things arrive in a handful of ways */
 .thing.pass { animation:pass 2.6s cubic-bezier(.2,.7,.2,1) backwards; } .thing.roll { animation:roll 1.5s var(--ease) backwards; } .thing.walk { animation:walk 1.4s ease-out backwards; } .thing.rise { animation:up 1.4s var(--ease) backwards; } .thing.stay { animation:none; } .stall .thing.leaving { animation:write .35s linear reverse both; }
@@ -125,6 +131,15 @@
 [data-scene=closed] .lampglow.inside { opacity:0; transition:opacity 1.2s linear 3s; } [data-scene=closed] .dark { opacity:.86; transition:opacity 1.6s linear 3s; }
 [data-scene=closed] .shutter { transform:translateY(98px); transition:transform 2s cubic-bezier(.3,.1,.2,1) 3.5s; } [data-scene=closed] .lamp { opacity:.95; }
 [data-scene=closed] .cup-text { opacity:0; }
+
+/* While a shop is being made: paint soaks in, pieces land, and the small servings stay in view */
+.stall[data-making] .glass { opacity:1; transform:none; } .stall[data-making] :is(.wall,.counter,.panel,.top,.sign-line,.cloth,.trim,.awning path,.blouse,.sari) { transition:fill .7s var(--ease); }
+.placed { transform-box:fill-box; transform-origin:50% 100%; animation:land .6s cubic-bezier(.2,.9,.3,1) backwards; } .placed.roof { animation-name:lower; } .placed.front { animation-name:push; }
+@keyframes lower { from { opacity:0; transform:translateY(-34px); } 60% { opacity:1; transform:translateY(3px); } to { transform:none; } } @keyframes push { from { opacity:0; transform:translateX(56px); } 40% { opacity:1; } 75% { transform:translateX(-3px); } to { transform:none; } }
+/* Each part of the picture is a button over it. --u is one unit of the drawing */
+.stall .picks { --u:min(100cqw / 390,100cqh / 844); pointer-events:none; }
+.stall .picks .pick { position:absolute; left:calc(50% + (var(--x) - 195) * var(--u)); bottom:calc((844 - var(--y) - var(--h)) * var(--u)); width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u)); min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:12px; background:none; box-shadow:none; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+.stall .picks .pick:hover { background:none; box-shadow:0 0 0 2px #fff1d8a0; } .stall .picks .pick[aria-pressed=true] { box-shadow:0 0 0 3px var(--lamp),0 0 0 6px #17151c,inset 0 0 0 2px #17151c; z-index:1; } .stall .picks .pick:focus-visible { outline:3px solid #fff; outline-offset:3px; z-index:2; }
 
 /* The switch: nothing but rain, the owner looks up, then the sign turns */
 .stall[data-turn=rain] .hush { opacity:.72; transition:opacity .3s linear; } .stall[data-turn=rain] :is(.lampglow,.window,.bulb-on) { opacity:.16; transition:opacity .3s linear; } .stall[data-turn=rain] .steam { opacity:0; }
