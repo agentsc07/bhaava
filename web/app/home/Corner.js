@@ -37,7 +37,7 @@ export default function Corner({ hour }) {
   return (
     <div className="corner"><div className="pane">
       {on ? <iframe key={runs} ref={frame} src={`/ask?site=music&turn=1&hour=${hour}&slot=${time === "night" ? "night" : "day"}`} title="A shopkeeper who asks how you are. You can answer." allow="microphone; autoplay; geolocation" />
-        : <div className="stage"><Resting shut={shut} time={time} /><p className="rest">{shut ? "No shop is open right now." : "Come by any time."} <button onClick={again}>{shut ? "Try again" : "Ask me again"}</button></p></div>}
+        : <div className="stage"><Resting shut={shut} time={time} /><p className="rest">{shut ? "No shop is open right now." : "Come by any time."} <button onClick={again}>{shut ? "Try again" : "Talk again"}</button></p></div>}
     </div></div>
   );
 }

@@ -17,6 +17,9 @@
 .ask .links:has(> span:empty) { flex:0 1 auto; margin-left:auto; } .ask .links span:empty { flex:0 0 0; margin-right:-14px; }
 .ask .links span:not(:empty) { flex:1; font-weight:600; } .ask .links button { flex:none; min-height:46px; padding:4px 0; background:none; color:inherit; font-size:16px; font-weight:400; text-decoration:underline; text-underline-offset:3px; } .ask .links button:hover { background:none; text-decoration-thickness:2px; }
 .yesno { flex:1 1 100%; display:flex; gap:8px; }
+/* Nothing clearly fits: three things that are on sale here. And after a silence, one large way back in */
+.shelf { flex:1 1 100%; display:grid; gap:8px; } .ask .answers .shelf button { display:grid; grid-template-columns:1fr auto; gap:0 12px; align-items:center; min-height:56px; padding:8px 16px; border-radius:12px; background:var(--cream); color:var(--dark); text-align:left; font-size:17px; line-height:1.3; } .shelf b { font-weight:600; } .shelf span { grid-row:2; font-size:14px; } .shelf i { grid-area:1/2/3/3; font-style:normal; font-weight:700; font-size:20px; }
+.ask .answers .resume { flex:1 1 100%; min-height:56px; border-radius:12px; background:var(--accent); color:var(--on-accent); font-size:18px; }
 .choices { flex:1 1 100%; display:grid; gap:8px; }
 .ask .place { display:flex; gap:8px; } .ask .place select { flex:1 1 60%; min-width:0; min-height:52px; padding:0 14px; border:0; border-radius:12px; background:var(--cream); color:var(--dark); font:inherit; font-size:16px; } .ask .answers .place button { flex:0 1 40%; }
 .ask .tongues { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--bar); } .ask .answers .tongues button { flex:1; min-height:44px; padding:0 4px; border-radius:10px; background:none; color:var(--ink); font-size:16px; } .ask .answers .tongues button[aria-pressed=true] { background:var(--ink); color:var(--sky-1); }

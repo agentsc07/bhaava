@@ -16,8 +16,8 @@ import { door } from "../../access";
 import { fromSpeech, mixed } from "../language";
 import { sky, talk } from "../live";
 import { LANGS, PLACES } from "../places";
-import { dressFor } from "../../../lib/style.js";
-import { streetOf } from "../../scene/worlds.js";
+import { face } from "../../../lib/face.js";
+import { SAMPLE } from "../../../lib/street.js";
 import { call, seal, unseal } from "../sarvam";
 
 export const maxDuration = 15;
@@ -32,9 +32,15 @@ async function transcribe(audio, signal) {
   spend("ad", "listen", (audio.size * 8) / 32_000).catch(() => {}); // replies are recorded at about 32 kbit/s
   return { heard: heard.transcript?.trim(), spokenIn: heard.transcript ? fromSpeech(heard) : null };
 }
-// A delivery app has no counter to stand at: it comes to the door.
-const placeFor = (look) => (look?.front === "scooter" || look === "delivery" ? "doorstep" : "stall");
-const face = (data, shop, plan) => { const dress = dressFor(plan, shop); return { id: shop.id, name: shop.name, look: shop.look, keeper: shop.keeper, street: streetOf(shop.area, shop.street), place: placeFor(dress.look ?? shop.look), brand: data.brands.find((b) => b.id === shop.brand)?.name, ...dress }; };
+// When nothing clearly fits, nothing is pushed: a few things that are really on sale nearby are shown, each from another shop where there is one, and the person may tap one.
+const SHELF = 3;
+function shelfOf(data, list, { lang, mood, scores = {}, seen = [], allergic = false }) {
+  const might = (c) => scores[c.product.id] ?? 0, luck = new Map(), any = (c) => { if (!luck.has(c)) luck.set(c, Math.random()); return luck.get(c); };
+  // Someone with an allergy is only shown what was judged with their words in mind.
+  const left = offersIn(data, list, lang, mood).filter((c) => !seen.includes(c.product.id) && (!allergic || might(c) >= 0.05)).sort((a, b) => (might(b) >= 0.05 ? might(b) : 0) - (might(a) >= 0.05 ? might(a) : 0) || any(a) - any(b)), out = [];
+  for (const rule of [(c) => !out.some((o) => o.shop.id === c.shop.id || o.product.needs.some((n) => c.product.needs.includes(n))), (c) => !out.some((o) => o.shop.id === c.shop.id), () => true]) for (const c of left) if (out.length < SHELF && !out.some((o) => o.product.id === c.product.id) && rule(c)) out.push(c);
+  return out;
+}
 
 // One offer, ready to be shown and said: the price it was given, why, and the sealed note the next step needs. The browser can carry that note but not read or change it.
 async function offer(data, { pick: { shop, product, campaign }, price, was, rule }, ctx) {
@@ -67,7 +73,7 @@ export async function POST(request) {
   const place = PLACES.includes(get("site")) ? get("site") : "music", site = SITES.includes(place) ? place : null, was = LANGS.includes(get("lang")) ? get("lang") : "en", area = get("area").slice(0, 40), typed = tap ? tap.en : get("text").trim().slice(0, 200);
   // An ad on somebody's website must have been opened from one on the list.
   if (place === "web" && !webPass(request)) return Response.json({ result: null, reason: "site not allowed" }, { status: 403 });
-  const campaign = get("c").slice(0, 40) || undefined, entry = get("shop").slice(0, 60) || undefined;
+  const campaign = get("c").slice(0, 40) || undefined, entry = get("shop").slice(0, 60) || undefined, host = get("host").slice(0, 60) || null;
   let order = [], ctx = null, before = null, known = {};
   try { order = JSON.parse(get("order")).filter(Array.isArray).slice(0, 50); } catch {}
   try { known = JSON.parse(get("known")) ?? {}; } catch {}
@@ -76,7 +82,7 @@ export async function POST(request) {
   // Only what this browser was asked to remember, or was not: a shop it has ordered from, and nothing else.
   const visitor = (shop) => ({ first: Array.isArray(known.shops) && !known.shops.includes(shop), regular: Array.isArray(known.shops) && known.shops.includes(shop) });
   const spoken = audio instanceof Blob && audio.size > 0, wantsHow = get("how") === "1";
-  if (step === "usual" ? !(known.usual?.product && known.usual?.shop) : step === "else" || step === "answer" ? !ctx || (step === "answer" && !spoken && !typed) : !spoken && !typed) return Response.json({ result: null, reason: "bad reply" }, { status: 400 });
+  if (step === "pick" ? !before?.items : step === "usual" ? !(known.usual?.product && known.usual?.shop) : step === "else" || step === "answer" ? !ctx || (step === "answer" && !spoken && !typed) : !spoken && !typed) return Response.json({ result: null, reason: "bad reply" }, { status: 400 });
 
   const stream = new ReadableStream({
     async start(out) {
@@ -84,6 +90,12 @@ export async function POST(request) {
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]), now = india(), weather = Promise.race([weatherAt(ctx?.area ?? area).catch(() => ({})), new Promise((r) => setTimeout(r, WEATHER_MS, {}))]);
       const live = (job, turns, l, more = {}) => weather.then((w) => talk(job, { turns, lang: l, energy, now: [partOfDay(Number(now.time.slice(0, 2))), sky(w)].filter(Boolean).join(", "), signal: AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)]), ...more })).catch((error) => { if (process.env.ANDAAZ_DEBUG) console.log("no live line:", error.message); return null; });
       const token = (text, l, mood, shop) => text && { text, token: seal({ text, mood, lang: l, shop: shop?.id ?? "", energy }) };
+      // Three things to tap, with the prices this person would really be given.
+      const shelf = async (data, list, { heard, reason = "other", ...about }) => {
+        const some = shelfOf(data, list, about), w = await weather;
+        const things = some.map((c) => ({ name: c.product.name[about.lang], shop: c.shop.name[about.lang], price: priced(data, c, { now, weather: w, visitor: { ...visitor(c.shop.id), more: false } }).price }));
+        return { result: "shelf", lang: about.lang, line: clipIn(data, null, "house", "none", null, about.lang), things, again: seal({ use: "again", heard, mood: about.mood, lang: about.lang, reason, items: some.map((c) => [c.shop.id, c.product.id]) }, CONTEXT_MS) };
+      };
       // Something different, once. Then the shop stops offering.
       const another = async (said) => {
         const { data, list } = await candidates({ area: ctx.area, site: ctx.site, campaign: ctx.c }), shop = data.shops.find((s) => s.id === ctx.shop);
@@ -93,13 +105,21 @@ export async function POST(request) {
         const products = left.filter((c, i) => left.findIndex((d) => d.product.id === c.product.id) === i).map((c) => c.product).slice(0, 8);
         const { product } = await prism({ question: FEELING.asked, reply: [ctx.heard, said].filter(Boolean).join(". ") }, { product: suits(products, await weather, now) }, signal);
         const next = best(product, Boolean(said)), pick = next && nearest(left, next, order);
-        if (!pick) return stop();
+        if (!pick) return send(await shelf(data, list.filter((c) => !ctx.entry || c.shop.id === ctx.shop), { heard: said || ctx.heard, lang: ctx.lang, mood: ctx.mood, seen: ctx.seen, scores: product.probabilities, allergic: ctx.allergic }));
         const lead = said ? live("change", turnsOf(ctx, ["user", said]), ctx.lang, { mix: mixed(said, ctx.lang), shop: pick.shop, item: pick.product.name.en }) : null;
         send({ result: "offer", lively: Boolean(lead), ...(await offer(data, { pick, ...priced(data, pick, { now, weather: await weather, visitor: { ...visitor(pick.shop.id), more: ctx.more } }) }, { ...ctx, talk: said ? turnsOf(ctx, ["user", said]) : ctx.talk })) });
         if (lead) send({ live: token(await lead, ctx.lang, ctx.mood, pick.shop) });
       };
       try {
         if (step === "else") return await another("");
+        if (step === "pick") {
+          // They tapped something on the shelf. It is offered in full, at the price worked out now.
+          const { data, list } = await candidates({ area, site, campaign }), [shop, product] = before.items[Number.parseInt(get("pick"), 10)] ?? [], pick = offersIn(data, list, before.lang, before.mood).find((c) => c.shop.id === shop && c.product.id === product);
+          if (!pick) return send({ result: null, reason: "not on sale" });
+          const price = priced(data, pick, { now, weather: await weather, visitor: { ...visitor(shop), more: false } });
+          const ready = await offer(data, { pick, ...price }, { heard: before.heard, mood: before.mood, lang: before.lang, place, site, area, c: campaign, entry, reason: "asked", seen: [], questions: 0, more: false, helped: false });
+          return send({ result: "offer", react: null, ...ready, ...(wantsHow && { how: { shop: pick.shop.name.en, price: price.price, was: price.was, rule: price.rule?.kind ?? null, metres: null, why: `They picked ${pick.product.name.en} themselves, from three things on sale here.` } }) });
+        }
         if (step === "usual") {
           // Someone who chose to be remembered. The shopkeeper asks before offering anything.
           const { data, list } = await candidates({ area, site, campaign }), pick = offersIn(data, list, was, "cheerful").find((c) => c.product.id === known.usual.product && c.shop.id === known.usual.shop);
@@ -150,27 +170,30 @@ export async function POST(request) {
           return send({ result: result === "else" ? "no" : ["question", "chat"].includes(result) ? null : result });
         }
 
-        const said = [before?.heard, heard].filter(Boolean).join(". ");
+        const said = [before?.heard, heard].filter(Boolean).join(". ").slice(-400);
         let lang = tap || was !== "en" ? was : spoken ? spokenIn : heard ? fromLetters(heard) : null;
-        // Unclear once: ask again. Unclear twice: close kindly. Asking for something nobody sells is not unclear: they are told so at once. Nothing is ever suggested on a guess.
-        const unsure = (data, l, line = "bye", how, sure, text) => send(before || sure ? { result: "none", lang: l, how, line: clipIn(data, null, "house", line, null, l) }
-          : { result: "again", lang: l, how, line: clipIn(data, null, "house", "again", null, l), live: token(text, l, "gentle"), again: seal({ use: "again", heard: said }, CONTEXT_MS) });
-        if (!heard) return unsure((await candidates({ area, site, campaign })).data, was);
-        const likely = entry ?? order[0]?.[0], got = await choose({ said, latest: heard, lang, tap, again: Boolean(before), area, site, campaign, entry, order, now, weather: await weather, visitor: likely ? visitor(likely) : {}, signal });
+        if (!heard) return send({ result: null, reason: "nothing heard" });
+        const likely = entry ?? order[0]?.[0], got = await choose({ said, latest: heard, lang, tap, again: Boolean(before), area, site, campaign, entry, host, order, now, weather: await weather, visitor: likely ? visitor(likely) : {}, signal });
         ({ lang } = got);
         const { data, mood } = got, how = wantsHow ? { heard, ...got.how, ms: Date.now() - started } : undefined;
         if (!before) await count("answered", { lang, site: place }); // one ad, one answer, however many tries it took
         if (data.wanted) after(() => work(10_000, { bulk: true }).catch((error) => console.error("work:", error.message))); // items of a big catalogue that were wanted but have no recording yet
         if (got.result === "danger" || got.result === "leave") return send({ result: got.result, lang, how });
-        const note = { heard: said, mood, lang, place, site, area, c: campaign, entry, reason: got.reason ?? "other", needs: got.needs, seen: [], questions: 0, more: false, helped: false };
+        const note = { heard: said, mood, lang, place, site, area, c: campaign, entry, reason: got.reason ?? "other", needs: got.needs, allergic: got.allergic, seen: [], questions: 0, more: false, helped: false };
         if (got.result === "comfort") {
           const { shop, product, campaign: plan } = got.pick;
           return send({ result: "ask", mood, lang, how, shop: face(data, shop, plan), react: clipIn(data, shop, "house", "comfort", null, lang), line: clipIn(data, shop, "house", "offerHelp", null, lang), shut: clipIn(data, shop, "house", "shut", null, lang), context: seal({ ...note, use: "ad", asked: true, heard: "", reason: "comfort", shop: shop.id, product: product.id, campaign: plan.id }, CONTEXT_MS) });
         }
         if (got.result === "unsure") {
           // They asked for something nobody here sells: count only which kind of thing it was, and in which area.
-          if (!before && got.wish) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [got.wish]], ["insert into wants values(?, ?, ?, 1) on conflict do update set n = n + 1", [now.day, got.wish, area]]]);
-          return unsure(data, lang, got.noFit ? "none" : "bye", how, got.gone, !before && !got.gone && got.calm ? await live("again", [{ role: "user", content: said.slice(0, 200) }], lang, { mix: mixed(heard, lang) }) : null);
+          if (!before && got.wish && area !== SAMPLE) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [got.wish]], ["insert into wants values(?, ?, ?, 1) on conflict do update set n = n + 1", [now.day, got.wish, area]]]);
+          const again = (line, live = null) => ({ result: "again", lang, how, line: clipIn(data, null, "house", line, null, lang), live, again: seal({ use: "again", heard: said }, CONTEXT_MS) });
+          // It may be about something that hurts. Nothing is shown to buy: ask once more, then leave them in peace.
+          if (!got.calm) return send(before ? { result: "leave", lang, how: how && { ...how, why: "It might have been about something that hurts, so nothing is sold." } } : again("again"));
+          // They asked for something nobody here has, or this is the second try: say so, and show what there is.
+          if (got.gone || got.plain || before) return send({ ...(await shelf(data, got.list.filter((c) => !entry || c.shop.id === entry), { heard: said, lang, mood: mood ?? "straight", reason: got.reason ?? "other", scores: got.scores, allergic: got.allergic })), how });
+          // Fine, but nothing to go on: ask what they feel like. Not understood at all: ask about their day.
+          return send(mood ? again("hint") : again("again", token(await live("again", [{ role: "user", content: said.slice(0, 200) }], lang, { mix: mixed(heard, lang) }), lang, "gentle")));
         }
         // The price is worked out again for the shop that was really chosen, in case it is not the nearest one.
         const price = priced(data, got.pick, { now, weather: await weather, visitor: { ...visitor(got.pick.shop.id), more: got.visitor.more } });
