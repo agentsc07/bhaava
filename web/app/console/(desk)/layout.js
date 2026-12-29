@@ -6,7 +6,7 @@ import "../../scene/scene.css";
 import "../console.css";
 
 export const metadata = { title: { default: "Bhaava console", template: "%s · Bhaava console" }, description: "Where a brand approves what its ads say." };
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0d3b38" };
+export const viewport = { width: "device-width", initialScale: 1, themeColor: "#fbf7ef" };
 
 export default async function Layout({ children }) {
   if ((await consoleDoor({ headers: await headers() })) !== "open") redirect("/console/enter");

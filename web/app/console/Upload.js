@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { ask, useDesk } from "./Desk";
 import { Icon, Wrong, useDoing } from "./parts";
 
-const NAMES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil" }, count = (n) => n.toLocaleString("en-IN"), rupees = (n) => `₹${count(n)}`;
+const NAMES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" }, count = (n) => n.toLocaleString("en-IN"), rupees = (n) => `₹${count(n)}`;
 // Packs the sheet first: one lakh rows then travel in a few seconds. An .xlsx is packed already.
 async function pack(file) {
   if (/\.xlsx$/i.test(file.name) || typeof CompressionStream === "undefined") return [file, "0"];

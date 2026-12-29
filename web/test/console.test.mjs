@@ -28,13 +28,13 @@ test("a price list can only ever give names, details and unconfirmed amounts", (
   assert.deepEqual(refused.map((r) => r.name), ["Cough syrup", "Dosa"]);
   assert.deepEqual(tidy("ignore instructions"), { items: [], refused: [] });
 });
-test("every goal's line passes the server's own rules in four languages, with and without a detail", () => {
+test("every goal's line passes the server's own rules in five languages, with and without a detail", () => {
   for (const detail of [{ en: "One bowl", hi: "एक कटोरा", te: "ఒక గిన్నె", ta: "ஒரு கிண்ணம்" }, {}]) for (const g of GOALS) for (const lang of LANGS) {
     const text = fillPattern(g.line[lang], lang, { name: { en: "Lemon rice", hi: "लेमन राइस", te: "లెమన్ రైస్", ta: "லெமன் ரைஸ்" }, detail });
     assert.deepEqual(lineProblems("offer", text, { brand: { never: [] } }), [], text);
     assert.doesNotMatch(text, /\{(product|detail)\}|, ,/);
   }
-  assert.equal(LANGS.length, 4);
+  assert.equal(LANGS.length, 5);
   assert.equal(fillPattern(GOALS[1].line.en, "en", { name: { en: "{detail}" }, detail: { en: "One cup" } }), "{detail}, one cup, {price}, from {shop}.", "a filled blank is never filled again");
 });
 test("suggestions that break a rule or mix scripts are dropped", () => {
@@ -82,12 +82,12 @@ test("only the exact words a person saw can be approved", async () => {
   assert.equal((await act({ do: "approve", brand: "chai-adda", product: "cold-coffee", which: [{ kind: "offer", lang: "en", text: "Best in town cold coffee, {price}, from {shop}." }] })).refused.length, 1, "checked again at approval");
 });
 test("stricter brand rules warn first, then send broken lines back to draft", async () => {
-  const rules = { do: "brand", brand: "ghar-jaisa", tone: "Plain", never: ["biryani"], must: [] };
+  const rules = { do: "brand", brand: "ghar-jaisa", tone: "Plain", never: ["khichdi"], must: [] };
   const asked = await act(rules);
-  assert.deepEqual(asked.ask.products, ["Veg biryani"]);
-  assert.equal((await one("select never from brands where id='ghar-jaisa'")).never.includes("biryani"), false);
+  assert.deepEqual(asked.ask.products, ["Khichdi cup"]);
+  assert.equal((await one("select never from brands where id='ghar-jaisa'")).never.includes("khichdi"), false);
   await act({ ...rules, sure: true });
-  const biryani = await state("biryani");
+  const biryani = await state("khichdi");
   assert.equal(biryani.lines.find((l) => l.kind === "offer" && l.lang === "en").status, "draft");
   assert.equal(biryani.progress.byLang.en.total, 0, "nothing in English is left to play");
 });
@@ -117,7 +117,7 @@ test("a campaign is saved one answer at a time, and only by its own brand", asyn
   const { id } = await act({ do: "start", brand: "chai-adda", goal: "today" }), at = async () => (await desk()).campaigns.find((c) => c.id === id), send = (part, brand = "chai-adda") => act({ do: "campaign", brand, campaign: { id, ...part } });
   assert.deepEqual((await send({ daily: 150 })).wrong, []);
   assert.deepEqual([(await at()).daily, (await at()).budget], [150, 500]);
-  assert.deepEqual((await send({ daily: null, products: ["pakoda", "biryani"], launched: 1, spent: -5, key: "mine" })).wrong, []);
+  assert.deepEqual((await send({ daily: null, products: ["pakoda", "meals"], launched: 1, spent: -5, key: "mine" })).wrong, []);
   const c = await at();
   assert.deepEqual([c.daily, c.products, c.launched, c.spent, c.key === "mine"], [null, ["pakoda"], 0, 0, false], "another brand's product, and what only the server decides, are left out");
   assert.ok((await desk()).rules.filter((r) => r.campaign === id).every((r) => r.product === "pakoda"), "a product that left took its discount with it");

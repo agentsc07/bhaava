@@ -4,6 +4,7 @@ import { all, batch, india, one, run } from "../../../lib/db.js";
 import { tidyTake } from "../../../lib/draft.js";
 import { LANGS, snapshot } from "../../../lib/recorder.js";
 import { percentOf } from "../../../lib/plain.js";
+import { styleOf, tidyLogo, tidyStyle } from "../../../lib/style.js";
 import { banned } from "../../../lib/pricelist.js";
 import { lowestOf, percentPrice } from "../../../lib/rules.js";
 import { GOALS, OFFER, SITES, fillPattern, goalOf, planFor } from "../../console/patterns.js";
@@ -68,6 +69,8 @@ export function direction(sent) {
   while (whole().length > 120) say.pop();
   return whole();
 }
+// How this campaign's stall looks. See lib/style.js for what may be kept.
+async function dress(id, style) { await run("update campaigns set style=? where id=?", [tidyStyle(style), id]); await refresh(); }
 // Only what is sent is checked and changed, so the page can save one answer at a time.
 async function campaign({ campaign: c = {}, brand }) {
   const data = await snapshot(), old = c.id && data.campaigns.find((x) => x.id === String(c.id)), next = {};
@@ -81,15 +84,18 @@ async function campaign({ campaign: c = {}, brand }) {
   take("products", known(data.products.filter((p) => p.brand === brand).map((p) => p.id)));
   const done = await saveCampaign({ ...(old ? { id: old.id } : { launched: 0 }), brand, ...next });
   if (done.id && next.products) await spreadOffers(done.id);
+  if (done.id && Object.hasOwn(c, "style")) await dress(done.id, c.style);
   return done;
 }
 // Choosing a goal answers every question once. It is kept as a draft that nobody can hear until Launch.
-async function start({ brand, goal }) {
+async function start({ brand, goal, look }) {
   if (!GOALS.some((g) => g.id === goal)) return { wrong: ["Choose what you want."] };
   const data = await snapshot(), mine = data.products.filter((p) => p.brand === brand && p.active);
   const plan = planFor(goal, { day: india().day, areas: data.areas.map((a) => a.id), shops: shopsFor(data, brand).map((s) => s.id), products: mine });
   const made = await saveCampaign({ ...plan, brand, launched: 0 });
   if (made.id && mine.length) await offer({ brand, campaign: made.id, ...goalOf(goal).offer });
+  // The look picked on the first screen comes along.
+  if (made.id && styleOf({ style: { look } }).look) await dress(made.id, { look });
   return made;
 }
 // ---- Offers: one switch for the whole campaign, one known price for each product ----
@@ -203,8 +209,10 @@ const ACTIONS = {
   shop: ({ shop, yes, brand }) => decide(brand, String(shop), yes === true),
   again: async ({ shop, brand }) => { if (await one("select 1 from shops where id=? and brand=? and state='live'", [String(shop), brand])) await recordAgain(String(shop)); return { wrong: [] }; },
   brand: saveBrand, add, campaign, start, offer, launch, drop: dropDraft,
+  // A logo is checked and cleaned here and handed back. It is kept only when the style is saved, and checked again then.
+  logo: async ({ logo }) => tidyLogo(logo),
 };
-const NO_PRODUCT = ["pause", "brand", "add", "campaign", "start", "offer", "launch", "drop", "shop", "again"];
+const NO_PRODUCT = ["pause", "brand", "add", "campaign", "start", "offer", "launch", "drop", "shop", "again", "logo"];
 export async function act(sent) {
   const action = Object.hasOwn(ACTIONS, sent.do) && ACTIONS[sent.do];
   if (!action) return { wrong: ["The console doesn’t know that action. Reload the page."] };

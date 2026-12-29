@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { describe } from "../../lib/plain.js";
 import { KINDS } from "../../lib/rules.js";
+import { dressFor, styleOf } from "../../lib/style.js";
 import { ask, useDesk } from "./Desk";
-import { Icon, Pick, Stage, Wrong, useVoice } from "./parts";
+import { Icon, Pick, Sky, Stage, Wrong, standsAt, useVoice } from "./parts";
 import { MOODS, OWN_NAMES, goalOf } from "./patterns";
 import { campaignState, fault, sellsIn } from "./state";
 import Check from "./Check";
+import Free, { shuffled } from "./Free";
 import Money from "./Money";
 import Offers from "./Offers";
 import Places from "./Places";
@@ -16,9 +18,10 @@ import Sound from "./Sound";
 import Try from "./Try";
 import What from "./What";
 import Where from "./Where";
+import Yours, { yoursInWords } from "./Yours";
 
-const QUESTIONS = [["what", "What are you selling?", What], ["where", "Where and when?", Where], ["sound", "How should it sound?", Sound], ["offers", "Any offers?", Offers], ["money", "How much?", Money]];
-const ANSWERS = { what: ["what"], where: ["where", "when"], sound: ["sound"], offers: ["offers"], money: ["money"] };
+const QUESTIONS = [["what", "What are you selling?", What], ["yours", "Make it yours", Yours], ["where", "Where and when?", Where], ["sound", "How should it sound?", Sound], ["offers", "Any offers?", Offers], ["money", "How much?", Money]];
+const ANSWERS = { what: ["what"], yours: [], where: ["where", "when"], sound: ["sound"], offers: ["offers"], money: ["money"] };
 
 // A link with a goal makes the draft once, then becomes that draft's own address. With neither, the newest campaign opens.
 export default function Create({ id, goal, first }) {
@@ -62,6 +65,14 @@ function useSaving(server) {
   return { c, put, faults, refused, saving: saving || Object.keys(edits).some((k) => !faults[k]), flush };
 }
 
+// How the stall looks, with a way back. Dragging through one colour is one step, not fifty.
+function useDress(c, put) {
+  const style = styleOf(c), past = useRef([]), last = useRef(null), [slot, setSlot] = useState(null), [whole, setWhole] = useState(true), [, look] = useState(0);
+  const restyle = (part, group) => { if (!group || last.current !== group) past.current = [...past.current.slice(-29), style]; last.current = group ?? null; put({ style: { ...style, ...part } }); };
+  const undo = () => { const before = past.current.pop(); last.current = null; if (before) put({ style: before }); look((n) => n + 1); };
+  return { style, restyle, undo, canUndo: past.current.length > 0, slot, setSlot, whole, setWhole };
+}
+
 function Page({ c: server, first }) {
   const { data, products, shops } = useDesk(), { c, put, faults, refused, saving, flush } = useSaving(server), voice = useVoice(), inside = useRef(null), top = useRef(null);
   const [open, setOpen] = useState(QUESTIONS.some(([q]) => q === first) ? first : "what"), [check, setCheck] = useState(Boolean(server.launched) && !first);
@@ -71,6 +82,11 @@ function Page({ c: server, first }) {
   const product = products.find((p) => p.id === (tried?.product ?? seen.product)) ?? sold[0] ?? selling[0], sellers = shops.filter((s) => c.shops.includes(s.id) && (!product || product.shops.includes(s.id)));
   const shop = shops.find((s) => s.id === (tried?.shop ?? seen.shop)) ?? sellers[0] ?? shops[0], shownLang = tried?.lang ?? lang, shownMood = tried ? (MOODS[tried.mood] ? tried.mood : "opening") : mood;
   const parts = describe({ campaign: { ...c, products: selling.length ? c.products : ["none"] }, products, rules: data.rules, shops: data.shops, areas: data.areas }), [state, kind] = campaignState(c, data.paused);
+  const dress = useDress(c, put), making = !check && open === "yours" && (dress.whole || c.shops.length === 1), stands = shop && standsAt(shop), [side, setSide] = useState("fixed"), [loose, setLoose] = useState(null);
+  const hard = (m) => m !== "comfort" || (shop && shop.regular === product?.id), choices = { moods: c.moods.filter(hard), langs: c.langs.filter((l) => product?.lines.some((x) => x.kind === "offer" && x.lang === l)) };
+  const base = dressFor(c, making ? null : shop), free = { keeper: base.keeper ?? shop?.keeper, street: base.street ?? stands?.street, time: stands?.time, rain: false, site: "music", ...loose, mood: MOODS[shownMood] ? shownMood : c.moods[0], lang: shownLang };
+  const shuffle = () => { const next = shuffled(free, { moods: choices.moods.length ? choices.moods : c.moods, langs: choices.langs.length ? choices.langs : c.langs }); view(next); setLoose({ keeper: next.keeper, street: next.street, time: next.time, rain: next.rain, site: next.site }); };
+  const showing = side === "free" && loose && !making && !tried;
   const go = (part) => {
     const q = Object.keys(ANSWERS).find((k) => ANSWERS[k].includes(part)) ?? part;
     setCheck(false); setOpen(q);
@@ -85,7 +101,7 @@ function Page({ c: server, first }) {
   const hear = () => (playing ? voice.halt() : voice.say("stage", [async () => (await ask("/hear", { product: product.id, shop: shop.id, lang: shownLang, mood: shownMood, ...(tried?.rule && { kind: "deal", rule: tried.rule.id }) })).id], inside));
   const nothing = tried && !tried.product;
   const board = !product || nothing ? null : { icon: product.icon, name: product.name[shownLang], price: tried?.price ?? product.price, was: tried?.was ?? undefined, reason: tried?.was ? KINDS[tried.rule.kind].say[shownLang].replace("{off}", `₹${tried.was - tried.price}`) : undefined, lines: [product.detail[shownLang], shop.name[shownLang]] };
-  const shared = { c, put, faults, voice, view, go, seen: { product, shop, mood: shownMood, lang: shownLang }, stage: inside };
+  const shared = { c, put, faults, voice, view, go, seen: { product, shop, mood: shownMood, lang: shownLang, street: stands?.street }, stage: inside, dress };
   const tryIt = <Try c={c} inside={inside} onAnswer={(a) => { voice.halt(); setTried(a); }} onHear={canHear ? hear : null} playing={playing} go={go} flush={flush} />;
   return (
     <div className="create" data-check={check || undefined} ref={top}>
@@ -95,11 +111,13 @@ function Page({ c: server, first }) {
       </header>
       <div className="floor">
         <div className="front">
-          <Stage inside={inside} shop={shop} lang={shownLang} mood={shownMood} goal={c.goal} rain={tried?.weather === "rain"} product={board} doing={tried?.asking ? "thinking" : playing ? "" : board ? "offering" : "waiting"} />
+          <Sky mood={shownMood}><Stage inside={inside} shop={shop} lang={shownLang} mood={shownMood} goal={c.goal} rain={tried?.weather === "rain"} product={making && dress.slot ? null : board} doing={tried?.asking ? "thinking" : playing ? "" : board ? "offering" : "waiting"} {...base}
+            {...(making && { place: "stall" })} {...(showing && { keeper: free.keeper, street: free.street, time: free.time, rain: free.rain })} /></Sky>
           <div className="play"><button className="hearit" onClick={hear} disabled={!canHear}><Icon id={playing ? "stop" : "play"} />{playing ? (voice.now.step < 0 ? "One moment" : "Stop") : "Hear it"}</button>
             <p className="caption" lang={shownLang}>{nothing ? "" : line ? line.text.replace("{price}", `₹${board?.price}`).replace("{shop}", shop.name[shownLang]) : product ? "No words in this language yet." : "Nothing to say yet."}</p></div>
           {voice.trouble && <p className="fault" role="alert">{voice.trouble}</p>}
           <div className="switches"><Pick label="Mood" options={Object.entries(MOODS).filter(([m]) => c.moods.includes(m))} value={shownMood} onChange={(m) => view({ mood: m })} /><Pick label="Language" options={Object.entries(OWN_NAMES).filter(([l]) => c.langs.includes(l))} value={shownLang} onChange={(l) => view({ lang: l })} /></div>
+          {!check && <Free {...{ c, product, shop, free, side, setSide }} onShuffle={shuffle} />}
           {!check && tryIt}
         </div>
         <div className="side">
@@ -108,7 +126,7 @@ function Page({ c: server, first }) {
             <Wrong list={refused} />
             <ol className="questions">{QUESTIONS.map(([q, asks, Answer]) => (
               <li key={q} data-open={open === q || undefined} data-wrong={Object.keys(faults).some((f) => WHERE[f] === q) || undefined}>
-                <h2><button id={`q-${q}`} aria-expanded={open === q} aria-controls={`a-${q}`} onClick={() => setOpen(open === q ? null : q)}><span>{asks}</span>{open !== q && <small>{parts.filter((p) => ANSWERS[q].includes(p.part)).map((p) => p.text).join(" ").replace(/[,.]$/, "")}</small>}<Icon id="down" /></button></h2>
+                <h2><button id={`q-${q}`} aria-expanded={open === q} aria-controls={`a-${q}`} onClick={() => setOpen(open === q ? null : q)}><span>{asks}</span>{open !== q && <small>{q === "yours" ? yoursInWords(c, shops) : parts.filter((p) => ANSWERS[q].includes(p.part)).map((p) => p.text).join(" ").replace(/[,.]$/, "")}</small>}<Icon id="down" /></button></h2>
                 {open === q && <div className="answer" id={`a-${q}`} role="region" aria-labelledby={`q-${q}`}><Answer {...shared} /></div>}
               </li>))}</ol>
             <div className="onward"><button className="go" onClick={async () => { await flush(); setCheck(true); top.current?.scrollIntoView({ block: "start" }); }}>{server.launched ? "See it all" : "Check and launch"}<Icon id="next" /></button></div>

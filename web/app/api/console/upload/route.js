@@ -10,9 +10,9 @@ export const maxDuration = 60;
 const MOST_SENT = 9 * 1024 * 1024; // the page packs a sheet before sending it, so one lakh rows fit
 const say = (error, status) => Response.json({ error }, { status });
 const EXAMPLE = [
-  ["Name", "Size", "Category", "Price", "Lowest price", "Stock", "Shop", "Facts", "Hindi name", "Hindi size", "Telugu name", "Telugu size", "Tamil name", "Tamil size", "Push"],
-  ["Lemon Rice", "One bowl", "Meals", "60", "50", "20", "Rasoi", "Made fresh every morning; Not spicy", "लेमन राइस", "एक कटोरा", "నిమ్మకాయ పులిహోర", "ఒక గిన్నె", "எலுமிச்சை சாதம்", "ஒரு கிண்ணம்", "2"],
-  ["Masala Banana Chips", "200 g pack", "Snacks", "80", "", "yes", "", "", "", "", "", "", "", "", "0"],
+  ["Name", "Size", "Category", "Price", "Lowest price", "Stock", "Shop", "Facts", "Hindi name", "Hindi size", "Telugu name", "Telugu size", "Tamil name", "Tamil size", "Kannada name", "Kannada size", "Push"],
+  ["Lemon Rice", "One bowl", "Meals", "60", "50", "20", "Rasoi", "Made fresh every morning; Not spicy", "लेमन राइस", "एक कटोरा", "నిమ్మకాయ పులిహోర", "ఒక గిన్నె", "எலுமிச்சை சாதம்", "ஒரு கிண்ணம்", "ಚಿತ್ರಾನ್ನ", "ಒಂದು ಬಟ್ಟಲು", "2"],
+  ["Masala Banana Chips", "200 g pack", "Snacks", "80", "", "yes", "", "", "", "", "", "", "", "", "", "", "0"],
 ];
 
 // A sheet to start from. Its shop is a real one from this console, so it can be uploaded as it is.

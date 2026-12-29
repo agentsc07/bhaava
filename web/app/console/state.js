@@ -1,3 +1,6 @@
+import { clock } from "../../lib/plain.js";
+import { within } from "../../lib/rules.js";
+
 // India's day in the browser, and what a campaign is doing right now in one or two words.
 export const today = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 export function campaignState(c, paused) {
@@ -26,4 +29,13 @@ export function fault(key, value, c) {
     case "ends": return value && value >= c.starts ? null : "Choose a day on or after the first one.";
     default: return null;
   }
+}
+// Why an ad that is launched cannot be heard this minute, or null when it can. The live ad has nothing to say then, so its preview would only read “Ad ended”.
+export function whyQuiet(c, { paused, shops, products }) {
+  const [state, kind] = campaignState(c, paused), time = new Date(Date.now() + 330 * 60_000).toISOString().slice(11, 16);
+  if (kind !== "good") return { "All ads are paused": "All ads are paused.", Paused: "This one is paused.", Ended: "Its last day is over.", "Money used up": "Its money is used up.", "Done for today": "It has spent today’s money.", "Starts soon": `It starts on ${c.starts}.` }[state] ?? state;
+  if (!within(c.hours[0], c.hours[1], time)) return `It speaks from ${clock(c.hours[0])} to ${clock(c.hours[1])}.`;
+  const open = shops.filter((s) => c.shops.includes(s.id) && c.areas.includes(s.area) && !s.off && within(s.open, s.close, time));
+  if (!open.length) return "Its shops are closed right now.";
+  return sellsIn(c, products.filter((p) => p.brand === c.brand)).some((p) => p.live.length && open.some((s) => p.shops.includes(s.id))) ? null : "Its words are still being recorded.";
 }

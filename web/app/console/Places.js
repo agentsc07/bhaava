@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import Code from "../poster/Code";
 import { ask, useDesk } from "./Desk";
-import { Icon, Pick, Wrong, useDoing } from "./parts";
+import { dressFor } from "../../lib/style.js";
+import { Icon, Pick, Sky, Stage, Wrong, useDoing } from "./parts";
+import { whyQuiet } from "./state";
 import "./places.css";
 
 const SHAPES = [["full", "Full"], ["card", "Card"], ["strip", "Strip"], ["sound", "Sound"]];
@@ -16,6 +18,7 @@ export default function Places({ campaign }) {
   useEffect(() => { setHome(location.origin); setCanShare(Boolean(navigator.share)); }, []);
   const c = encodeURIComponent(key), link = `${home}/s/${c}`, sound = `${home}/ask?c=${c}&site=sound&shape=sound`, poster = `/poster?c=${c}${shop ? `&shop=${encodeURIComponent(shop)}` : ""}`;
   const tag = `<script src="${home}/ad.js" data-campaign="${key}"${shape === "card" ? "" : ` data-shape="${shape}"`}></script>`;
+  const quiet = plan && whyQuiet(plan, data);
   const copy = async (id, text) => { try { await navigator.clipboard.writeText(text); setCopied(id); setTrouble(""); } catch { setTrouble("The browser didn’t allow copying. Select the text and copy it by hand."); } };
   const Copy = ({ id, text, children }) => <button className="go" disabled={!home} onClick={() => copy(id, text)}><Icon id={copied === id ? "check" : "copy"} />{copied === id ? "Copied" : children}</button>;
   const said = "Can I ask you something?", share = () => navigator.share({ title: said, text: said, url: link }).catch(() => {});
@@ -27,7 +30,8 @@ export default function Places({ campaign }) {
         <li className="web">
           <h3>A website or app</h3><p>Paste this where the ad should be.</p>
           <Pick label="Shape" options={SHAPES} value={shape} onChange={setShape} />
-          <div className="shown" data-shape={shape}><iframe key={shape} src={`/ask?c=${c}&site=web&shape=${shape}`} title={`${campaign.name}, ${shape}`} loading="lazy" allow="microphone; autoplay" /></div>
+          {quiet ? <div className="shown"><div className="resting"><Sky mood="opening"><Stage shop={shops[0] ?? data.shops[0]} {...dressFor(plan, shops[0])} lang="en" mood="opening" product={null} /></Sky></div><p role="status"><b>Not speaking right now.</b> {quiet} Then the live ad shows here.</p></div>
+            : <div className="shown" data-shape={shape}><iframe key={shape} src={`/ask?c=${c}&site=web&shape=${shape}`} title={`${campaign.name}, ${shape}`} loading="lazy" allow="microphone; autoplay" /></div>}
           <pre tabIndex={0}><code>{home && tag}</code></pre>
           <div className="row"><Copy id="web" text={tag}>Copy code</Copy></div>
           <Sites />

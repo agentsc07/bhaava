@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import Stall from "../scene/Stall";
+import { partOf, streetOf, worldOf } from "../scene/worlds";
 import { ask } from "./Desk";
 import { record } from "../shop/mic";
 import { play, stop, wake } from "./player";
@@ -8,7 +9,7 @@ import { play, stop, wake } from "./player";
 const PATHS = {
   play: "M7 4.500v15l12-7.500z", stop: "M6 6h12v12H6z", pause: "M6 5h4v14H6zM14 5h4v14h-4z", check: "M5 12.500l4.500 4.500L19 7.500", alert: "M12 7.500v6M12 17v.01M12 3l9.500 17h-19z",
   mic: "M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3", next: "M5 12h13M12.500 6l6 6-6 6", down: "M6 9.500l6 6 6-6", plus: "M12 5v14M5 12h14",
-  copy: "M9 9h11v11H9zM5 15H4V4h11v1", upload: "M12 16V5M7.500 9.500L12 5l4.500 4.500M5 19.500h14",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2", shuffle: "M4 7h3.500l9 10H20M4 17h3.500l2.500-2.800M14 9.800L16.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500", undo: "M8.500 5L4.500 9l4 4M5 9h9a5 5 0 0 1 0 10h-3", upload: "M12 16V5M7.500 9.500L12 5l4.500 4.500M5 19.500h14",
 };
 const SOLID = new Set(["play", "stop", "pause"]);
 export const Icon = ({ id }) => <svg className={`icon${SOLID.has(id) ? " solid" : ""}`} viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[id]} /></svg>;
@@ -53,9 +54,15 @@ export function Living({ look, keeper, sign, lang, mood, product, inside, brand 
 export const boardFor = (product, shop, lang) => ({ icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang]] });
 const stallIn = (ref) => ref.current?.querySelector(".stall");
 // The stall itself, as close as a square lets it stand. Never a control: whatever it can do is a button beside it.
+const indiaHour = () => new Date(Date.now() + 330 * 60_000).getUTCHours();
+// Where a stall stands: its own street, the time there now, and a doorstep instead of a street for a shop that delivers.
+export const standsAt = (shop, look = shop.look) => ({ street: streetOf(shop.area, shop.street), time: partOf(indiaHour()), place: (look?.front ?? look) === "scooter" || look === "delivery" ? "doorstep" : "stall" });
 export function Stage({ inside, shop, look, lang, mood, className = "", ...more }) {
-  return <div className={`stage ${className}`} ref={inside} lang={lang}><Stall shape="card" look={look ?? shop.look} keeper={shop.keeper} signText={shop.name[lang]} lang={lang} scene={mood} {...more} /></div>;
+  const set = Object.fromEntries(Object.entries(more).filter(([, v]) => v !== undefined));
+  return <div className={`stage ${className}`} ref={inside} lang={lang}><Stall shape="card" look={look ?? shop.look} keeper={shop.keeper} signText={shop.name[lang]} lang={lang} scene={mood} {...standsAt(shop, look)} {...set} /></div>;
 }
+// A thin strip of the mood's own sky, behind the preview and nowhere else on the desk.
+export const Sky = ({ mood, children }) => { const [a, b, c] = worldOf(mood).sky; return <div className="skystrip" style={{ "--strip-1": a, "--strip-2": b, "--strip-3": c }}>{children}</div>; };
 // What the stall does on its own while it is in view: look up, get to work, put the thing on the counter. One still picture with reduced motion.
 const SHOW = [["waiting", 2400], ["thinking", 3000], ["offering", 4600]];
 export function useShow(ref, start = 0, on = true) {
