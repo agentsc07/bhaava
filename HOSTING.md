@@ -57,7 +57,7 @@ Add each setting with `npx vercel env add NAME production`, or in the dashboard 
 
 You can set both: then the public pages are open and the two old ones (`/three`, `/ad`) ask for the password. With only `OPEN_SITE=1`, those two answer "This page is not open to everyone".
 
-Limits on spending, all optional: `ANDAAZ_DAILY_CAP` (2000 calls a day for everyone together), `ANDAAZ_VISITOR_CAP` (120 in ten minutes for one address), `ANDAAZ_RECORDING_CAP` (40000 characters a day). With the site open, anyone can use up a day's calls, so set the daily cap to what you are happy to pay for.
+Limits on spending, all optional: `ANDAAZ_DAILY_CAP` (2000 calls a day for everyone together), `ANDAAZ_VISITOR_CAP` (240 in ten minutes for one address), `ANDAAZ_RECORDING_CAP` (40000 characters a day). With the site open, anyone can use up a day's calls, so set the daily cap to what you are happy to pay for.
 
 Then put it online:
 ```

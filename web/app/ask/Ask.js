@@ -10,7 +10,7 @@ import { NAMES, SIGN, SITE_AREA, UI } from "./words";
 import "../scene/scene.css";
 import "./ask.css";
 
-const SILENCE_MS = 7000, FAR_M = 15_000, SAME_M = 100;
+const SILENCE_MS = 7000, HELLO_MS = 1500, HOSTS = ["tea", "grocery", "restaurant", "sweets"], FAR_M = 15_000, SAME_M = 100;
 const READ_MS_PER_WORD = { en: 330, hi: 330, te: 480, ta: 480 };
 const LANGS = ["en", "hi", "te", "ta"], SITES = ["music", "story", "video", "news"], PLACES = [...SITES, "web", "link", "poster", "sound"];
 const DARK_MS = 380, FLIP_MS = 700; // the stall goes dark for a moment, then the sign turns while the shopkeeper starts to speak
@@ -32,7 +32,8 @@ export default function Ask() {
   const [note, setNote] = useState(""), [more, setMore] = useState(false);
   const [talk, setTalk] = useState(true), [typing, setTyping] = useState(false), [mic, setMic] = useState("idle"); // idle, listening, thinking, off
   const [typed, setTyped] = useState(""), [why, setWhy] = useState(false);
-  const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null), mode = useRef({ talk: true, typing: false, off: false }), place = useRef({}), missedOnce = useRef(false);
+  const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null), mode = useRef({ talk: true, typing: false, off: false }), place = useRef({}), missedOnce = useRef(false), hello = useRef(null);
+  const [greet, setGreet] = useState(null), [host, setHost] = useState("tea"); // the hello for this visit, and which stall it comes from
   const { step, mood, lang, shop, product } = now, ui = UI[lang], strip = where.shape === "strip", sound = where.shape === "sound";
   const show = (next) => { at.current = next; go(next); if (place.current.how) tell({ type: "andaaz:step", step: next.step }); };
   const mode_ = (more) => { Object.assign(mode.current, more); if ("talk" in more) setTalk(more.talk); if ("typing" in more) setTyping(more.typing); };
@@ -40,21 +41,39 @@ export default function Ask() {
   useEffect(() => {
     const q = new URLSearchParams(location.search), from = PLACES.includes(q.get("site")) ? q.get("site") : q.get("c") ? "link" : "music", site = SITES.includes(from) ? from : "video";
     const hour = new Date().getHours(), slot = ["day", "night"].includes(q.get("slot")) ? q.get("slot") : hour >= 20 || hour < 5 ? "night" : "day", shape = ["card", "strip", "sound"].includes(q.get("shape")) ? q.get("shape") : "full";
-    const about = { site, place: from, slot, shape, c: q.get("c") ?? "", shop: q.get("shop") ?? "", how: q.get("how") === "1" };
+    const about = { site, place: from, slot, shape, c: q.get("c") ?? "", shop: q.get("shop") ?? "", how: q.get("how") === "1", about: (q.get("about") ?? "").slice(0, 90), hour: /^\d{1,2}$/.test(q.get("hour") ?? "") ? Number(q.get("hour")) : hour };
     place.current = about; setWhere(about);
     const first = LANGS.includes(q.get("lang")) ? { ...START, lang: q.get("lang") } : START;
-    show(first);
+    show(first); setHost(HOSTS[another("bhaava:host", HOSTS.length)]);
+    greeting(first.lang, kept.get("andaaz:place") ?? SITE_AREA[from] ?? "");
     fetch(`/api/start?${new URLSearchParams({ site: from, slot, ...(about.c && { c: about.c }), ...(about.shop && { shop: about.shop }) })}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
       // The place this viewer chose before, the usual one for this site, or any with an open shop. No open shop anywhere means no ad.
       const wanted = data.entry?.area ?? kept.get("andaaz:place") ?? SITE_AREA[from], spot = data.areas.some((a) => a.id === wanted) ? wanted : data.areas[0]?.id;
       if (data.paused || !spot) throw new Error("nothing to show");
       setSet(data); setArea(spot); Object.assign(place.current, { set: data, area: spot });
+      hello.current.then((g) => { if (at.current.lang === g.lang) setGreet(g.text ? g : clip(data.opening[g.lang])); });
       // Start by itself where the browser lets sound play. Otherwise the first tap anywhere starts sound and microphone together.
       if (shape === "full" && navigator.userActivation?.hasBeenActive) begin(true);
     }).catch(() => { show({ ...first, step: "off" }); tell({ type: "andaaz:end" }); });
     return () => { interrupt(); player.current?.close(); player.current = null; };
   }, []);
 
+  // A number below `count`, never the same as last time in this browser.
+  function another(key, count) {
+    const last = Number(kept.get(key) ?? -1), n = Math.floor(Math.random() * (last >= 0 ? count - 1 : count)), next = last >= 0 && n >= last ? n + 1 : n;
+    kept.set(key, String(next)); return next;
+  }
+  // A hello written for this moment. If it is late, or did not pass its checks, the recorded one is said.
+  function greeting(l, spot) {
+    const { place: from, about, hour } = place.current, asked = { site: from, about, hour, day: new Date().getDay(), lang: l, area: spot, angle: another("bhaava:hello", 7) };
+    hello.current = Promise.race([fetch(`/api/hello?${new URLSearchParams(asked)}`).then((r) => r.json()).then(({ hello: h }) => (h ? { lang: l, text: h.text, src: `/api/say?t=${h.token}` } : { lang: l })).catch(() => ({ lang: l })), pause(HELLO_MS).then(() => ({ lang: l }))]);
+    return hello.current;
+  }
+  async function speak(l) { // another language, chosen before the first word
+    show({ ...at.current, lang: l }); setGreet(null);
+    const g = await greeting(l, place.current.area);
+    if (at.current.lang === l) setGreet(g.text ? g : clip(place.current.set.opening[l]));
+  }
   const stall = () => stage.current?.querySelector(".stall");
   function interrupt() {
     clearTimeout(timer.current);
@@ -97,6 +116,11 @@ export default function Ask() {
     if (!line.src) { await pause(read); return true; }
     return player.current.play(line.src, PLAY[energy]);
   }
+  // The words written for this person, or the approved ones if there are none or their voice fails.
+  async function aloud({ live, line }, id, energy) {
+    const said = live && (await say({ text: live.text, src: `/api/say?t=${live.token}` }, id));
+    if (!said && id === turn.current) await say(clip(line), id, { energy });
+  }
   function wait(id, what) {
     if (id !== turn.current) return;
     if (mode.current.talk && !mode.current.typing && !mode.current.off) return hear(id);
@@ -138,11 +162,11 @@ export default function Ask() {
     if (was.usual && ["no", "else"].includes(got.result)) return question({ ...START, lang: l });
     if (got.result === "leave" || got.result === "no") return close(null, l);
     if (got.result === "none" || got.result === "last") return close(got.line, l);
-    if (got.result === "again") { show({ ...was, step: "question", lang: l, again: got.again }); await say(clip(got.line), id); return wait(id, "question"); }
+    if (got.result === "again") { show({ ...was, step: "question", lang: l, again: got.again }); await aloud(got, id); return wait(id, "question"); }
     if (got.result === "told") {
       show({ ...was, context: got.context });
-      await say(clip(got.line), id, { energy });
-      return id === turn.current && (got.last ? close() : wait(id, "offer"));
+      await aloud(got, id, energy);
+      return wait(id, "offer");
     }
     if (got.result === "yes") return accept(got, id);
     if (got.result === "ask") {
@@ -163,7 +187,7 @@ export default function Ask() {
   async function offer(got, id, energy) {
     const was = at.current, base = { ...was, step: "offer", again: null, usual: false, mood: got.mood, lang: got.lang, context: got.context, shut: got.shut, why: got.why, label: got.label ?? was.label, from: got.from?.shop ?? null, line: null };
     if (mode.current.talk) for (const part of [got.line, got.react, got.from?.line]) if (part?.clip) fetch(clip(part).src).catch(() => {}); // so the offer follows without a gap
-    const live = got.react ? got.next().then((l) => l.live ?? null, () => null) : null;
+    const live = got.react || got.lively ? got.next().then((l) => l.live ?? null, () => null) : null;
     if (got.from) {
       // Not here, but next door: the first shopkeeper says so, and the street slides across.
       await arrive({ ...base, step: "react", shop: got.from.shop, product: null, thing: null }, id);
@@ -178,12 +202,12 @@ export default function Ask() {
     } else await arrive({ ...base, step: "react", shop: got.shop, product: null, thing: got.thing ?? null }, id);
     if (id !== turn.current) return;
     if (mode.current.talk && got.thing) player.current.thing(got.thing);
-    if (got.react) {
+    if (live) {
       const said = await live;
       if (id !== turn.current) return;
       const heard = said && (await say({ text: said.text, src: `/api/say?t=${said.token}` }, id));
       if (id !== turn.current) return;
-      if (!heard) await say(clip(got.react), id, { energy }); // no live line, or its voice failed: the approved one
+      if (!heard && got.react) await say(clip(got.react), id, { energy }); // no live line, or its voice failed: the approved one
     }
     if (id !== turn.current) return;
     show({ ...at.current, ...base, shop: got.shop, product: got.product, metres: away(got.shop.id) });
@@ -217,7 +241,10 @@ export default function Ask() {
   async function question(from, id = interrupt()) {
     show({ ...from, step: "question" });
     player.current?.place(mode.current.talk ? "opening" : "none");
-    await say(clip(place.current.set.opening[from.lang]), id);
+    const g = await hello.current;
+    if (id !== turn.current) return;
+    const heard = g?.text && g.lang === from.lang && (await say(g, id));
+    if (!heard) await say(clip(place.current.set.opening[from.lang]), id);
     wait(id, "question");
   }
   async function begin(talking) {
@@ -261,10 +288,10 @@ export default function Ask() {
   useFit(stage, [step, mood, lang, now.line, set, typing]);
 
   const back = ui.back[SITES.includes(where.place) ? where.place : "other"], busy = mic === "thinking", asking = ["question", "ask", "offer"].includes(step), here_ = set?.areas.find((a) => a.id === area);
-  const opening = set?.opening[lang]?.text, line = step === "start" ? opening : now.line, entry = set?.entry;
+  const opening = greet?.text, line = step === "start" ? opening : now.line, entry = set?.entry;
   const doing = busy ? "thinking" : mic === "listening" ? "listening" : step === "start" ? "waiting" : step === "offer" && product && !now.line ? "offering" : "";
   const base = { scene: step === "closed" ? "closed" : mood ?? "opening", lang, turning: now.turning ?? "", rain: Boolean(set?.weather?.[area]?.rain), goal: set?.goal, shape: strip ? "strip" : where.shape === "card" ? "card" : "full", doing };
-  const drawn = (s) => ({ ...base, id: s?.id ?? "host", look: s?.look ?? entry?.look ?? "tea", keeper: s?.keeper ?? entry?.keeper ?? "woman", signText: s ? s.name[lang] : SIGN[lang], brand: s?.brand });
+  const drawn = (s) => ({ ...base, id: s?.id ?? "host", look: s?.look ?? entry?.look ?? host, keeper: s?.keeper ?? entry?.keeper ?? "woman", signText: s ? s.name[lang] : SIGN[lang], brand: s?.brand });
   const deal = product && { icon: product.icon, name: product.name[lang], price: product.price, was: product.was, reason: product.reason, lines: [product.detail[lang], shop.name[lang], now.metres !== null && ui.away(now.metres)].filter(Boolean) };
 
   return (
@@ -292,7 +319,7 @@ export default function Ask() {
         <div className="answers">
           {more && step === "start" && (
             <div className="choices" id="choices">
-              <div className="tongues" role="group" aria-label={ui.language}>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => show({ ...now, lang: l })}>{NAMES[l]}</button>)}</div>
+              <div className="tongues" role="group" aria-label={ui.language}>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => speak(l)}>{NAMES[l]}</button>)}</div>
               <div className="place">
                 <select aria-label={ui.area} value={area} onChange={(e) => choose(e.target.value)}>{set.areas.map((a) => <option key={a.id} value={a.id}>{a.name[lang]}</option>)}</select>
                 <button className="soft" onClick={locate} disabled={note === "locating"}>{note === "locating" ? ui.locating : ui.locate}</button>

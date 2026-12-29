@@ -26,3 +26,13 @@ test("no line around the offer changes it", () => {
 test("the examples shown to the writing model obey its own rules", () => {
   for (const [lang, l] of Object.entries(campaign.languages)) for (const [, line] of l.examples) assert.ok(allowedLine(line, lang), line);
 });
+
+test("everyday Hindi words are not mistaken for nicknames, and familiar verbs are caught", async () => {
+  const { ADDRESS } = await import("../lib/words.js"), { allowedTalk, familiar } = await import("../app/api/check.js");
+  assert.equal("बस पाँच मिनट में तैयार।".match(ADDRESS), null);
+  assert.deepEqual("अरे यार, सुनिए".match(ADDRESS), ["यार"]);
+  assert.ok(familiar("रुको, देखो।", "hi")); assert.ok(!familiar("रुकिए, देखिए।", "hi"));
+  assert.ok(allowedTalk("Rice again? This one goes with roti also.", "en"));
+  assert.ok(!allowedTalk("Only forty for you, boss.", "en")); assert.ok(!allowedTalk("About 12 pieces in one plate.", "en", { known: "Eight pieces" }));
+  assert.ok(allowedTalk("Yes, about 8 pieces in one plate.", "en", { known: "about 8 pieces" }));
+});

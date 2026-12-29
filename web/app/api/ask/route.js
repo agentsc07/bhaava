@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { fromBulk, load } from "../../../lib/bulk.js";
 import { batch, india } from "../../../lib/db.js";
 import { candidates, clipIn, nearest, offersIn } from "../../../lib/catalogue.js";
-import { best, choose, fromLetters, priced, prism, suits } from "../../../lib/choose.js";
+import { best, choose, fromLetters, partOfDay, priced, prism, suits } from "../../../lib/choose.js";
 import { allowed, count, spend } from "../../../lib/meter.js";
 import { charge } from "../../../lib/orders.js";
 import { dealText, work } from "../../../lib/recorder.js";
@@ -14,12 +14,12 @@ import { REASONS, REASON_ASKED_FIRST, REASON_OTHER } from "../../../lib/words.js
 import { TAPS } from "../../ask/words.js";
 import { door } from "../../access";
 import { fromSpeech, mixed } from "../language";
-import { liveLine } from "../live";
+import { sky, talk } from "../live";
 import { LANGS, PLACES } from "../places";
 import { call, seal, unseal } from "../sarvam";
 
 export const maxDuration = 15;
-const DEADLINE_MS = 5000, LIVE_MS = 1900, WEATHER_MS = 400, MAX_BYTES = 1_000_000, CONTEXT_MS = 5 * 60_000, ORDER_MS = 30 * 60_000, MOST_QUESTIONS = 3;
+const DEADLINE_MS = 5000, LIVE_MS = 2100, WEATHER_MS = 400, MAX_BYTES = 1_000_000, CONTEXT_MS = 5 * 60_000, ORDER_MS = 30 * 60_000, MOST_QUESTIONS = 4;
 const SITES = PLACES.slice(0, 4);
 
 async function transcribe(audio, signal) {
@@ -45,6 +45,10 @@ async function offer(data, { pick: { shop, product, campaign }, price, was, rule
     context: seal({ ...ctx, use: "ad", asked: false, shop: shop.id, product: product.id, campaign: campaign.id, price, was, rule: rule?.id ?? "", seen: [...(ctx.seen ?? []), product.id] }, CONTEXT_MS),
   };
 }
+// What the shop may say about an item: what its owner approved, and nothing else.
+const knownOf = (shop, product) => [product.detail.en, ...(product.facts ?? []).map((f) => f.text.en), shop.open === "00:00" && shop.close === "24:00" ? "the shop is open all night" : `the shop is open ${shop.open} to ${shop.close}`].filter(Boolean).join("; ");
+// The last few turns, so an answer can follow from the one before. They live only in the sealed note, for as long as this one ad.
+const turnsOf = (ctx, ...more) => [...(ctx.talk ?? []), ...more.map(([role, content]) => ({ role, content: content.slice(0, 120) }))].slice(-6);
 const helped = async (ctx) => { if (!ctx.helped) await count("helped", { shop: ctx.shop, product: ctx.product, lang: ctx.lang, site: ctx.place }); };
 
 // One call answers everything: how they feel, which product and shop fit, at what price, and what to draw. Nothing they say is stored or logged.
@@ -74,6 +78,8 @@ export async function POST(request) {
     async start(out) {
       const started = Date.now(), send = (value) => !request.signal.aborted && out.enqueue(new TextEncoder().encode(JSON.stringify(value) + "\n"));
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]), now = india(), weather = Promise.race([weatherAt(ctx?.area ?? area).catch(() => ({})), new Promise((r) => setTimeout(r, WEATHER_MS, {}))]);
+      const live = (job, turns, l, more = {}) => weather.then((w) => talk(job, { turns, lang: l, energy, now: [partOfDay(Number(now.time.slice(0, 2))), sky(w)].filter(Boolean).join(", "), signal: AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)]), ...more })).catch((error) => { if (process.env.ANDAAZ_DEBUG) console.log("no live line:", error.message); return null; });
+      const token = (text, l, mood, shop) => text && { text, token: seal({ text, mood, lang: l, shop: shop?.id ?? "", energy }) };
       // Something different, once. Then the shop stops offering.
       const another = async (said) => {
         const { data, list } = await candidates({ area: ctx.area, site: ctx.site, campaign: ctx.c }), shop = data.shops.find((s) => s.id === ctx.shop);
@@ -81,10 +87,12 @@ export async function POST(request) {
         const left = [...offersIn(data, list, ctx.lang, ctx.mood), ...large].filter((c) => !ctx.seen.includes(c.product.id) && (!ctx.entry || c.shop.id === ctx.shop)), stop = () => send({ result: "last", lang: ctx.lang, line: clipIn(data, shop, "house", "last", null, ctx.lang) });
         if (ctx.seen.length >= 2 || !left.length || ctx.mood === "comfort") return stop();
         const products = left.filter((c, i) => left.findIndex((d) => d.product.id === c.product.id) === i).map((c) => c.product).slice(0, 8);
-        const { product } = await prism({ question: FEELING.asked, reply: [ctx.heard, said].filter(Boolean).join(". ") }, { product: suits(products, await weather) }, signal);
+        const { product } = await prism({ question: FEELING.asked, reply: [ctx.heard, said].filter(Boolean).join(". ") }, { product: suits(products, await weather, now) }, signal);
         const next = best(product, Boolean(said)), pick = next && nearest(left, next, order);
         if (!pick) return stop();
-        return send({ result: "offer", ...(await offer(data, { pick, ...priced(data, pick, { now, weather: await weather, visitor: { ...visitor(pick.shop.id), more: ctx.more } }) }, ctx)) });
+        const lead = said ? live("change", turnsOf(ctx, ["user", said]), ctx.lang, { mix: mixed(said, ctx.lang), shop: pick.shop, item: pick.product.name.en }) : null;
+        send({ result: "offer", lively: Boolean(lead), ...(await offer(data, { pick, ...priced(data, pick, { now, weather: await weather, visitor: { ...visitor(pick.shop.id), more: ctx.more } }) }, { ...ctx, talk: said ? turnsOf(ctx, ["user", said]) : ctx.talk })) });
+        if (lead) send({ live: token(await lead, ctx.lang, ctx.mood, pick.shop) });
       };
       try {
         if (step === "else") return await another("");
@@ -102,10 +110,15 @@ export async function POST(request) {
           const shop = data.shops.find((s) => s.id === ctx.shop), product = data.products.find((p) => p.id === ctx.product), plan = data.campaigns.find((c) => c.id === ctx.campaign), facts = ctx.asked ? [] : (product?.facts ?? []).filter((f) => f.text[ctx.lang]);
           const answers = await prism({ question: ctx.asked ? ANSWER.asked : ANSWER.offered, reply: heard }, {
             reply: { type: "choice", instructions: ANSWER.instructions, criteria: ANSWER.criteria },
+            turned: ANSWER.turned, price: ANSWER.price,
             health: { type: "choice", instructions: "Is this about an allergy, a health condition, or whether something is safe for someone to have?", criteria: { yes: "Mentions an allergy, diabetes, blood pressure, pregnancy, a diet, or asks if it is safe or healthy", no: "None of these" } },
             ...(facts.length && { fact: { type: "choice", instructions: `The shop knows only these facts about ${product.name.en}. Which one answers what the person asked?`, criteria: { ...Object.fromEntries(facts.map((f) => [f.id, f.text.en ?? f.text[ctx.lang]])), none: "None of these facts answers it" } } }),
           }, signal);
-          const result = ANSWER.decide(answers.reply.probabilities, answers.reply.choice);
+          const p = answers.reply.probabilities, costs = answers.price.probabilities.yes >= 0.6, turned = answers.turned.probabilities;
+          // Not a clear answer, but still talking to us: then it is a conversation. It can never become an order this way.
+          const result = ANSWER.decide(p, answers.reply.choice) ?? (!ctx.asked && (costs || (p.no < 0.45 && p.unclear < 0.8)) ? "chat" : null);
+          if (result === "danger") return send({ result });
+          if (turned.loss >= 0.3 || (turned.hurt >= 0.5 && result !== "yes")) return send({ result: "leave" });
           if (result === "yes" && ctx.asked) {
             const pick = { shop, product, campaign: plan };
             return send({ result: "offer", ...(await offer(data, { pick, ...priced(data, pick, { now, weather: await weather, visitor: { ...visitor(shop.id), more: false } }) }, ctx)) });
@@ -114,23 +127,30 @@ export async function POST(request) {
             await Promise.all([charge(ctx), count("yes", { product: ctx.product, shop: ctx.shop, lang: ctx.lang, site: ctx.place }), helped(ctx)]);
             return send({ result: "yes", line: clipIn(data, shop, "house", "yes", null, ctx.lang), go: seal({ use: "order", once: randomBytes(9).toString("base64url"), shop: ctx.shop, product: ctx.product, price: ctx.price, was: ctx.was, rule: ctx.rule, lang: ctx.lang, place: ctx.place, via: ctx.via ?? "", campaign: ctx.campaign }, ORDER_MS) });
           }
-          if (result === "question" && !ctx.asked) {
+          const questions = (ctx.questions ?? 0) + (costs ? 0 : 1);
+          if ((result === "question" || result === "chat") && !ctx.asked) {
+            if (questions > MOST_QUESTIONS) return send({ result: "no" }); // enough said: the shopkeeper closes kindly
             // The answer may only be a fact the owner approved. Health always goes to the shop, even when a fact exists.
-            const fact = answers.fact && answers.fact.choice !== "none" && answers.fact.probabilities[answers.fact.choice] >= 0.6 ? answers.fact.choice : null, health = answers.health.probabilities.yes >= 0.4;
-            const line = health ? clipIn(data, shop, "house", "health", null, ctx.lang) : fact ? clipIn(data, shop, "fact", `${ctx.product}:${fact}`, null, ctx.lang) : clipIn(data, shop, "house", "ask", null, ctx.lang);
-            const known = Boolean(fact) && !health, questions = (ctx.questions ?? 0) + 1;
+            const fact = result === "question" && answers.fact && answers.fact.choice !== "none" && answers.fact.probabilities[answers.fact.choice] >= 0.6 ? answers.fact.choice : null, health = answers.health.probabilities.yes >= 0.4;
+            const cost = !health && costs;
+            // A price is only ever said in its approved, checked line. So is anything about health, and any fact the owner recorded.
+            const line = health ? clipIn(data, shop, "house", "health", null, ctx.lang) : cost ? (ctx.rule ? clipIn(data, shop, "deal", `${ctx.product}:${ctx.rule}`, ctx.mood, ctx.lang) : clipIn(data, shop, "offer", ctx.product, ctx.mood, ctx.lang)) : fact ? clipIn(data, shop, "fact", `${ctx.product}:${fact}`, null, ctx.lang) : clipIn(data, shop, "house", "ask", null, ctx.lang);
+            const known = !health && (cost || Boolean(fact));
+            // Everything else is a conversation: answered live, from what the owner approved, or with “I’d have to check”.
+            const text = health || cost || fact ? null : await live("chat", turnsOf(ctx, ["user", heard]), ctx.lang, { mix: mixed(heard, ctx.lang), shop, item: product.name.en, known: knownOf(shop, product), asked: result === "question" });
+            if (result === "chat" && !text && !health && !cost && !fact) return send({ result: null, reason: "no words" });
             if (known) await helped(ctx);
-            return send({ result: "told", line, last: questions >= MOST_QUESTIONS, context: seal({ ...ctx, questions, helped: ctx.helped || known }, CONTEXT_MS) });
+            return send({ result: "told", line, live: token(text, ctx.lang, ctx.mood, shop), context: seal({ ...ctx, questions, talk: turnsOf(ctx, ["user", heard], ["assistant", text ?? line?.text ?? ""]), helped: ctx.helped || known }, CONTEXT_MS) });
           }
           if (result === "else" && !ctx.asked) return await another(heard);
-          return send({ result: result === "else" ? "no" : result });
+          return send({ result: result === "else" ? "no" : ["question", "chat"].includes(result) ? null : result });
         }
 
         const said = [before?.heard, heard].filter(Boolean).join(". ");
         let lang = tap || was !== "en" ? was : spoken ? spokenIn : heard ? fromLetters(heard) : null;
         // Unclear once: ask again. Unclear twice: close kindly. Asking for something nobody sells is not unclear: they are told so at once. Nothing is ever suggested on a guess.
-        const unsure = (data, l, line = "bye", how, sure) => send(before || sure ? { result: "none", lang: l, how, line: clipIn(data, null, "house", line, null, l) }
-          : { result: "again", lang: l, how, line: clipIn(data, null, "house", "again", null, l), again: seal({ use: "again", heard: said }, CONTEXT_MS) });
+        const unsure = (data, l, line = "bye", how, sure, text) => send(before || sure ? { result: "none", lang: l, how, line: clipIn(data, null, "house", line, null, l) }
+          : { result: "again", lang: l, how, line: clipIn(data, null, "house", "again", null, l), live: token(text, l, "gentle"), again: seal({ use: "again", heard: said }, CONTEXT_MS) });
         if (!heard) return unsure((await candidates({ area, site, campaign })).data, was);
         const likely = entry ?? order[0]?.[0], got = await choose({ said, latest: heard, lang, tap, again: Boolean(before), area, site, campaign, entry, order, now, weather: await weather, visitor: likely ? visitor(likely) : {}, signal });
         ({ lang } = got);
@@ -146,16 +166,16 @@ export async function POST(request) {
         if (got.result === "unsure") {
           // They asked for something nobody here sells: count only which kind of thing it was, and in which area.
           if (!before && got.wish) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [got.wish]], ["insert into wants values(?, ?, ?, 1) on conflict do update set n = n + 1", [now.day, got.wish, area]]]);
-          return unsure(data, lang, got.noFit ? "none" : "bye", how, got.gone);
+          return unsure(data, lang, got.noFit ? "none" : "bye", how, got.gone, !before && !got.gone && got.calm ? await live("again", [{ role: "user", content: said.slice(0, 200) }], lang, { mix: mixed(heard, lang) }) : null);
         }
         // The price is worked out again for the shop that was really chosen, in case it is not the nearest one.
         const price = priced(data, got.pick, { now, weather: await weather, visitor: { ...visitor(got.pick.shop.id), more: got.visitor.more } });
-        const reaction = got.from ? Promise.resolve(null) : liveLine(said, "", lang, AbortSignal.any([request.signal, AbortSignal.timeout(LIVE_MS)]), got.pick.shop, { mix: mixed(heard, lang), energy }).catch((error) => { if (process.env.ANDAAZ_DEBUG) console.log("no live line:", error.message); return null; });
-        const via = got.from?.shop.id ?? "", ready = await offer(data, { pick: got.pick, ...price }, { ...note, more: got.visitor.more, via, helped: Boolean(via) });
+        const reaction = got.from ? Promise.resolve(null) : live("lead", [{ role: "user", content: said.slice(0, 200) }], lang, { mix: mixed(heard, lang), shop: got.pick.shop });
+        const via = got.from?.shop.id ?? "", ready = await offer(data, { pick: got.pick, ...price }, { ...note, talk: turnsOf({}, ["user", said]), more: got.visitor.more, via, helped: Boolean(via) });
         if (via) await count("helped", { shop: got.pick.shop.id, product: got.pick.product.id, lang, site: place });
         send({ result: "offer", label: got.label, thing: got.thing, how: how && { ...how, price: price.price, was: price.was, rule: price.rule?.kind ?? null }, ...(got.from && { from: { shop: face(data, got.from.shop), line: got.from.line } }), react: got.from ? null : clipIn(data, got.pick.shop, "house", mood, null, lang), ...ready });
         const text = await reaction;
-        send({ live: text && { text, token: seal({ text, mood, lang, shop: got.pick.shop.id, energy }) } });
+        send({ live: token(text, lang, mood, got.pick.shop) });
       } catch (error) {
         if (error.name !== "TimeoutError" && error.name !== "AbortError") console.error("ask:", error.message);
         send({ result: null, reason: error.name === "TimeoutError" ? "too slow" : "failed" });

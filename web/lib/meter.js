@@ -23,7 +23,7 @@ export async function count(what, { product = "", shop = "", lang = "", site = "
 // Caps live in the database, so every copy of the server shares them.
 const MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
 const LIMITS = {
-  visitor: [Number(process.env.ANDAAZ_VISITOR_CAP) || 120, 10 * MINUTE], // a shared office or campus network counts as one visitor
+  visitor: [Number(process.env.ANDAAZ_VISITOR_CAP) || 240, 10 * MINUTE], // a shared office or campus network counts as one visitor
   ads: [Number(process.env.ANDAAZ_DAILY_CAP) || 2000, DAY],
   recording: [Number(process.env.ANDAAZ_RECORDING_CAP) || 40_000, DAY], // characters
   cloning: [Number(process.env.ANDAAZ_CLONING_CAP) || 24, DAY], // new voices

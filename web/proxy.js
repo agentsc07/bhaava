@@ -23,7 +23,7 @@ export async function proxy(request) {
   const no = stopped(request), { pathname, searchParams } = request.nextUrl, web = searchParams.get("site") === "web";
   if (no) return no;
   // An ad on somebody's website runs only if that website is on the list. This runs on Node everywhere, so it can read the list.
-  if (((pathname === "/api/start" && web) || (pathname === "/api/ask" && fromWeb(request))) && !webPass(request)) return NextResponse.json({ result: null, paused: true, reason: "site not allowed" }, { status: 403 });
+  if (((["/api/start", "/api/hello"].includes(pathname) && web) || (pathname === "/api/ask" && fromWeb(request))) && !webPass(request)) return NextResponse.json({ result: null, paused: true, reason: "site not allowed" }, { status: 403 });
   if (pathname !== "/ask") {
     const next = NextResponse.next();
     if (!pathname.startsWith("/api/") && pathname !== "/ad.js") next.headers.set("content-security-policy", "frame-ancestors 'self'");

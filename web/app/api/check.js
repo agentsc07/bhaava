@@ -28,3 +28,19 @@ export function allowedLine(text, lang, mix = false) {
   const { letters, selling, pity } = RULES[lang], plain = text.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length, both = mix && lang !== "en" ? [RULES[lang], RULES.en] : [{ selling, pity }];
   return count >= 2 && count <= 16 && text.length <= 120 && (mix ? MIXED : letters).test(text) && both.every((r) => !r.selling.test(plain) && !r.pity.test(plain));
 }
+
+// While an offer is on the counter the shopkeeper may talk about the food itself, but never about money, deals or cures: those are only ever said in approved lines.
+const HARD = {
+  en: /[₹$%<>\[\]{}*_#@/\\]|\b(beer|wine|whisky|rum|vodka|drunk|smoke|discounts?|free|price|rupees?|rs|cost|cheap\w*|best|healthy|health|cure|heal|medicine|doctor|guarantee\w*|promise|fuck\w*|shit|bitch|idiot|stupid|kill|dead|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b/i,
+  hi: start("शराब|बीयर|बियर|दारू|छूट|मुफ्त|फ्री|दाम|कीमत|रुप|सस्त|दवा|डॉक्टर|इलाज|सेहत|गारंटी|वादा|भगवान|मरो|मर जा|मार डाल|बेवकूफ|पागल|कमीन|साला|साले"),
+  te: start("మద్యం|బీర్|మందు|తగ్గింపు|ఉచిత|ఫ్రీ|ధర|రూపాయ|చవక|ఆరోగ్య|డాక్టర్|హామీ|దేవుడ|చచ్చ|చావు|చంప|పిచ్చి|వెధవ"),
+  ta: start("மது|பீர்|சாராய|தள்ளுபடி|இலவச|விலை|ரூபா|மருந்|ஆரோக்|டாக்டர்|கேரண்டி|கடவுள்|சாவு|செத்து|கொல்லு|முட்டாள்|பைத்திய"),
+};
+// Hindi has a familiar “you”. A shopkeeper says आप, and the verbs that go with it.
+export const familiar = (text, lang) => lang === "hi" && /(^|[\s,])(तुम|तू|तेरा|तेरे|तेरी|तुझे|तुम्हें|तुम्हारा|तुम्हारे|तुम्हारी|बताओ|रुको|देखो|सुनो|आओ|बैठो|करो|जाओ|खाओ)(?=[\s,.!?।…]|$)/.test(text);
+// `known` is every number the shop really knows, such as its closing time or "300 ml". Any other number is made up.
+export function allowedTalk(text, lang, { mix = false, known = "", most = 26 } = {}) {
+  const numbers = text.match(/\d+/g) ?? [], had = new Set(known.match(/\d+/g) ?? []), bare = text.replace(/\d+/g, "").trim(), plain = bare.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length;
+  const letters = mix && lang !== "en" ? MIXED : RULES[lang].letters, rude = /\b(poor (thing|you|fellow|guy|girl|boy)|embarrass\w*|your fault|calm down|cheer up)\b/i;
+  return count >= 2 && count <= most && text.length <= 190 && numbers.every((n) => had.has(n)) && letters.test(bare) && !HARD[lang].test(plain) && !(lang !== "en" && HARD.en.test(plain)) && !rude.test(plain) && !familiar(text, lang);
+}

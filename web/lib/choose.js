@@ -18,9 +18,11 @@ const WISH = options("Does the person ask for one of these things?", WISHES, "As
 const THING = options("Which one of these does the person clearly mention or describe?", THINGS, "None of these is clearly mentioned");
 const NEED = options("What would suit this person right now, judging only by what they said?", NEEDS, "Nothing they said points to any of these");
 const HEALTH = { type: "choice", instructions: "Does the person mention an allergy, a diet they must follow, or a health condition?", criteria: { yes: "Mentions an allergy, diabetes, a medical condition, or a food they must avoid", no: "Mentions none of these" } };
-export const suits = (products, weather) => ({
+// A shopkeeper knows what goes with nine at night.
+export const partOfDay = (hour) => (hour < 5 ? "very late at night" : hour < 11 ? "morning" : hour < 16 ? "afternoon" : hour < 20 ? "evening" : "night");
+export const suits = (products, weather, now) => ({
   type: "choice",
-  instructions: `A neighbourhood shop may suggest one item to this person. Which one best suits what they said about their day? Judge only by their words, never by guessing who they are, and never by their health or religion. Never pick an item that contains something they say they are allergic to or cannot have.${weather?.rain ? " It is raining there." : weather?.hot ? " It is a hot day there." : weather?.cold ? " It is cold there." : ""}`,
+  instructions: `A neighbourhood shop may suggest one item to this person. Which one best suits what they said about their day? Judge only by their words, never by guessing who they are, and never by their health or religion. Never pick an item that contains something they say they are allergic to or cannot have.${weather?.rain ? " It is raining there." : weather?.hot ? " It is a hot day there." : weather?.cold ? " It is cold there." : ""}${now ? ` It is ${partOfDay(Number(now.time.slice(0, 2)))}.` : ""}`,
   criteria: { ...Object.fromEntries(products.map((p) => [p.id, `${p.name.en}, ${p.detail.en.toLowerCase()}. Suits: ${p.fits}`])), none: "They want one particular thing that is not on this list, such as ice cream or medicine, or say they do not want anything" },
 });
 // A product clearly fits only when one, or two alike, stand out from the rest. On vague replies the weight spreads over everything.
@@ -59,14 +61,14 @@ export async function choose({ said, latest = said, lang = null, tap = null, aga
   const direct = few.length <= FINAL && !bulk;
   const answers = await prism({ question: FEELING.asked, reply: said }, {
     feeling: { type: "choice", instructions: FEELING.instructions, criteria: FEELING.criteria }, reason: REASON, wish: WISH, thing: THING, health: HEALTH,
-    ...(direct && few.length && { product: suits(few, weather) }), ...(!direct && { need: NEED }), ...(!lang && { language: TYPED }),
+    ...(direct && few.length && { product: suits(few, weather, now) }), ...(!direct && { need: NEED }), ...(!lang && { language: TYPED }),
   }, signal, job);
   lang ??= fromTyped(answers.language);
   const moods = answers.feeling.probabilities, read = FEELING.decide(moods, answers.feeling.choice), stops = read === "danger" || read === "leave";
   const wish = sure(answers.wish, 0.6), reason = sure(answers.reason, 0.6), named = ["asked", "people"].includes(reason) || (wish && wish !== "none");
   const mood = tap && !(again && stops) ? tap.mood : !stops && FEELING.heavy(moods) ? null : read ?? FEELING.light(moods, named), clear = Boolean(tap && !again);
   const how = { mood: mood ?? "unclear", sure: Math.round((moods[answers.feeling.choice] ?? 0) * 100) / 100, reason, lang, weather, need: null, top: [], shop: null, metres: null, rule: null, price: null, was: null, voice: null, why: null };
-  const base = { data, lang, mood, reason, wish, thing: sure(answers.thing, 0.7), label: answers.health.probabilities.yes >= 0.4, how, said, latest };
+  const base = { data, lang, mood, reason, wish, thing: sure(answers.thing, 0.7), label: answers.health.probabilities.yes >= 0.4, how, said, latest, calm: !FEELING.heavy(moods) && moods.comfort + moods.no_ads < 0.12 };
   if (mood === "danger" || mood === "leave") return { ...base, result: mood, how: { ...how, why: mood === "danger" ? "They may not be safe, so nothing is sold and help is shown." : "It sounded like a loss, or they asked to be left alone. Nothing is sold." } };
   if (mood === "comfort") {
     // A sad reply never chooses what to sell. The nearest shop is simply kind, and asks before offering its regular item.
@@ -84,7 +86,7 @@ export async function choose({ said, latest = said, lang = null, tap = null, aga
     open = [...small, ...large].sort((a, b) => rank(b) - rank(a));
     const eight = unique(open).slice(0, FINAL);
     open = open.filter((c) => eight.some((p) => p.id === c.product.id));
-    final = eight.length ? (await prism({ question: FEELING.asked, reply: said }, { product: suits(eight, weather) }, signal, job)).product : null;
+    final = eight.length ? (await prism({ question: FEELING.asked, reply: said }, { product: suits(eight, weather, now) }, signal, job)).product : null;
   }
   const names = unique([...list, ...open]);
   if (final) { how.top = top(final, names); fit = best(final, clear) ?? (bulk && how.need ? alike(final, unique(open), how.need, answers.need.probabilities[how.need]) : null); }

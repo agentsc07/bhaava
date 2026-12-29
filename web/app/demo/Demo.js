@@ -21,6 +21,8 @@ const FIXED = { afternoon: "15:10", night: "23:40" };
 const clockNow = () => new Date().toTimeString().slice(0, 5);
 const slotAt = (hhmm) => (Number(hhmm.slice(0, 2)) >= 20 || Number(hhmm.slice(0, 2)) < 5 ? "night" : "day");
 
+const aboutOf = (id, i) => { const app = APPS[id], item = app.items?.[i]; return id === "story" ? app.title : id === "news" ? app.match.title : item ? `${item.title}, by ${item.by}` : ""; };
+
 export default function Demo({ fonts }) {
   const [id, setId] = useState("music");
   const [time, setTime] = useState("now");
@@ -35,6 +37,7 @@ export default function Demo({ fonts }) {
   const app = APPS[id], state = states[id], Screen = SCREENS[id];
   const items = app.items, hour = FIXED[time] ?? clock, when = slotAt(hour);
   const inAd = phase === "ad" || phase === "leaving";
+  const about = aboutOf(id, state.i); // only the title on the page, so the hello can fit the moment
 
   const change = useCallback((patch) => setStates((all) => ({ ...all, [id]: { ...all[id], ...patch(all[id]) } })), [id]);
   const pick = (i) => change(() => ({ i, t: 0, on: true }));
@@ -176,7 +179,7 @@ export default function Demo({ fonts }) {
           {inAd && (
             <div className="break">
               <p>The ad is starting</p>
-              <iframe key={when} ref={frame} src={`/ask?site=${id}&slot=${when}&how=1`} title="An ad that asks how you are" allow="microphone; autoplay; geolocation" />
+              <iframe key={when} ref={frame} src={`/ask?${new URLSearchParams({ site: id, slot: when, how: 1, about, hour: Number(hour.slice(0, 2)) })}`} title="An ad that asks how you are" allow="microphone; autoplay; geolocation" />
             </div>
           )}
         </div>

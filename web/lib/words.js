@@ -71,7 +71,7 @@ export const WISHES = {
   pets: { when: "food or things for a pet", name: "Pet food" }, home: { when: "cleaning or household things", name: "Household things" },
 };
 // Words shopkeepers use for people. A live line may only use the ones this shopkeeper kept.
-export const ADDRESS = /\b(anna|akka|boss|bhai|bhaiya|bhaiyya|didi|yaar|yaaro|dude|bro|guru|sir|madam|beta|dost|macha|mama|chellam|thambi|machi|thala|dear)\b|भाई|भैया|दीदी|बॉस|यार|बेटा|दोस्त|सर जी|मैडम|अन्ना|అన్నా|అక్కా|బాస్|బాబు|గురూ|తమ్ముడూ|చెల్లీ|సార్|మేడమ్|మామా|அண்ணா|அக்கா|தம்பி|தங்கச்சி|மச்சி|மச்சான்|தலைவா|பாஸ்|சார்|மேடம்|மாமா|செல்லம்/giu;
+export const ADDRESS = /\b(anna|akka|boss|bhai|bhaiya|bhaiyya|didi|yaar|yaaro|dude|bro|guru|sir|madam|beta|dost|macha|mama|chellam|thambi|machi|thala|dear)\b|(?<![\u0900-\u097f\u0b80-\u0bff\u0c00-\u0c7f])(?:भाई|भैया|दीदी|बॉस|यार|बेटा|दोस्त|सर जी|मैडम|अन्ना|అన్నా|అక్కా|బాస్|బాబు|గురూ|తమ్ముడూ|చెల్లీ|సార్|మేడమ్|మామా|அண்ணா|அக்கா|தம்பி|தங்கச்சி|மச்சி|மச்சான்|தலைவா|பாஸ்|சார்|மேடம்|மாமா|செல்லம்)/giu;
 
 // What a product is for. Each product is tagged once with these, so a reply can be matched against any number of products without reading them all.
 export const NEEDS = {

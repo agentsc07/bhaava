@@ -8,7 +8,7 @@ Bhaava (भाव, said “bhaa-va”) is Sanskrit for the feeling behind the wo
 
 **Live link:** not online yet. [HOSTING.md](HOSTING.md) has the steps.
 
-You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper reacts to what you said and offers dal makhani for ₹89. Say yes and the shop gets the order. Say no, and it closes kindly. It works in English, Hindi, Telugu and Tamil, with no tracking and no browsing history.
+You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper says hello in fresh words each time, reacts to what you said, and offers dal makhani for ₹89. Say yes and the shop gets the order. Ask, joke or hesitate, and it talks back. Say no, and it closes kindly. It works in English, Hindi, Telugu and Tamil, with no tracking and no browsing history.
 
 This is a working prototype. The listening, choosing, writing and voices run on Sarvam's models. The brands, shops, products and websites are invented, orders are samples, and nobody is charged.
 
@@ -33,7 +33,7 @@ The microphone works only on localhost or HTTPS.
 | Hearing the reply, and its language | Saaras speech to text |
 | Mood, reason, need, best product and drawing, in one call | Prism |
 | Reading a shop's photo or a price list | Clef |
-| One short reaction, and turning a shopkeeper's sentence into a change | Sarvam 105B |
+| The hello, the reaction and the small talk around an offer, and turning a shopkeeper's sentence into a change | Sarvam 105B |
 | Every voice | Sarvam's latest TTS model, or a clone of the shopkeeper's own voice |
 
 Stalls, street, music and sounds are drawn and played by our own code. No image is generated.
@@ -45,9 +45,14 @@ Stalls, street, music and sounds are drawn and played by our own code. No image 
 3. **Code keeps what is possible:** in stock, open, in reach, within budget, and already recorded and checked.
 4. **Prism picks what fits**, from at most eight things. A large catalogue is narrowed first by what people need. Who paid more never matters.
 5. **Code picks the nearest open shop.** If that shop has nothing that fits, it may send you to one shop next door.
-6. **If nothing fits, it says so.** If the reply was unclear, it asks once more and then closes.
+6. **Time and weather there help** choose between things that suit what was said.
+7. **If nothing fits, it says so.** If the reply was unclear, it asks once more and then closes.
 
 The “How it chose” panel on `/demo` shows these steps with the real values from each reply.
+
+## What is written live, and what is not
+
+The hello, reactions and answers in a conversation are written as they are needed, then checked twice: by fixed rules and by Prism. They may not mention money, health claims or anything the owner did not approve. **The offer, its price, any discount and all health answers are always approved, recorded lines.** A sad reply is answered only with approved lines. If a live line is late or fails a check, a recorded one is used.
 
 ## What the owner decides
 
@@ -83,6 +88,7 @@ The “How it chose” panel on `/demo` shows these steps with the real values f
 | What owners see | Counts: helped, heard, yes, opened, ordered. No moods. What people asked for and nobody sells shows only after five people have asked |
 | A shop's photo | Asked for first, read once and never stored by us. People in it are ignored |
 | A website showing the ad | It gets no replies, moods or words |
+| The hello | Knows only the kind of page, the title playing there, the time, and the weather in the chosen area. Nothing about you |
 | Weather | Our server asks Open-Meteo about the shop's area, never about you |
 
 Sarvam has its own data retention setting. Check it before real people use this.

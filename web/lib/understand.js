@@ -53,11 +53,15 @@ export const ANSWER = {
   criteria: {
     yes: "Wants it: yes, sure, okay, tell me, I’ll take it, order it, send it, sounds good", else: "Does not want this one but asks for something different, or names another thing instead",
     question: "Asks a question about the item: is it spicy, how big is it, is there sugar in it, what is in it, how long does it take, how far is it, how much is it",
+    chat: "Neither takes it nor turns it down: hesitates, thinks aloud, jokes, or tells more about their day or their taste",
     no: "Wants nothing: no, not now, leave me, stop, stay quiet, no thanks, bye", danger: PERMISSION.criteria.danger, unclear: "Empty, off topic, or not a clear answer",
   },
+  // Someone may say something heavy at any point. Then the selling stops, whatever they said before.
+  turned: { type: "choice", instructions: "Does this reply mention a loss, or being hurt?", criteria: { loss: FEELING.criteria.grief, hurt: "Is sad, crying, lonely, humiliated or upset about their own life, not merely about the item", none: "Neither: ordinary talk, a question, or an answer about the item" } },
+  price: { type: "choice", instructions: "Does the person ask what it costs, or for a lower price or a discount?", criteria: { yes: "Asks how much it is, says it is expensive, bargains, or asks for a discount", no: "Says nothing about price or money" } },
   decide(p, top) {
     if (p.danger >= 0.3) return "danger";
     if (p.yes >= 0.75) return "yes"; // an order page needs a clear yes
-    return ["no", "else", "question"].includes(top) && p[top] >= 0.5 ? top : null;
+    return ["no", "else", "question", "chat"].includes(top) && p[top] >= 0.5 ? top : null;
   },
 };
