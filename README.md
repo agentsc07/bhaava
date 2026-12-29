@@ -4,11 +4,16 @@
 
 Bhaava (भाव, said “bhaa-va”) is Sanskrit for the feeling behind the words. *Ads guess who you are. Ours asks how you are.*
 
-<img src="docs/ad.png" width="260" alt="A drawn grocery stall at dusk in the rain. Its price board reads 89 rupees, dal makhani, ready in five minutes, Lakshmi Stores, 500 metres away.">
+<img src="docs/ad.gif" width="260" alt="A stall asks how the evening is going. After good news in Telugu, the sign turns to గులాబ్ మిఠాయి ఘర్, the street goes bright pink, and the price board shows a box of kaju katli at 230 rupees, down from 260."> <img src="docs/ad.png" width="260" alt="The same ad after a tired reply in English: a grocery stall at night, Lakshmi Stores, offering dal makhani for 89 rupees.">
 
 Live demo: coming today · Film: coming today · [How it works](#how-it-works) · [Run it](#run-it)
 
-You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper says hello in fresh words each time, reacts to what you said, and offers dal makhani for ₹89. Say yes and the shop gets the order. Ask, joke or hesitate, and it talks back. Say no, and it closes kindly. It works in English, Hindi, Telugu and Tamil, with no tracking and no browsing history.
+You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper says hello in fresh words each time, reacts to what you said, and offers dal makhani for ₹89. Say yes and the shop gets the order. Ask, joke or hesitate, and it talks back. Say no, and it closes kindly. It works in English, Hindi, Telugu, Tamil and Kannada, with no tracking and no browsing history.
+
+| | |
+| --- | --- |
+| <img src="docs/four-people.jpg" alt="Four phones side by side: a Telugu, a Hindi and a Tamil reply each get a different shop, colour and offer. The fourth, after a death in the family, is almost dark and sells nothing."><br>One ad break, four people, four different ads. | <img src="docs/how-it-chose.jpg" alt="The ad beside a paper slip that lists what it heard, the mood, the best products with scores, the shop, the price and the time taken."><br>“How it chose”, with the real values from one reply. |
+| <img src="docs/create.jpg" alt="The console's Create page: a large live stall, six goals, and fifteen kinds of shop."><br>A seller starts with what they want. | <img src="docs/shop.jpg" alt="The shopkeeper's phone page in Telugu, with today's orders, six settings and one large button for speaking a change."><br>A shopkeeper runs it by phone, by speaking. |
 
 This is a working prototype. The listening, choosing, writing and voices run on Sarvam's models. The brands, shops, products and websites are invented, orders are samples, and nobody is charged.
 
@@ -54,10 +59,12 @@ You need Node 20.9 or newer and a Sarvam API key.
 ```bash
 cp .env.example .env     # add your key and TTS model ID
 cd web && npm install
-npm run record           # makes and checks the spoken lines, once
+ANDAAZ_RECORDING_CAP=100000 npm run record   # makes and checks about 1,560 spoken lines, once
 npm run build
 set -a; . ../.env; set +a; npm start      # http://localhost:3000
 ```
+
+Recording uses your Sarvam credits: about 80,000 characters for ten shops in five languages. Without that setting it stops at 40,000 a day and carries on the next day. If it is stopped, run it again: finished lines are kept.
 
 The microphone works only on localhost or HTTPS.
 
@@ -134,7 +141,7 @@ Sarvam has its own data retention setting. Check it before real people use this.
 ## Not finished
 
 - No payments, delivery, or real sharing of money with websites. That share is a plan.
-- Hindi, Telugu and Tamil lines are drafts until fluent speakers check them (`npm run lines` writes the list).
+- Hindi, Telugu, Tamil and Kannada lines are drafts until fluent speakers check them (`npm run lines` writes the list).
 - Not tested with a crowd, a noisy room or many phones. Our tests used typed and AI-spoken replies.
 - Usage is capped, and Sarvam's plan allows 120 decisions a minute. Each answer uses at least one.
 
