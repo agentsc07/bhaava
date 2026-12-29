@@ -13,7 +13,7 @@ You say “Long day, I can’t cook tonight.” The stall turns into the nearest
 | | |
 | --- | --- |
 | <img src="docs/four-people.jpg" alt="Four phones side by side: a Telugu, a Hindi and a Tamil reply each get a different shop, colour and offer. The fourth, after a death in the family, is almost dark and sells nothing."><br>One ad break, four people, four different ads. | <img src="docs/how-it-chose.jpg" alt="The ad beside a paper slip that lists what it heard, the mood, the best products with scores, the shop, the price and the time taken."><br>“How it chose”, with the real values from one reply. |
-| <img src="docs/create.jpg" alt="The console's Create page: a large live stall, six goals, and fifteen kinds of shop."><br>A seller starts with what they want. | <img src="docs/shop.jpg" alt="The shopkeeper's phone page in Telugu, with today's orders, six settings and one large button for speaking a change."><br>A shopkeeper runs it by phone, by speaking. |
+| <img src="docs/create.jpg" alt="The console's Create page: a large live stall, six goals, and fifteen kinds of shop."><br>A seller starts with what they want. | <img src="docs/shop.jpg" alt="The shopkeeper's page in Telugu: their own stall, with 79 rupees on its board and the old 89 crossed out, beside one large button for speaking a change."><br>A shopkeeper changes a price by speaking, and sees it on their own stall. |
 
 This is a working prototype. The listening, choosing, writing and voices run on Sarvam's models. The brands, shops, products and websites are invented, orders are samples, and nobody is charged.
 
