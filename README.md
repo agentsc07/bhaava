@@ -35,7 +35,7 @@ As you talk, the whole ad changes with you: its colours, weather, signboard, lan
 
 | | |
 | --- | --- |
-| <img src="docs/four-people.jpg" alt="Four phones side by side: a Telugu, a Hindi and a Tamil reply each get a different shop, colour and offer. The fourth, after a death in the family, is almost dark and sells nothing."><br>**One ad break, four people.** Each gets a different shop, mood and language, and the person who is grieving is sold nothing. | <img src="docs/how-it-chose.jpg" alt="The ad beside a paper slip that lists what it heard, the mood, the best products with scores, the shop, the price and the time taken."><br>**“How it chose.”** The demo shows the real values behind every choice. |
+| <img src="docs/four-people.jpg" alt="Four phones side by side: a Telugu, a Hindi and a Tamil reply each get a different shop, colour and offer. The fourth, after a death in the family, is almost dark and sells nothing."><br>**One ad break, four people.** Each gets a different shop, mood and language, and the person who is grieving is sold nothing. | <img src="docs/how-it-chose.jpg" alt="The ad beside a paper slip that lists what it heard, the mood, the best products with scores, the shop, the price and the time taken."><br>**“How it chose.”** The demo shows the real values behind every choice, with the reply's meaning in English. |
 | <img src="docs/create.jpg" alt="The console's Create page: a large live stall, six goals, and fifteen kinds of shop."><br>**The brand console.** A seller begins with what they want to achieve. | <img src="docs/shop.jpg" alt="The shopkeeper's page in Telugu: their own stall, with 79 rupees on its board and the old 89 crossed out, beside one large button for speaking a change."><br>**The shopkeeper's page.** A price changes by speaking, and the stall shows it. |
 
 ## Features
@@ -102,7 +102,9 @@ After that, your music, news or video carries on from where it stopped.
 | Hearing the reply and recognising its language | Saaras |
 | Understanding mood, reason and need, choosing what to show, and checking live lines | Prism |
 | Writing the hello, the reactions and the small talk, and turning a shopkeeper's sentence into a change | Sarvam 105B |
-| Speaking, in every mood and language | Sarvam's latest TTS model, or a clone of the shopkeeper's voice |
+| Speaking, in every mood and language | Sarvam's latest TTS model |
+| Speaking in the shopkeeper's own voice, with their recorded consent | Sarvam voice cloning |
+| Showing what a reply means in English, in “How it chose” | Mayura |
 | Reading a photo of a shop | Clef |
 | Reading a printed price list | Document AI |
 
