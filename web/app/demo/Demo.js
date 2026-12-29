@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SITE_AREA } from "../ask/words";
+import { SAMPLE } from "../../lib/street";
 import { APPS } from "./content";
 import { Music, News, Story, Video } from "./apps";
 import { Icon } from "./art";
@@ -92,8 +92,8 @@ export default function Demo({ fonts }) {
 
   // Asks first whether there is anything to show, so a closed street never opens an empty ad.
   const open = async () => {
-    const got = await fetch(`/api/start?site=${id}&slot=${when}`).then((r) => r.json(), () => null), at = localStorage.getItem("andaaz:place") ?? SITE_AREA[id];
-    const some = Boolean(got && !got.paused && got.areas?.some((a) => a.id === at));
+    const got = await fetch(`/api/start?street=${SAMPLE}&site=${id}&slot=${when}`).then((r) => r.json(), () => null);
+    const some = Boolean(got && !got.paused && got.areas?.length);
     setShut(!some); setTold((was) => ({ how: null, step: null, mood: undefined, run: was.run + 1 })); setPhase(some ? "ad" : "after");
   };
   const start = () => { asked.current = true; aim(); open(); };
@@ -104,7 +104,7 @@ export default function Demo({ fonts }) {
       if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
       const { type, how, step } = e.data ?? {};
       if (type === "andaaz:end") end();
-      if (type === "andaaz:how" && how) setTold((was) => ({ ...was, how, run: was.run + 1 }));
+      if (type === "andaaz:how" && how) setTold((was) => ({ ...was, how: { ...was.how, ...how }, run: was.run + 1 }));
       if (type === "andaaz:step") setTold((was) => ({ ...was, step, ...("mood" in e.data && { mood: e.data.mood }) }));
     };
     addEventListener("message", hear);

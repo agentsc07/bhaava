@@ -2,21 +2,23 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Say, pause, words } from "../ad/parts";
 import { createPlayer } from "../ad/sound";
-import { SIGN, SITE_AREA } from "../ask/words";
+import { SAMPLE } from "../../lib/street";
+import { SIGN, UI } from "../ask/words";
 import { MOODS, TONGUES, rupees, share, sold } from "../demo/account";
 import { Music, News, Story, Video } from "../demo/apps";
 import { APPS } from "../demo/content";
-import Stall from "../scene/Stall";
-import { WORLDS, partOf, streetOf, worldVars } from "../scene/worlds";
+import Street from "../scene/Street";
+import { WORLDS, partOf, worldVars } from "../scene/worlds";
 import { PEOPLE } from "./people";
 import { answer, ready } from "./real";
 
 const SCREENS = { music: Music, story: Story, video: Video, news: News };
-const READ_MS = { en: 330, hi: 330, te: 480, ta: 480, kn: 480 }, LEAST_MS = 1600; // long enough to read a line that has no recorded voice yet
+const READ_MS = { en: 330, hi: 330, te: 480, ta: 480, kn: 480 }, LEAST_MS = 1600, SLIDE_MS = 950; // long enough to read a line that has no recorded voice yet
 const HOST = { place: "stall", view: "stall", signText: SIGN.en, lang: "en", scene: "opening", turning: "", thing: null, product: null, doing: "" };
-// Four sites, four streets, and a different stall asking on each. The last street and keeper belong to no sample shop, so a stall that closes there is still unlike the rest.
-const HOSTS = { music: { look: "tea", keeper: "woman", street: "platform" }, story: { look: "restaurant", keeper: "grandmother", street: "sea" }, video: { look: "juice", keeper: "young_man", street: "avenue" }, news: { look: "bakery", keeper: "man", street: "highway" } };
-const SITE = ({ site }) => ({ ad: false, stall: { ...HOST, ...HOSTS[site] }, line: null, reply: null, how: null, state: "site" }); // state: site, asked, now, done
+// Four sites, and a different shop of the sample street asking on each. None of them is where the example replies end, so four different shops are seen.
+export const GREETERS = { music: "chai-adda", story: "selvi", video: "taaza", news: "noor" };
+const lookOf = ({ id, look, keeper, street, place = "stall" }) => ({ id, look, keeper, street, place });
+const SITE = () => ({ ad: false, stall: HOST, beside: null, sliding: false, line: null, reply: null, how: null, state: "site" }); // state: site, asked, now, done
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const nothing = () => {};
 
@@ -66,9 +68,9 @@ export default function Wall({ fonts }) {
       for (let n = 2; !still() && n < letters.length; n += 2) { if (over()) return; show(i, { reply: { ...reply, said: letters.slice(0, n).join("") } }); await pause(38); }
       if (over()) return;
       show(i, { reply, stall: { doing: "thinking" } });
-      [got] = await Promise.all([answer(set, site, reply.said).catch(() => null), pause(700)]);
+      [got] = await Promise.all([answer(set, site, reply.said, GREETERS[site]).catch(() => null), pause(700)]);
       if (over()) return;
-      if (got?.result && got.result !== "again") break;
+      if (got?.result && !["again", "shelf"].includes(got.result)) break;
     }
     if (!got?.result) { show(i, { state: "done", stall: { doing: "" }, line: null, failed: true }); return pause(600); }
     const lang = got.lang ?? "en";
@@ -76,19 +78,20 @@ export default function Wall({ fonts }) {
     if (!got.shop) {
       // Nothing is sold: a loss, a wish to be left alone, or nothing that fits. The stall closes, or asks once more.
       const line = got.line ?? set.bye[lang];
-      const closes = got.result !== "again";
+      const closes = !["again", "shelf"].includes(got.result);
       player.current.place(closes ? "closed" : "opening");
       show(i, { line: null, stall: { doing: "", lang, signText: SIGN[lang], scene: closes ? "closed" : "opening" } });
       await pause(closes ? 1500 : 200);
       if (!over()) await speak(i, line.text, line.clip && `/api/clip/${line.clip}`, lang);
     } else {
-      const { shop, mood } = got, to = { lang, scene: mood, look: shop.look, keeper: shop.keeper, street: streetOf(SITE_AREA[site], shop.street), place: shop.place ?? "stall", signText: shop.name[lang], brand: shop.brand, doing: "", thing: got.thing ?? null };
+      const { shop, mood } = got, to = { lang, scene: mood, ...lookOf(shop), signText: shop.name[lang], brand: shop.brand, doing: "", thing: got.thing ?? null };
       player.current.place(mood);
-      if (!still()) { show(i, { line: null, stall: { turning: "rain", doing: "" } }); await pause(380); if (over()) return; }
-      show(i, { line: null, stall: { ...to, turning: still() ? "" : "flip" } });
-      const [live] = await Promise.all([got.live, pause(still() ? 0 : 700)]);
+      // Along the street to the shop that has it, with its name and distance on screen.
+      const line = [shop.name[lang], typeof got.how?.metres === "number" && UI[lang].away(got.how.metres)].filter(Boolean).join(", ");
+      show(i, { line, stall: { doing: "" }, beside: to }); await pause(60); if (over()) return;
+      show(i, { sliding: true });
+      const [live] = await Promise.all([got.live, pause(still() ? 450 : SLIDE_MS).then(() => over() || show(i, { stall: to, beside: null, sliding: false }))]);
       if (over()) return;
-      show(i, { stall: { turning: "" } });
       if (got.thing) player.current.thing(got.thing);
       // The line written for this reply first. If it has no voice, the shop's recorded one.
       if (live) show(i, { line: live.text });
@@ -117,7 +120,7 @@ export default function Wall({ fonts }) {
     await pause(400);
     // The ad break opens on all four at once.
     active.current = 0;
-    for (const [i, set] of sets.entries()) { if (id !== turn.current) return; show(i, { ad: true, state: "asked", line: set.opening.en.text, stall: { time: partOf(new Date().getHours()), rain: Boolean(set.weather?.[SITE_AREA[PEOPLE[i].site]]?.rain) } }); await pause(still() ? 0 : 140); }
+    for (const [i, set] of sets.entries()) { if (id !== turn.current) return; show(i, { ad: true, state: "asked", line: set.opening.en.text, stall: { ...lookOf(set.shops.find((s) => s.id === GREETERS[PEOPLE[i].site]) ?? set.shops[i % set.shops.length]), time: partOf(new Date().getHours()), rain: Boolean(set.weather?.[SAMPLE]?.rain) } }); await pause(still() ? 0 : 140); }
     await speak(0, sets[0].opening.en.text, sets[0].opening.en.clip && `/api/clip/${sets[0].opening.en.clip}`, "en");
     for (const i of PEOPLE.keys()) { if (id !== turn.current) return; await person(i, sets[i], id); }
     if (id === turn.current) setPlaying(false);
@@ -125,7 +128,7 @@ export default function Wall({ fonts }) {
   function stop() {
     turn.current += 1;
     player.current?.stop(); player.current?.place("none");
-    setPanels((all) => all.map((p, n) => (p.state === "done" ? p : SITE(PEOPLE[n]))));
+    setPanels((all) => all.map((p, n) => (p.state === "done" ? p : SITE())));
     setPlaying(false);
   }
 
@@ -137,14 +140,14 @@ export default function Wall({ fonts }) {
       </header>
       <div className="row" ref={row} role="group" aria-label="Four phones" tabIndex={-1}>
         {PEOPLE.map(({ site }, i) => {
-          const p = panels[i], { how, reply, stall } = p, world = Object.hasOwn(WORLDS, stall.scene) ? stall.scene : "opening";
+          const p = panels[i], { how, reply, stall } = p, world = [p.beside?.scene, stall.scene].find((s) => Object.hasOwn(WORLDS, s ?? "")) ?? "opening";
           return (
             <section key={site} className="world" style={worldVars(world, stall.time)} data-world={world} data-state={p.state} aria-label={APPS[site].name}>
               <div className="phone"><div className="canvas">
                 <Under site={site} />
                 {p.ad && (
                   <div className="stage" lang={stall.lang} data-lang={stall.lang}>
-                    <Stall {...stall} />
+                    <Street from={stall} to={p.beside ? { ...stall, ...p.beside } : undefined} sliding={p.sliding} />
                     <Words line={p.line} live={p.state === "now"} style={stall.scene === "closed" ? "comfort" : MOODS[stall.scene] ? stall.scene : ""} />
                     {reply && <p className="reply" lang={reply.lang}>{reply.said}</p>}
                   </div>
