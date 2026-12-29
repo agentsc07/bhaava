@@ -10,12 +10,12 @@ delete process.env.DATABASE_URL;
 const { all, one, run } = await import("../lib/db.js"), { snapshot, refresh } = await import("../lib/recorder.js"), { pauseAll, saveCampaign } = await import("../lib/catalogue.js");
 const { PATTERNS, fromBulk, load, patternProblems, queue, recordLikely, review, save, savePatterns, sentence, tag } = await import("../lib/bulk.js"), { readItems, readRows } = await import("../lib/sheet.js");
 
-const brand = { id: "big", name: "Big (invented)", never: ["cheap"], must: [] }, now = { day: "2026-12-29", time: "12:00" }, order = [["gulab"], ["rasoi"]];
+const brand = { id: "big", name: "Big (invented)", never: ["cheap"], must: [] }, now = { day: "2026-12-29", time: "12:00" }, order = [["gulab"], ["amma-mess"]];
 await run("insert into brands values('big', 'Big (invented)', '', '[\"cheap\"]', '[]')");
-const { id: plan } = await saveCampaign({ brand: "big", name: "Big", areas: ["indiranagar"], shops: ["gulab", "rasoi"], sites: ["music"], starts: "2026-12-01", ends: "2027-01-31", budget: 100, langs: ["en", "hi"], moods: ["gentle", "cheerful"] });
+const { id: plan } = await saveCampaign({ brand: "big", name: "Big", areas: ["indiranagar"], shops: ["gulab", "amma-mess"], sites: ["music"], starts: "2026-12-01", ends: "2027-01-31", budget: 100, langs: ["en", "hi"], moods: ["gentle", "cheerful"] });
 const shops = (await snapshot()).shops, none = async () => [];
 const sheet = (rows) => readItems(readRows(Buffer.from(["Name,Size,Price,Stock,Shop,Push,Hindi name", ...rows].join("\n"))), { shops }).items;
-const many = Array.from({ length: 300 }, (_, i) => `Plain Barfi ${String.fromCharCode(65 + (i % 26))}${i},One box,${100 + i},yes,${i % 2 ? "gulab" : "rasoi"},${i === 7 ? 3 : i < 20 ? 1 : 0},${i === 7 ? "सादी बर्फ़ी" : ""}`);
+const many = Array.from({ length: 300 }, (_, i) => `Plain Barfi ${String.fromCharCode(65 + (i % 26))}${i},One box,${100 + i},yes,${i % 2 ? "gulab" : "amma-mess"},${i === 7 ? 3 : i < 20 ? 1 : 0},${i === 7 ? "सादी बर्फ़ी" : ""}`);
 const put = async (rows) => { const got = await review(brand, sheet(rows), {}); return { ...got, ...(await save(brand, got.list, {}, { ask: none })) }; };
 const pick = async (more = {}) => { const data = await snapshot(); return { data, got: await fromBulk.pick({ data, needs: ["sweet"], area: "indiranagar", lang: "en", mood: "gentle", order, now, site: "music", ...more }) }; };
 const pass = () => run("update recordings set status='ready' where kind='bulk' and status='queued'");
@@ -27,7 +27,7 @@ test("a big sheet becomes bulk items that stay out of the snapshot", async () =>
   assert.deepEqual([done.big, done.small, done.tagged.rules], [300, 0, 300]);
   assert.equal((await snapshot()).products.some((p) => p.bulk), false);
   assert.equal(await fromBulk.any("indiranagar", { now, order }), true);
-  assert.equal(await fromBulk.any("madhapur", { now }), false);
+  assert.equal(await fromBulk.any("secunderabad", { now }), false);
 });
 test("an item without a checked recording is asked for, and never offered", async () => {
   const { got, data } = await pick();
@@ -59,7 +59,7 @@ test("a changed price is never spoken from the old recording", async () => {
 test("only today's share is recorded, and refresh leaves these clips alone", async () => {
   assert.equal((await one("select n from caps where id like 'bulk:%'")).n, 13); // 8 the first time, the last four of twelve for the other mood, then one more for the new price
   const data = await snapshot(), { id } = (await one("select id from products where bulk=1 and push=0"));
-  assert.equal(await queue((await load(data, [{ shop: "rasoi", product: id }, { shop: "gulab", product: id }])).filter((c) => c.kind === "offer")), 0);
+  assert.equal(await queue((await load(data, [{ shop: "amma-mess", product: id }, { shop: "gulab", product: id }])).filter((c) => c.kind === "offer")), 0);
   const live = (await one("select count(*) n from recordings where kind='bulk' and live=1")).n;
   await refresh();
   assert.equal((await one("select count(*) n from recordings where kind='bulk' and live=1")).n, live);

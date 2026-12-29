@@ -1,9 +1,9 @@
-// The ad speaks English until a reply is clearly in Hindi, Telugu or Tamil. When unsure, it stays as it is.
+// The ad speaks English until a reply is clearly in Hindi, Telugu, Tamil or Kannada. When unsure, it stays as it is.
 const count = (text, range) => (text.match(range) ?? []).length;
 
 // Returns a language when the letters settle it, or null for a reply that may be typed in English letters.
 export function fromLetters(text) {
-  const n = { hi: count(text, /[\u0900-\u0963\u0966-\u097f]/g), te: count(text, /[\u0c00-\u0c7f]/g), ta: count(text, /[\u0b80-\u0bff]/g) }, latin = count(text, /[a-z]/gi);
+  const n = { hi: count(text, /[\u0900-\u0963\u0966-\u097f]/g), te: count(text, /[\u0c00-\u0c7f]/g), ta: count(text, /[\u0b80-\u0bff]/g), kn: count(text, /[\u0c80-\u0cff]/g) }, latin = count(text, /[a-z]/gi);
   const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
   if (n[top] > 0 && n[top] * 2 >= latin) return top;
   return latin > 0 ? null : "en";
@@ -26,9 +26,10 @@ export const TYPED = {
     hindi: "Hindi written in English letters, such as: bahut thak gaya hoon, aaj din accha tha, haan batao",
     telugu: "Telugu written in English letters, such as: chala alasipoyanu, ee roju bagundi, avunu cheppu",
     tamil: "Tamil written in English letters, such as: romba tired ah irukku, innaiku nalla naal, seri sollunga",
+    kannada: "Kannada written in English letters, such as: tumba sustagide, ivattu chennagittu, haudu heli",
     other: "Another language, a name, or too short to tell",
   },
 };
 export function fromTyped({ choice, probabilities }) {
-  return probabilities[choice] >= 0.7 ? { hindi: "hi", telugu: "te", tamil: "ta" }[choice] ?? "en" : "en";
+  return probabilities[choice] >= 0.7 ? { hindi: "hi", telugu: "te", tamil: "ta", kannada: "kn" }[choice] ?? "en" : "en";
 }

@@ -39,7 +39,7 @@ test("whatever the model answers, nothing unsaid gets through", async () => {
   assert.equal(ask({ change: "limit", amount: 500 }, "do not spend much"), "amount");
   assert.equal(ask({ change: "drop table shops", product: "pakoda" }, "pakoda"), "unclear");
   assert.equal(ask({}, "hello"), "unclear");
-  assert.equal(ask({ change: "sold_out", product: "biryani" }, "no biryani today"), "which", "another shop’s product");
+  assert.equal(ask({ change: "sold_out", product: "meals" }, "no meals today"), "which", "another shop’s product");
   const { change } = check(view, { change: "offer", product: "pakoda", price: 55, until: "08:00" }, "pakoda 55 till 8");
   assert.deepEqual([change.kind, change.starts, change.ends, change.day, change.items[0].price], ["hours", "17:00", "20:00", view.now.day, 55], "the next 8 there is");
 });
@@ -52,17 +52,17 @@ test("a price past the owner’s limits is explained, with the nearest one allow
   assert.deepEqual([theirs.brand, theirs.instead.items[0].price], ["ghar-jaisa", 45]);
 });
 test("changes are done, undone, and kept to one shop", async () => {
-  await tapped("rasoi", { change: "sold_out", product: "biryani" }, "en");
-  assert.equal((await one("select available from stock where shop='rasoi' and product='biryani'")).available, 0);
-  await tapped("rasoi", { change: "closed", day: "tomorrow" }, "en");
-  assert.equal((await undo("rasoi", "en")).step, "done"); assert.equal((await one("select closed from shops where id='rasoi'")).closed, "");
-  await undo("rasoi", "en"); assert.equal((await one("select available from stock where shop='rasoi' and product='biryani'")).available, 1);
-  assert.equal((await undo("rasoi", "en")).step, "kept");
-  assert.equal((await tapped("rasoi", { change: "block", shop: "chai-adda" }, "en")).step, "again", "not a neighbour");
+  await tapped("amma-mess", { change: "sold_out", product: "meals" }, "en");
+  assert.equal((await one("select available from stock where shop='amma-mess' and product='meals'")).available, 0);
+  await tapped("amma-mess", { change: "closed", day: "tomorrow" }, "en");
+  assert.equal((await undo("amma-mess", "en")).step, "done"); assert.equal((await one("select closed from shops where id='amma-mess'")).closed, "");
+  await undo("amma-mess", "en"); assert.equal((await one("select available from stock where shop='amma-mess' and product='meals'")).available, 1);
+  assert.equal((await undo("amma-mess", "en")).step, "kept");
+  assert.equal((await tapped("amma-mess", { change: "block", shop: "chai-adda" }, "en")).step, "again", "not a neighbour");
 });
 test("a brand is asked about what is past its limits, and only that brand decides", async () => {
   const got = await tapped("lakshmi", { change: "offer", product: "namkeen", price: 30, why: "rain" }, "en");
-  assert.equal(got.step, "confirm"); assert.equal((await confirm("rasoi", got.token, "en")).step, "again", "a change belongs to one shop");
+  assert.equal(got.step, "confirm"); assert.equal((await confirm("amma-mess", got.token, "en")).step, "again", "a change belongs to one shop");
   await confirm("lakshmi", got.token, "en");
   assert.equal((await all("select 1 from rules where shop='lakshmi'")).length, 0);
   const [request] = await asked("ghar-jaisa");
@@ -74,13 +74,13 @@ test("a brand is asked about what is past its limits, and only that brand decide
 });
 test("a wish is shown from five people, not four", async () => {
   const { day } = (await at("lakshmi")).now;
-  await run("insert into wants values(?, 'icecream', 'madhapur', 4)", [day]); assert.equal((await today("lakshmi", "en")).wants.length, 0);
+  await run("insert into wants values(?, 'icecream', 'secunderabad', 4)", [day]); assert.equal((await today("lakshmi", "en")).wants.length, 0);
   await run("update wants set n=5"); assert.deepEqual((await today("lakshmi", "en")).wants.map((w) => [w.topic, w.n]), [["icecream", 5]]);
 });
 test("a shop’s own link brings a neighbour, beside the brand’s link", async () => {
   const theirs = await newInvite("ghar-jaisa"), mine = neighbourLink("lakshmi").split("invite=")[1], invite = await inviteFor(mine);
   assert.deepEqual([invite.brand.id, invite.by.id], ["ghar-jaisa", "lakshmi"]); assert.ok(await inviteFor(theirs)); assert.equal(await inviteFor(mine.replace("lakshmi", "gulab")), null);
-  const { key } = await apply(invite, { names: { en: "Ravi Corner", hi: "रवि कॉर्नर", te: "రవి కార్నర్" }, area: "madhapur", allNight: true, keeper: "man", products: ["namkeen"], lang: "te" }), shop = await one("select id, brought_by from shops where key=?", [key]);
+  const { key } = await apply(invite, { names: { en: "Ravi Corner", hi: "रवि कॉर्नर", te: "రవి కార్నర్" }, area: "secunderabad", allNight: true, keeper: "man", products: ["namkeen"], lang: "te" }), shop = await one("select id, brought_by from shops where key=?", [key]);
   assert.equal(shop.brought_by, "lakshmi");
   await place({ shop: shop.id, product: "namkeen", price: 60, lang: "te" });
   assert.deepEqual((await all("select free from shops where id in (?, 'lakshmi')", [shop.id])).map((s) => s.free), [5, 5]);

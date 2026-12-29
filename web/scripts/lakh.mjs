@@ -24,7 +24,7 @@ const FIRST = ["Malnad", "Godavari", "Konkan", "Deccan", "Kaveri", "Nilgiri", "A
 // The same numbers every time, so two runs can be compared.
 let seed = 20261229;
 const roll = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
-const things = KINDS.flatMap(([category, names, from, to, sizes]) => names.map((name) => ({ category, name, from, to, sizes }))), shops = ["chai-adda", "lakshmi", "rasoi", "gulab"], items = [];
+const things = KINDS.flatMap(([category, names, from, to, sizes]) => names.map((name) => ({ category, name, from, to, sizes }))), shops = ["chai-adda", "lakshmi", "amma-mess", "gulab"], items = [];
 make: for (let round = 0; ; round += 1) for (const t of things) {
   if (items.length >= many) break make;
   const name = `${FIRST[round % 20]} ${SECOND[Math.floor(round / 20) % 20]} ${t.name}`, detail = t.sizes[Math.floor(round / 400) % t.sizes.length];
@@ -41,7 +41,7 @@ if (sheet) {
 const { all, one, run } = await import("../lib/db.js"), { saveCampaign } = await import("../lib/catalogue.js"), { savePatterns, review, save, PATTERNS } = await import("../lib/bulk.js");
 const brand = { id: "lakh-bazaar", name: "Lakh Bazaar (invented)", never: [], must: [] };
 await run("insert or ignore into brands values(?, ?, 'Plain and friendly', '[]', '[]')", [brand.id, brand.name]);
-if (!(await one("select 1 from campaigns where brand=?", [brand.id]))) await saveCampaign({ brand: brand.id, name: "Lakh Bazaar test (invented)", areas: ["madhapur", "indiranagar"], shops, sites: ["music", "story", "video", "news"], starts: "2026-12-01", ends: "2027-02-28", budget: 5000 });
+if (!(await one("select 1 from campaigns where brand=?", [brand.id]))) await saveCampaign({ brand: brand.id, name: "Lakh Bazaar test (invented)", areas: ["secunderabad", "indiranagar"], shops, sites: ["music", "story", "video", "news"], starts: "2026-12-01", ends: "2027-02-28", budget: 5000 });
 await savePatterns(brand, { en: PATTERNS.en });
 const start = performance.now(), { list, wrong } = await review(brand, items), checked = performance.now(), done = await save(brand, list, null), saved = performance.now();
 console.log(`checked ${items.length} in ${Math.round(checked - start)} ms, ${wrong.length} left out; saved ${done.big} in ${Math.round(saved - checked)} ms; tagged`, done.tagged);

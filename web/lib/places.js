@@ -41,11 +41,11 @@ export async function mayOpen(request) {
 
 // One launch, by the key in its links. Only what a visitor may see.
 export async function launchOf(key) {
-  const row = key && (await one("select c.id, c.key, c.name, c.brand, c.shops, c.launched, c.paused, b.name brandName from campaigns c join brands b on b.id = c.brand where c.key=?", [String(key).slice(0, 40)]));
+  const row = key && (await one("select c.id, c.key, c.name, c.brand, c.shops, c.style, c.launched, c.paused, b.name brandName from campaigns c join brands b on b.id = c.brand where c.key=?", [String(key).slice(0, 40)]));
   return row ? { ...row, shops: JSON.parse(row.shops) } : null;
 }
 export async function shopIn(launch, id) {
-  const row = id && launch.shops.includes(id) && (await one("select id, name, look, keeper, lang, brand from shops where id=? and state='live' and off=0", [String(id)]));
+  const row = id && launch.shops.includes(id) && (await one("select id, name, look, keeper, street, lang, brand from shops where id=? and state='live' and off=0", [String(id)]));
   return row ? { ...row, name: JSON.parse(row.name), look: row.look.startsWith("{") ? JSON.parse(row.look) : row.look } : null;
 }
 // The address this site was opened at, for links that leave it.

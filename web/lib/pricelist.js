@@ -19,7 +19,7 @@ const short = (value, most) => String(value ?? "").replace(/[\p{Cc}\p{Cf}<>{}]/g
 
 // One clear whole price, or null so that a person has to type it.
 export function amount(printed) {
-  const numbers = String(printed ?? "").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[௦-௯]/g, (d) => d.charCodeAt(0) - 0xbe6).replace(/(\d),(?=\d)/g, "$1").match(/\d+(\.\d+)?/g) ?? [];
+  const numbers = String(printed ?? "").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[௦-௯]/g, (d) => d.charCodeAt(0) - 0xbe6).replace(/[೦-೯]/g, (d) => d.charCodeAt(0) - 0xce6).replace(/(\d),(?=\d)/g, "$1").match(/\d+(\.\d+)?/g) ?? [];
   const price = numbers.length === 1 ? Number(numbers[0]) : NaN;
   return Number.isInteger(price) && price >= 1 && price <= 99_999 ? price : null;
 }

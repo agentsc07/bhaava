@@ -5,14 +5,15 @@ import { Say, lineReader, pause, useFit, words } from "../ad/parts";
 import { createPlayer } from "../ad/sound";
 import Street from "../scene/Street";
 import { useScene } from "../scene/useScene";
+import { partOf, streetOf, worldVars } from "../scene/worlds";
 import { listen } from "./listen";
 import { NAMES, SIGN, SITE_AREA, UI } from "./words";
 import "../scene/scene.css";
 import "./ask.css";
 
-const SILENCE_MS = 7000, HELLO_MS = 1500, HOSTS = ["tea", "grocery", "restaurant", "sweets"], FAR_M = 15_000, SAME_M = 100;
+const SILENCE_MS = 7000, HELLO_MS = 1500, HOSTS = [["tea", "apron"], ["grocery", "woman"], ["bakery", "hijab"], ["flowers", "student"], ["fruit", "grandmother"], ["restaurant", "woman"]], FAR_M = 15_000, SAME_M = 100;
 const READ_MS_PER_WORD = { en: 330, hi: 330, te: 480, ta: 480 };
-const LANGS = ["en", "hi", "te", "ta"], SITES = ["music", "story", "video", "news"], PLACES = [...SITES, "web", "link", "poster", "sound"];
+const LANGS = ["en", "hi", "te", "ta", "kn"], SITES = ["music", "story", "video", "news"], PLACES = [...SITES, "web", "link", "poster", "sound"];
 const DARK_MS = 380, FLIP_MS = 700; // the stall goes dark for a moment, then the sign turns while the shopkeeper starts to speak
 const START = { step: "start", mood: null, lang: "en", shop: null, product: null, thing: null, line: null };
 const PLAY = { soft: { volume: 0.8 }, quick: { rate: 1.07 }, normal: {} };
@@ -24,6 +25,9 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const kept = { get: (key) => { try { return localStorage.getItem(key); } catch { return null; } }, set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* not allowed here */ } } };
 const remembered = () => { try { return JSON.parse(kept.get("andaaz:known")) ?? { shops: [] }; } catch { return { shops: [] }; } };
 
+// Which mood’s colours the picture and the page around it are in.
+const worldOfStep = ({ step, mood }) => (["closed", "care", "off"].includes(step) ? "closed" : mood ?? null);
+
 export default function Ask() {
   const [now, go] = useScene(START), at = useRef(START);
   const [set, setSet] = useState(null); // areas, shops, weather and the recorded opening
@@ -33,9 +37,9 @@ export default function Ask() {
   const [talk, setTalk] = useState(true), [typing, setTyping] = useState(false), [mic, setMic] = useState("idle"); // idle, listening, thinking, off
   const [typed, setTyped] = useState(""), [why, setWhy] = useState(false);
   const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null), mode = useRef({ talk: true, typing: false, off: false }), place = useRef({}), missedOnce = useRef(false), hello = useRef(null);
-  const [greet, setGreet] = useState(null), [host, setHost] = useState("tea"); // the hello for this visit, and which stall it comes from
+  const [greet, setGreet] = useState(null), [host, setHost] = useState(HOSTS[0]), [turned, setTurned] = useState(0); // the hello for this visit, and which stall it comes from
   const { step, mood, lang, shop, product } = now, ui = UI[lang], strip = where.shape === "strip", sound = where.shape === "sound";
-  const show = (next) => { at.current = next; go(next); if (place.current.how) tell({ type: "andaaz:step", step: next.step }); };
+  const show = (next) => { at.current = next; go(next); if (place.current.how) tell({ type: "andaaz:step", step: next.step, mood: worldOfStep(next) }); };
   const mode_ = (more) => { Object.assign(mode.current, more); if ("talk" in more) setTalk(more.talk); if ("typing" in more) setTyping(more.typing); };
 
   useEffect(() => {
@@ -74,6 +78,12 @@ export default function Ask() {
     const g = await greeting(l, place.current.area);
     if (at.current.lang === l) setGreet(g.text ? g : clip(place.current.set.opening[l]));
   }
+  // On the home page the sign turns through the languages we speak, until someone starts to talk.
+  useEffect(() => {
+    if (step !== "start" || still() || new URLSearchParams(location.search).get("turn") !== "1") return;
+    const every = setInterval(() => setTurned((n) => (n + 1) % LANGS.length), 4500);
+    return () => { clearInterval(every); setTurned(0); };
+  }, [step]);
   const stall = () => stage.current?.querySelector(".stall");
   function interrupt() {
     clearTimeout(timer.current);
@@ -210,8 +220,10 @@ export default function Ask() {
       if (!heard && got.react) await say(clip(got.react), id, { energy }); // no live line, or its voice failed: the approved one
     }
     if (id !== turn.current) return;
-    show({ ...at.current, ...base, shop: got.shop, product: got.product, metres: away(got.shop.id) });
+    // Close to the counter while the offer is said, then back.
+    show({ ...at.current, ...base, shop: got.shop, product: got.product, metres: away(got.shop.id), near: true });
     await say(clip(got.line), id, { energy, gap: 150 });
+    if (id === turn.current) show({ ...at.current, near: false });
     wait(id, "offer");
   }
   async function accept(got, id) {
@@ -284,18 +296,20 @@ export default function Ask() {
   }
   function answer(text) { const id = interrupt(); setMic("thinking"); understand({ text }, id); }
   function leave() { interrupt(); player.current?.place("none"); tell({ type: "andaaz:end" }); if (window.parent === window) show({ ...START, lang }); }
-  useEffect(() => { if (place.current.how && ["listening", "thinking"].includes(mic)) tell({ type: "andaaz:step", step: mic }); }, [mic]);
+  useEffect(() => { if (place.current.how && ["listening", "thinking"].includes(mic)) tell({ type: "andaaz:step", step: mic, mood: worldOfStep(at.current) }); }, [mic]);
   useFit(stage, [step, mood, lang, now.line, set, typing]);
 
   const back = ui.back[SITES.includes(where.place) ? where.place : "other"], busy = mic === "thinking", asking = ["question", "ask", "offer"].includes(step), here_ = set?.areas.find((a) => a.id === area);
   const opening = greet?.text, line = step === "start" ? opening : now.line, entry = set?.entry;
   const doing = busy ? "thinking" : mic === "listening" ? "listening" : step === "start" ? "waiting" : step === "offer" && product && !now.line ? "offering" : "";
-  const base = { scene: step === "closed" ? "closed" : mood ?? "opening", lang, turning: now.turning ?? "", rain: Boolean(set?.weather?.[area]?.rain), goal: set?.goal, shape: strip ? "strip" : where.shape === "card" ? "card" : "full", doing };
-  const drawn = (s) => ({ ...base, id: s?.id ?? "host", look: s?.look ?? entry?.look ?? host, keeper: s?.keeper ?? entry?.keeper ?? "woman", signText: s ? s.name[lang] : SIGN[lang], brand: s?.brand });
+  const picture = { scene: step === "closed" ? "closed" : mood ?? "opening", lang, turning: now.turning ?? "", rain: Boolean(set?.weather?.[area]?.rain), goal: set?.goal, shape: strip ? "strip" : where.shape === "card" ? "card" : "full", doing, time: partOf(where.hour ?? 18), view: now.near ? "counter" : step === "start" || step === "question" ? "street" : "stall" };
+  const host_ = LANGS[(LANGS.indexOf(lang) + turned) % LANGS.length];
+  const dress = entry ?? set?.dress; // how the campaign was made to look, before any shop is chosen
+  const drawn = (s) => ({ ...picture, lang: s ? lang : host_, id: s?.id ?? "host", look: (s ?? dress)?.look ?? host[0], keeper: (s ?? dress)?.keeper ?? host[1], street: (s ?? dress)?.street ?? streetOf(area), place: s?.place ?? "stall", logo: (s ?? dress)?.logo, brandColours: (s ?? dress)?.brandColours, mark: s?.mark, signText: s ? s.name[lang] : SIGN[host_], brand: s?.brand });
   const deal = product && { icon: product.icon, name: product.name[lang], price: product.price, was: product.was, reason: product.reason, lines: [product.detail[lang], shop.name[lang], now.metres !== null && ui.away(now.metres)].filter(Boolean) };
 
   return (
-    <main className="stage ask" ref={stage} lang={lang} data-lang={lang} data-step={step} data-shape={where.shape} data-mic={mic} data-typing={typing || undefined} data-dry={(set?.weather?.[area] && !set.weather[area].rain) || undefined}>
+    <main className="stage ask" style={worldVars(worldOfStep(now))} data-world={worldOfStep(now) ?? "opening"} ref={stage} lang={lang} data-lang={lang} data-step={step} data-shape={where.shape} data-mic={mic} data-typing={typing || undefined} data-dry={(set?.weather?.[area] && !set.weather[area].rain) || undefined}>
       {step !== "care" && !sound && <Street from={{ ...drawn(shop), thing: now.thing, product: deal || null }} to={now.beside ? { ...drawn(now.beside), product: null } : undefined} sliding={Boolean(now.sliding)} />}
       {sound && <div className="stall pulse" aria-hidden="true"><i /><i /><i /></div>}
       {step === "start" && set && <button className="start" onClick={() => begin(true)}><span>{ui.tap}</span></button>}

@@ -13,7 +13,7 @@ const EVERY_MS = 2000, SCREENS = ["sell", "offers", "hours", "neighbours", "limi
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
 
 export default function Shop({ secret, first }) {
-  const [lang, setLang] = useState(PLAIN[first.lang] ? first.lang : "en"), t = PLAIN[lang], spoken = PLAIN[first.lang] || first.lang === "ta" ? first.lang : "en";
+  const [lang, setLang] = useState(PLAIN[first.lang] ? first.lang : "en"), t = PLAIN[lang], spoken = PLAIN[first.lang] || ["ta", "kn"].includes(first.lang) ? first.lang : "en";
   const [now, setNow] = useState(null), [board, setBoard] = useState(null), [screen, setScreen] = useState("today"), [topic, setTopic] = useState("");
   const [wrong, setWrong] = useState(null), [offline, setOffline] = useState(false), [note, setNote] = useState(null), [busy, setBusy] = useState(false), [tell, setTell] = useState(null), [sound, setSound] = useState(false), [later, setLater] = useState([]), [readying, setReadying] = useState([]);
   const top = useRef(null), audio = useRef(null), queue = useRef([]), playing = useRef(false), known = useRef(null), poll = useRef(null), telling = useRef(false), language = useRef(lang), me = useRef(first);

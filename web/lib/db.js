@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { AREAS, BRANDS, CAMPAIGNS, PRODUCTS, SHOPS, STOCK } from "./seed.js";
-import { MORE, OWNERS, PLACES, PLANS, RULES, TAMIL } from "./seed-more.js";
+import { MORE, PLANS, RULES } from "./seed-more.js";
 import { randomBytes } from "node:crypto";
 
 // One small database holds everything, clips included: a file on this computer, or a hosted libsql database when DATABASE_URL is set.
@@ -52,13 +52,13 @@ const LAST = [
   "create trigger if not exists needs_change after update of push, needs, brand, active on products when new.bulk=1 begin delete from needs where product=new.id; insert or ignore into needs select s.shop, new.brand, j.value, new.push, new.id from stock s, json_each(new.needs) j where s.product=new.id and new.active=1; end",
 ];
 // Columns added after the first version, for databases that already exist.
-const ADDED = [["shops", "brand", "text default ''"], ["shops", "state", "text default 'live'"], ["shops", "made", "integer"],
+const ADDED = [["shops", "street", "text default ''"], ["shops", "brand", "text default ''"], ["shops", "state", "text default 'live'"], ["shops", "made", "integer"],
   ["shops", "free", "integer default 0"], ["shops", "closed", "text default ''"], ["shops", "daily", "real"], ["shops", "blocked", "text default '[]'"], ["shops", "brought_by", "text default ''"],
   ["products", "lowest", "integer"], ["products", "push", "integer default 0"], ["products", "facts", "text default '[]'"], ["products", "needs", "text default '[]'"], ["products", "bulk", "integer default 0"],
   ["stock", "price", "integer"], ["stock", "units", "integer"], ["stock", "back", "text default ''"],
-  ["campaigns", "goal", "text default 'today'"], ["campaigns", "hours", "text default '[\"00:00\",\"24:00\"]'"], ["campaigns", "reach", "integer"], ["campaigns", "langs", "text default '[\"en\",\"hi\",\"te\",\"ta\"]'"],
+  ["campaigns", "goal", "text default 'today'"], ["campaigns", "hours", "text default '[\"00:00\",\"24:00\"]'"], ["campaigns", "reach", "integer"], ["campaigns", "langs", "text default '[\"en\",\"hi\",\"te\",\"ta\",\"kn\"]'"],
   ["campaigns", "moods", "text default '[\"gentle\",\"cheerful\",\"straight\",\"comfort\"]'"], ["campaigns", "daily", "real"], ["campaigns", "per_yes", "real default 2"], ["campaigns", "most", "integer default 20"],
-  ["campaigns", "money", "real default 0"], ["campaigns", "given", "real default 0"], ["campaigns", "key", "text"], ["campaigns", "direction", "text default ''"], ["campaigns", "products", "text default '[]'"], ["campaigns", "launched", "integer default 1"]];
+  ["campaigns", "money", "real default 0"], ["campaigns", "given", "real default 0"], ["campaigns", "key", "text"], ["campaigns", "direction", "text default ''"], ["campaigns", "products", "text default '[]'"], ["campaigns", "launched", "integer default 1"], ["campaigns", "style", "text default ''"]];
 const j = JSON.stringify;
 
 async function seed(client) {
@@ -79,17 +79,12 @@ async function seed(client) {
 // Brings the sample data of an older database up to date. Only ever adds, except where the invented shops stand.
 async function upgrade(client) {
   const rows = async (table) => (await client.execute(`select * from ${table}`)).rows, list = [], add = (sql, ...args) => list.push({ sql, args });
-  const withTa = (text, ta) => j({ ...JSON.parse(text), ta });
-  for (const a of await rows("areas")) if (TAMIL.areas[a.id]) add("update areas set name=? where id=?", withTa(a.name, TAMIL.areas[a.id]), a.id);
-  for (const s of await rows("shops")) if (TAMIL.shops[s.id]) {
-    const owner = OWNERS[s.id];
-    add("update shops set name=?, lat=?, lng=?, lang=?, words=? where id=?", withTa(s.name, TAMIL.shops[s.id]), ...PLACES[s.id], owner?.lang ?? s.lang, owner ? j(owner.words) : s.words, s.id);
-  }
+  const also = (text, ta, kn) => j({ ...JSON.parse(text), ta, kn });
   for (const p of await rows("products")) {
     const more = MORE[p.id];
     if (!more) continue;
-    add("update products set name=?, detail=?, lowest=min(price, ?), push=?, needs=?, facts=? where id=?", withTa(p.name, more.name), withTa(p.detail, more.detail), more.lowest, more.push, j(more.needs), j(more.facts), p.id);
-    add("insert or ignore into lines values(?, 'offer', 'ta', ?, 'approved', 0, ?)", p.id, more.offer, Date.now());
+    add("update products set name=?, detail=?, lowest=min(price, ?), push=?, needs=?, facts=? where id=?", also(p.name, more.name, more.kn.name), also(p.detail, more.detail, more.kn.detail), more.lowest, more.push, j(more.needs), j(more.facts), p.id);
+    for (const [lang, line] of [["ta", more.offer], ["kn", more.kn.offer]]) add("insert or ignore into lines values(?, 'offer', ?, ?, 'approved', 0, ?)", p.id, lang, line, Date.now());
   }
   for (const r of RULES) add(`insert or ignore into rules(${Object.keys(r)}) values(${Object.keys(r).map(() => "?")})`, ...Object.values(r));
   for (const c of await rows("campaigns")) {
@@ -121,10 +116,14 @@ export function db() {
     return client;
   })().catch((error) => { ready = null; throw error; }));
 }
-export const all = async (sql, args = []) => (await (await db()).execute({ sql, args })).rows.map((row) => ({ ...row }));
+// Another write at the same moment is waited out. SQLITE_BUSY means nothing was written, so trying again is safe.
+async function patiently(work) {
+  for (let left = 4; ; left--) try { return await work(await db()); } catch (error) { if (!left || !/SQLITE_BUSY/.test(`${error.code} ${error.message}`)) throw error; await new Promise((r) => setTimeout(r, 40 + Math.random() * 80)); }
+}
+export const all = async (sql, args = []) => (await patiently((d) => d.execute({ sql, args }))).rows.map((row) => ({ ...row }));
 export const one = async (sql, args) => (await all(sql, args))[0];
-export const run = async (sql, args = []) => (await (await db()).execute({ sql, args })).rowsAffected;
-export const batch = async (list) => (await (await db()).batch(list.map(([sql, args = []]) => ({ sql, args })), "write"));
+export const run = async (sql, args = []) => (await patiently((d) => d.execute({ sql, args }))).rowsAffected;
+export const batch = async (list) => patiently((d) => d.batch(list.map(([sql, args = []]) => ({ sql, args })), "write"));
 
 export async function setting(key, value) {
   if (value === undefined) return (await one("select value from settings where key=?", [key]))?.value;

@@ -75,7 +75,7 @@ export function lineProblems(kind, text, { brand, name }) {
   for (const word of brand?.never ?? []) if (word && low.includes(word.toLowerCase())) wrong.push(`“${word}” is on your never-say list.`);
   return wrong;
 }
-const script = (text) => (/[ऀ-ॿ]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : /[஀-௿]/.test(text) ? "ta" : "en");
+const script = (text) => (/[ऀ-ॿ]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : /[஀-௿]/.test(text) ? "ta" : /[ಀ-೿]/.test(text) ? "kn" : "en");
 export const mustMissing = (kind, lang, text, must = []) => (kind === "offer" ? must.filter((m) => m && script(m) === lang && !text.toLowerCase().includes(m.toLowerCase())) : []);
 export function extraProblems(kind, lang, text, brand, product) {
   const wrong = mustMissing(kind, lang, text, brand.must).map((m) => `Your must-say words are missing: “${m}”.`);

@@ -13,7 +13,7 @@ const { FEELING } = await import("../lib/understand.js");
 const { goBack, shopFor } = await import("../lib/voices.js");
 const { all, one, run } = await import("../lib/db.js");
 const { BUILD, PRESETS, SLOTS, piecesOf } = await import("../app/scene/pieces.js");
-const good = { pieces: PRESETS.juice, names: { en: "Ravi Juice Corner", hi: "रवि जूस कॉर्नर", te: "రవి జ్యూస్ కార్నర్" }, area: "madhapur", open: "18:00", close: "02:00", keeper: "man", products: ["ginger-tea"], lang: "te" };
+const good = { pieces: PRESETS.juice, names: { en: "Ravi Juice Corner", hi: "रवि जूस कॉर्नर", te: "రవి జ్యూస్ కార్నర్" }, area: "secunderabad", open: "18:00", close: "02:00", keeper: "man", products: ["ginger-tea"], lang: "te" };
 const code = async (job) => { try { await job(); return null; } catch (error) { return error.fields ?? error.code; } };
 
 test("a shop may close after midnight, or never", () => {
@@ -23,7 +23,7 @@ test("a shop may close after midnight, or never", () => {
 });
 test("some shop in each area is open at every hour", async () => {
   const shops = await all("select area, open, close from shops");
-  for (const area of ["madhapur", "indiranagar"]) for (let h = 0; h < 24; h += 1) assert.ok(shops.some((s) => s.area === area && isOpen(s, `${String(h).padStart(2, "0")}:30`)), `${area} ${h}`);
+  for (const area of ["secunderabad", "indiranagar"]) for (let h = 0; h < 24; h += 1) assert.ok(shops.some((s) => s.area === area && isOpen(s, `${String(h).padStart(2, "0")}:30`)), `${area} ${h}`);
 });
 test("a trace of loss is enough to suggest nothing", () => {
   assert.ok(FEELING.heavy({ grief: 0.08, danger: 0.03 }));
@@ -39,10 +39,10 @@ test("a shop that joins stays silent until the brand approves it and every line 
   const old = await newInvite("chai-adda"), key = await newInvite("chai-adda");
   assert.equal(await inviteFor(old), null, "a new link ends the old one");
   const invite = await inviteFor(key);
-  assert.ok(invite.products.every((p) => p.id !== "biryani"), "only the brand’s own products");
-  assert.deepEqual(await code(() => apply(invite, { ...good, area: "mars", open: "99:00", products: ["biryani"], keeper: "constructor", place: { lat: 1, lng: 1 } })), ["area", "hours", "products", "keeper"]);
+  assert.ok(invite.products.every((p) => p.id !== "meals"), "only the brand’s own products");
+  assert.deepEqual(await code(() => apply(invite, { ...good, area: "mars", open: "99:00", products: ["meals"], keeper: "constructor", place: { lat: 1, lng: 1 } })), ["area", "hours", "products", "keeper"]);
   assert.deepEqual(await code(() => apply(invite, { ...good, place: { lat: 12.9, lng: 77.6 } })), ["place"]);
-  const made = await apply(invite, { ...good, price: 1, products: ["ginger-tea", "biryani"], state: "live", off: 0 });
+  const made = await apply(invite, { ...good, price: 1, products: ["ginger-tea", "meals"], state: "live", off: 0 });
   const shop = (await desk()).shops.find((s) => s.brand === "chai-adda");
   assert.deepEqual([shop.state, shop.off, shop.look], ["waiting", 1, PRESETS.juice]);
   assert.ok(!JSON.stringify(await desk()).includes(made.key));
@@ -52,12 +52,12 @@ test("a shop that joins stays silent until the brand approves it and every line 
   await goBack(await shopFor(made.key));
   assert.equal((await one("select off from shops where id=?", [shop.id])).off, 1, "a shopkeeper cannot approve themselves");
   assert.ok((await act({ do: "shop", brand: "ghar-jaisa", shop: shop.id, yes: true })).wrong.length);
-  assert.ok((await act({ do: "stock", brand: "ghar-jaisa", product: "biryani", shop: shop.id, on: true })).wrong.length);
+  assert.ok((await act({ do: "stock", brand: "ghar-jaisa", product: "meals", shop: shop.id, on: true })).wrong.length);
 
   assert.deepEqual((await act({ do: "shop", brand: "chai-adda", shop: shop.id, yes: true })).joined, ["Winter evenings"]);
   assert.equal((await stateFor(made.key)).state, "recording");
   await run("update shops set open='00:00', close='24:00' where id=?", [shop.id]);
-  const list = async () => (await candidates({ area: "madhapur", site: "music", now: { day: "2026-12-26", time: "17:30" } })).list.filter((c) => c.shop.id === shop.id).length;
+  const list = async () => (await candidates({ area: "secunderabad", site: "music", now: { day: "2026-12-26", time: "17:30" } })).list.filter((c) => c.shop.id === shop.id).length;
   await run("update recordings set status='ready' where shop=? and kind = 'offer'", [shop.id]);
   assert.equal(await list(), 0, "small talk still being recorded");
   await run("update recordings set status='ready' where shop=?", [shop.id]);

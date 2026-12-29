@@ -1,23 +1,31 @@
-// Invented sample data: two brands, four shops in two real neighbourhoods, twelve products.
-const L = (en, hi, te) => ({ en, hi, te });
+// Invented sample data: three brands, ten shops in three real neighbourhoods. Each shop’s city, language, name, keeper and food belong together.
+const L = (en, hi, te, ta, kn) => ({ en, hi, te, ...(ta && { ta }), ...(kn && { kn }) });
 export const AREAS = [
-  { id: "madhapur", name: L("Madhapur, Hyderabad", "माधापुर, हैदराबाद", "మాదాపూర్, హైదరాబాద్"), lat: 17.4483, lng: 78.3915 },
-  { id: "indiranagar", name: L("Indiranagar, Bengaluru", "इंदिरानगर, बेंगलुरु", "ఇందిరానగర్, బెంగళూరు"), lat: 12.9784, lng: 77.6408 },
+  { id: "secunderabad", name: L("Secunderabad, Hyderabad", "सिकंदराबाद, हैदराबाद", "సికింద్రాబాద్, హైదరాబాద్", "செகந்திராபாத், ஹைதராபாத்", "ಸಿಕಂದರಾಬಾದ್, ಹೈದರಾಬಾದ್"), lat: 17.4399, lng: 78.4983 },
+  { id: "indiranagar", name: L("Indiranagar, Bengaluru", "इंदिरानगर, बेंगलुरु", "ఇందిరానగర్, బెంగళూరు", "இந்திராநகர், பெங்களூரு", "ಇಂದಿರಾನಗರ, ಬೆಂಗಳೂರು"), lat: 12.9784, lng: 77.6408 },
+  { id: "besant", name: L("Besant Nagar, Chennai", "बेसेंट नगर, चेन्नई", "బెసెంట్ నగర్, చెన్నై", "பெசன்ட் நகர், சென்னை", "ಬೆಸೆಂಟ್ ನಗರ, ಚೆನ್ನೈ"), lat: 13.0003, lng: 80.2667 },
 ];
 export const BRANDS = [
   { id: "chai-adda", name: "Chai Adda", tone: "Like a friend at a tea stall: warm, brief, never pushy.", never: ["best in town", "guaranteed", "healthy"], must: [] },
   { id: "ghar-jaisa", name: "Ghar Jaisa", tone: "Homely and plain. Says what it is and how long it takes.", never: ["homemade", "like your mother’s", "fresh from the farm"], must: [] },
+  { id: "lakhmela", name: "Lakhmela", tone: "Quick and friendly, like a neighbour who is already on the way.", never: ["fastest", "lowest price", "guaranteed"], must: [] },
 ];
 const all = ["music", "story", "video", "news"];
 // One shop in each area is open all night, with something small and warm to suggest.
 export const SHOPS = [
-  { id: "chai-adda", name: L("Chai Adda", "चाय अड्डा", "చాయ్ అడ్డా"), area: "madhapur", lat: 17.4519, lng: 78.3933, open: "06:00", close: "23:30", look: "tea", keeper: "woman", lang: "hi", voice: "roopa_hi_narration", regular: "chai-bun", manner: "Easy-going and teasing, talks like an old friend", words: ["boss"] },
-  { id: "lakshmi", name: L("Lakshmi Stores", "लक्ष्मी स्टोर्स", "లక్ష్మీ స్టోర్స్"), area: "madhapur", lat: 17.4441, lng: 78.3951, open: "00:00", close: "24:00", look: "grocery", keeper: "woman", lang: "te", voice: "simran_hi_conversation", regular: "namkeen", manner: "Motherly, calm and practical, few words", words: [] },
-  { id: "rasoi", name: L("Amma Rasoi", "अम्मा रसोई", "అమ్మ రసోయి"), area: "indiranagar", lat: 12.9811, lng: 77.6466, open: "00:00", close: "24:00", look: "restaurant", keeper: "man", lang: "hi", voice: "mohit_hi_conversational", regular: "curd-rice", manner: "Hearty and generous, a cook who loves feeding people", words: ["bhai"] },
-  { id: "gulab", name: L("Gulab Mithai Ghar", "गुलाब मिठाई घर", "గులాబ్ మిఠాయి ఘర్"), area: "indiranagar", lat: 12.9748, lng: 77.6381, open: "09:00", close: "23:30", look: "sweets", keeper: "man", lang: "en", voice: "dev_en_conversational", regular: "gulab-jamun", manner: "Bright and a little theatrical, enjoys good news", words: [] },
+  { id: "chai-adda", name: L("Chai Adda", "चाय अड्डा", "చాయ్ అడ్డా", "சாய் அட்டா", "ಚಾಯ್ ಅಡ್ಡಾ"), area: "secunderabad", lat: 17.4408, lng: 78.5009, open: "06:00", close: "23:30", look: "tea", keeper: "apron", street: "platform", lang: "hi", voice: "roopa_hi_narration", regular: "chai-bun", manner: "Easy-going and teasing, talks like an old friend", words: ["boss"] },
+  { id: "lakshmi", name: L("Lakshmi Stores", "लक्ष्मी स्टोर्स", "లక్ష్మీ స్టోర్స్", "லக்ஷ்மி ஸ்டோர்ஸ்", "ಲಕ್ಷ್ಮಿ ಸ್ಟೋರ್ಸ್"), area: "secunderabad", lat: 17.4421, lng: 78.5002, open: "00:00", close: "24:00", look: "grocery", keeper: "woman", street: "lane", lang: "te", voice: "simran_hi_conversation", regular: "namkeen", manner: "Motherly, calm and practical, few words", words: [] },
+  { id: "noor", name: L("Noor Bakery", "नूर बेकरी", "నూర్ బేకరీ", "நூர் பேக்கரி", "ನೂರ್ ಬೇಕರಿ"), area: "secunderabad", lat: 17.4417, lng: 78.5012, open: "07:00", close: "23:00", look: "bakery", keeper: "hijab", street: "lane", lang: "te", voice: "kavitha_te_narration", regular: "egg-puff", manner: "Warm and quick to smile, proud of her oven", words: [] },
+  { id: "taaza", name: L("Taaza Juice Corner", "ताज़ा जूस कॉर्नर", "తాజా జ్యూస్ కార్నర్", "தாஜா ஜூஸ் கார்னர்", "ತಾಜಾ ಜ್ಯೂಸ್ ಕಾರ್ನರ್"), area: "indiranagar", lat: 12.9799, lng: 77.6432, open: "08:00", close: "23:30", look: "juice", keeper: "moustache", street: "avenue", lang: "hi", voice: "ratan_hi_customer_expressive", regular: "mosambi", manner: "An old hand, dry humour, never in a hurry", words: [] },
+  { id: "gulab", name: L("Gulab Mithai Ghar", "गुलाब मिठाई घर", "గులాబ్ మిఠాయి ఘర్", "குலாப் மிட்டாய் கர்", "ಗುಲಾಬ್ ಮಿಠಾಯಿ ಘರ್"), area: "indiranagar", lat: 12.9806, lng: 77.6440, open: "09:00", close: "23:30", look: "sweets", keeper: "turban", street: "avenue", lang: "hi", voice: "tarun_hi_conversational", regular: "gulab-jamun", manner: "Bright and a little theatrical, enjoys good news", words: [] },
+  { id: "lakhmela", name: L("Lakhmela", "लाखमेला", "లాఖ్‌మేళా", "லாக்மேளா", "ಲಾಖ್‌ಮೇಳಾ"), area: "indiranagar", lat: 12.9794, lng: 77.6441, open: "00:00", close: "24:00", look: "delivery", keeper: "young_man", street: "avenue", lang: "en", voice: "dev_en_conversational", regular: "khichdi", manner: "Young, brisk and helpful, already on the way", words: [] },
+  { id: "namma-darshini", name: L("Namma Darshini", "नम्मा दर्शिनी", "నమ్మ దర్శిని", "நம்ம தர்ஷினி", "ನಮ್ಮ ದರ್ಶಿನಿ"), area: "indiranagar", lat: 12.9790, lng: 77.6416, open: "06:00", close: "23:00", look: "darshini", keeper: "man", street: "avenue", lang: "kn", voice: "chetan_kn_conversation", regular: "idli-vada", manner: "Brisk and cheerful, serves standing customers all day", words: [] },
+  { id: "amma-mess", name: L("Amma Mess", "अम्मा मेस", "అమ్మ మెస్", "அம்மா மெஸ்", "ಅಮ್ಮ ಮೆಸ್"), area: "besant", lat: 13.0016, lng: 80.2689, open: "00:00", close: "24:00", look: "restaurant", keeper: "veshti", street: "sea", lang: "ta", voice: "vijay_ta_narration", regular: "curd-rice", manner: "Hearty and generous, a cook who loves feeding people", words: ["anna"] },
+  { id: "selvi", name: L("Selvi Fruits", "सेल्वी फ्रूट्स", "సెల్వి ఫ్రూట్స్", "செல்வி ஃப்ரூட்ஸ்", "ಸೆಲ್ವಿ ಫ್ರೂಟ್ಸ್"), area: "besant", lat: 13.0009, lng: 80.2694, open: "06:30", close: "22:30", look: "fruit", keeper: "grandmother", street: "sea", lang: "ta", voice: "aarti_hi_customer", regular: "bananas", manner: "A grandmother who has seen everything, plain and kind", words: [] },
+  { id: "malligai", name: L("Malligai Flowers", "मल्लिगै फ्लावर्स", "మల్లిగై ఫ్లవర్స్", "மல்லிகை ஃப்ளவர்ஸ்", "ಮಲ್ಲಿಗೈ ಫ್ಲವರ್ಸ್"), area: "besant", lat: 13.0013, lng: 80.2681, open: "05:30", close: "22:00", look: "flowers", keeper: "student", street: "sea", lang: "ta", voice: "kavya_hi_conversational", regular: "jasmine", manner: "A college student helping out, light and curious", words: [] },
 ];
 // when: how Prism recognises a fit. offer: the locked words, {price} and {shop} filled by code. asks: one per mood.
-const P = (id, brand, price, name, detail, when, offer, gentle, cheerful, straight) => ({ id, brand, price, name, detail, when, offer, asks: { gentle, cheerful, straight } });
+const P = (id, brand, price, name, detail, when, offer, gentle, cheerful, straight) => ({ id, brand, price, name, detail, when, offer, asks: gentle ? { gentle, cheerful, straight } : {} });
 export const PRODUCTS = [
   P("chai-bun", "chai-adda", 79, L("Masala chai and bun maska", "मसाला चाय और बन मस्का", "మసాలా చాయ్, బన్ మస్కా"), L("One cup, one buttered bun", "एक कप चाय, एक मक्खन वाला बन", "ఒక కప్పు చాయ్, ఒక వెన్న బన్"),
     "a warm small break: tired after work or travel, an evening chat, wants tea",
@@ -43,10 +51,6 @@ export const PRODUCTS = [
     "a hot day and wants a cool simple meal, or wants plain familiar food",
     L("Curd rice, cool, with a little pickle, {price}, from {shop}.", "दही चावल, ठंडा, थोड़े अचार के साथ, {price}, {shop} से।", "చల్లటి పెరుగన్నం, కొంచెం ఊరగాయతో, {price}, {shop} నుంచి."),
     L("A simple bowl of curd rice, maybe?", "सादा दही चावल बताएँ?", "చల్లటి పెరుగన్నం చెప్పమంటారా?"), L("Cool curd rice with pickle! Shall I tell you?", "अचार के साथ ठंडा दही चावल! बताएँ?", "ఊరగాయతో చల్లటి పెరుగన్నం! చెప్పమంటారా?"), L("Curd rice with pickle. Want the details?", "अचार के साथ दही चावल। सुनेंगे?", "ఊరగాయతో పెరుగన్నం. వింటారా?")),
-  P("biryani", "ghar-jaisa", 149, L("Veg biryani", "वेज बिरयानी", "వెజ్ బిర్యానీ"), L("Enough for one", "एक व्यक्ति के लिए", "ఒకరికి సరిపోతుంది"),
-    "very hungry, celebrating, friends or family over, or wants a full filling meal",
-    L("Veg biryani, enough for one, {price}, from {shop}.", "वेज बिरयानी, एक व्यक्ति के लिए, {price}, {shop} से।", "వెజ్ బిర్యానీ, ఒకరికి సరిపోతుంది, {price}, {shop} నుంచి."),
-    L("A proper plate of biryani, maybe?", "एक प्लेट बिरयानी बताएँ?", "ఒక ప్లేటు బిర్యానీ చెప్పమంటారా?"), L("That deserves biryani! Shall I tell you?", "इस पर तो बिरयानी बनती है! बताएँ?", "దీనికి బిర్యానీ ఉండాల్సిందే! చెప్పమంటారా?"), L("Veg biryani. Want the details?", "वेज बिरयानी। सुनेंगे?", "వెజ్ బిర్యానీ. వింటారా?")),
   P("khichdi", "ghar-jaisa", 45, L("Khichdi cup", "खिचड़ी कप", "కిచిడీ కప్పు"), L("Add hot water, wait three minutes", "गरम पानी डालिए, तीन मिनट रुकिए", "వేడి నీళ్ళు పోసి, మూడు నిమిషాలు ఆగండి"),
     "up late, alone or in a hostel, wants something small, warm and quick",
     L("Khichdi cup, just add hot water, {price}, from {shop}.", "खिचड़ी कप, बस गरम पानी डालिए, {price}, {shop} से।", "కిచిడీ కప్పు, వేడి నీళ్ళు పోస్తే చాలు, {price}, {shop} నుంచి."),
@@ -67,9 +71,35 @@ export const PRODUCTS = [
     "watching a match, film or show, or bored and wants something to munch",
     L("Namkeen mix, one big packet, {price}, from {shop}.", "नमकीन मिक्स, एक बड़ा पैकेट, {price}, {shop} से।", "నమ్కీన్ మిక్స్, ఒక పెద్ద ప్యాకెట్, {price}, {shop} నుంచి."),
     L("Something to munch? Namkeen, maybe?", "कुछ चटपटा? नमकीन बताएँ?", "ఏదైనా కారంగా? నమ్కీన్ చెప్పమంటారా?"), L("You need namkeen for this! Shall I tell you?", "इसके साथ तो नमकीन चाहिए! बताएँ?", "దీనితో నమ్కీన్ ఉండాల్సిందే! చెప్పమంటారా?"), L("Namkeen, one big packet. Want the details?", "नमकीन, एक बड़ा पैकेट। सुनेंगे?", "నమ్కీన్, ఒక పెద్ద ప్యాకెట్. వింటారా?")),
+  P("osmania", "lakhmela", 80, L("Osmania biscuits", "उस्मानिया बिस्कुट", "ఉస్మానియా బిస్కెట్లు"), L("A box of twelve", "बारह का डिब्बा", "పన్నెండు ఉన్న డబ్బా"), "guests or friends coming over, good news to share, something to have with tea, or something small to take along",
+    L("Osmania biscuits, a box of twelve, {price}, from {shop}.", "उस्मानिया बिस्कुट, बारह का डिब्बा, {price}, {shop} से।", "ఉస్మానియా బిస్కెట్లు, పన్నెండు ఉన్న డబ్బా, {price}, {shop} నుంచి.")),
+  P("egg-puff", "lakhmela", 30, L("Egg puff", "एग पफ़", "ఎగ్ పఫ్"), L("Hot from the oven", "ओवन से गरम", "ఓవెన్ నుంచి వేడిగా"), "hungry between meals or on the way home, wants one quick filling snack, and eats egg",
+    L("Egg puff, hot from the oven, {price}, from {shop}.", "एग पफ़, ओवन से गरम, {price}, {shop} से।", "ఎగ్ పఫ్, ఓవెన్ నుంచి వేడిగా, {price}, {shop} నుంచి.")),
+  P("mosambi", "lakhmela", 60, L("Mosambi juice", "मौसंबी जूस", "బత్తాయి జ్యూస్"), L("One tall glass", "एक बड़ा गिलास", "ఒక పెద్ద గ్లాసు"), "worn out or thirsty and wants something fresh to drink, or wants fruit juice",
+    L("Mosambi juice, one tall glass, {price}, from {shop}.", "मौसंबी जूस, एक बड़ा गिलास, {price}, {shop} से।", "బత్తాయి జ్యూస్, ఒక పెద్ద గ్లాసు, {price}, {shop} నుంచి.")),
+  P("sugarcane", "lakhmela", 40, L("Sugarcane juice", "गन्ने का रस", "చెరకు రసం"), L("With ginger and lemon", "अदरक और नींबू के साथ", "అల్లం, నిమ్మతో"), "out in the heat, the sun or traffic and wants something cold and sweet",
+    L("Sugarcane juice, with ginger and lemon, {price}, from {shop}.", "गन्ने का रस, अदरक और नींबू के साथ, {price}, {shop} से।", "చెరకు రసం, అల్లం, నిమ్మతో, {price}, {shop} నుంచి.")),
+  P("meals", "lakhmela", 120, L("Veg meals", "वेज थाली", "వెజ్ భోజనం"), L("Rice, sambar, two vegetables, curd", "चावल, सांभर, दो सब्ज़ी, दही", "అన్నం, సాంబార్, రెండు కూరలు, పెరుగు"), "very hungry, does not want to cook, or wants a proper full meal",
+    L("Veg meals, enough for one, {price}, from {shop}.", "वेज थाली, एक व्यक्ति के लिए, {price}, {shop} से।", "వెజ్ భోజనం, ఒకరికి సరిపోతుంది, {price}, {shop} నుంచి.")),
+  P("filter-coffee", "lakhmela", 30, L("Filter coffee", "फ़िल्टर कॉफ़ी", "ఫిల్టర్ కాఫీ"), L("One hot tumbler", "एक गरम टंबलर", "ఒక వేడి టంబ్లర్"), "sleepy, busy at work, studying, or wants a short hot break or coffee",
+    L("Filter coffee, one hot tumbler, {price}, from {shop}.", "फ़िल्टर कॉफ़ी, एक गरम टंबलर, {price}, {shop} से।", "ఫిల్టర్ కాఫీ, ఒక వేడి టంబ్లర్, {price}, {shop} నుంచి.")),
+  P("benne-dosa", "ghar-jaisa", 70, L("Benne dosa", "बेन्ने डोसा", "బెన్నె దోశ"), L("With butter and potato", "मक्खन और आलू के साथ", "వెన్న, ఆలూ కూరతో"), "wants breakfast, tiffin, a dosa, something crisp and filling, or a proper bite without cooking",
+    L("Benne dosa, with butter and potato, {price}, from {shop}.", "बेन्ने डोसा, मक्खन और आलू के साथ, {price}, {shop} से।", "బెన్నె దోశ, వెన్న, ఆలూ కూరతో, {price}, {shop} నుంచి.")),
+  P("idli-vada", "ghar-jaisa", 50, L("Idli vada", "इडली वड़ा", "ఇడ్లీ వడ"), L("Two idlis and one vada", "दो इडली, एक वड़ा", "రెండు ఇడ్లీలు, ఒక వడ"), "wants breakfast, tiffin, something light, plain and warm, or familiar homely food",
+    L("Idli vada, two idlis and one vada, {price}, from {shop}.", "इडली वड़ा, दो इडली, एक वड़ा, {price}, {shop} से।", "ఇడ్లీ వడ, రెండు ఇడ్లీలు, ఒక వడ, {price}, {shop} నుంచి.")),
+  P("cut-fruit", "lakhmela", 70, L("Cut fruit bowl", "कटे फलों की कटोरी", "పండ్ల ముక్కల బౌల్"), L("Papaya, pineapple, watermelon", "पपीता, अनानास, तरबूज", "బొప్పాయి, పైనాపిల్, పుచ్చకాయ"), "wants something light, fresh or fruity, or a hot day and not in the mood for a meal",
+    L("Cut fruit bowl, papaya, pineapple and watermelon, {price}, from {shop}.", "कटे फलों की कटोरी, पपीता, अनानास और तरबूज, {price}, {shop} से।", "పండ్ల ముక్కల బౌల్, బొప్పాయి, పైనాపిల్, పుచ్చకాయ, {price}, {shop} నుంచి.")),
+  P("bananas", "lakhmela", 60, L("A dozen bananas", "एक दर्जन केले", "డజను అరటిపండ్లు"), L("Ready to eat today", "आज ही खाने लायक", "ఈ రోజే తినొచ్చు"), "wants fruit for the house, or something plain and quick to eat before work or sport",
+    L("A dozen bananas, ready to eat today, {price}, from {shop}.", "एक दर्जन केले, आज ही खाने लायक, {price}, {shop} से।", "డజను అరటిపండ్లు, ఈ రోజే తినొచ్చు, {price}, {shop} నుంచి.")),
+  P("jasmine", "lakhmela", 40, L("Jasmine string", "चमेली का गजरा", "మల్లెపూల దండ"), L("Tied by hand", "हाथ से गूँथा हुआ", "చేత్తో కట్టినది"), "dressing up, a wedding or a function, or wants flowers for the hair or for someone",
+    L("Jasmine string, tied by hand, {price}, from {shop}.", "चमेली का गजरा, हाथ से गूँथा हुआ, {price}, {shop} से।", "మల్లెపూల దండ, చేత్తో కట్టినది, {price}, {shop} నుంచి.")),
+  P("puja-flowers", "lakhmela", 50, L("Puja flowers", "पूजा के फूल", "పూజ పూలు"), L("One mixed packet", "एक मिला जुला पैकेट", "అన్ని పూలు కలిపిన ఒక ప్యాకెట్"), "asks for flowers for a puja or for the house",
+    L("Puja flowers, one mixed packet, {price}, from {shop}.", "पूजा के फूल, एक मिला जुला पैकेट, {price}, {shop} से।", "పూజ పూలు, అన్నీ కలిపిన ఒక ప్యాకెట్, {price}, {shop} నుంచి.")),
 ];
-export const STOCK = { "chai-adda": ["chai-bun", "ginger-tea", "pakoda", "cold-coffee"], lakshmi: ["dal-makhani", "khichdi", "nimbu-soda", "namkeen", "cold-coffee"], rasoi: ["dal-makhani", "curd-rice", "biryani", "chai-bun", "khichdi", "cold-coffee"], gulab: ["kaju-katli", "gulab-jamun", "namkeen", "ginger-tea"] };
-export const CAMPAIGNS = [
-  { id: "winter-evenings", brand: "chai-adda", name: "Winter evenings", areas: ["madhapur", "indiranagar"], shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends: "2027-02-28", budget: 5000 },
-  { id: "easy-dinners", brand: "ghar-jaisa", name: "Easy dinners and good news", areas: ["madhapur", "indiranagar"], shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends: "2027-02-28", budget: 8000 },
-];
+export const STOCK = {
+  "chai-adda": ["chai-bun", "ginger-tea", "pakoda"], lakshmi: ["dal-makhani", "khichdi", "namkeen"], noor: ["osmania", "egg-puff"],
+  taaza: ["mosambi", "sugarcane", "nimbu-soda"], gulab: ["kaju-katli", "gulab-jamun"], lakhmela: ["dal-makhani", "khichdi", "cold-coffee"],
+  "namma-darshini": ["benne-dosa", "idli-vada", "filter-coffee"], "amma-mess": ["curd-rice", "meals", "filter-coffee"], selvi: ["cut-fruit", "bananas"], malligai: ["jasmine", "puja-flowers"],
+};
+const plan = (id, brand, name, budget) => ({ id, brand, name, areas: AREAS.map((a) => a.id), shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends: "2027-02-28", budget });
+export const CAMPAIGNS = [plan("winter-evenings", "chai-adda", "Winter evenings", 5000), plan("easy-dinners", "ghar-jaisa", "Easy dinners and good news", 8000), plan("near-you", "lakhmela", "From the shop near you", 8000)];

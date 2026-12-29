@@ -2,9 +2,9 @@
 // Pure, so the console and the shop's phone page both use it in the browser. The Hindi and Telugu are drafts for a fluent speaker.
 const rupees = (n) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const NAMES = {
-  en: { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil" },
-  hi: { en: "अंग्रेज़ी", hi: "हिन्दी", te: "तेलुगु", ta: "तमिल" },
-  te: { en: "ఇంగ్లీష్", hi: "హిందీ", te: "తెలుగు", ta: "తమిళం" },
+  en: { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" },
+  hi: { en: "अंग्रेज़ी", hi: "हिन्दी", te: "तेलुगु", ta: "तमिल", kn: "कन्नड़" },
+  te: { en: "ఇంగ్లీష్", hi: "హిందీ", te: "తెలుగు", ta: "తమిళం", kn: "కన్నడ" },
 };
 const list = (words, and) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} ${and} ${words.at(-1)}`);
 

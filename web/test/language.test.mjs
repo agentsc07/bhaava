@@ -17,6 +17,7 @@ test("a spoken reply switches only when speech recognition agrees", () => {
   assert.equal(said("खूप दमलो", "mr-IN", 0.95), "en");
   assert.equal(said("हाँ", "hi-IN", 0.4), "en");
   assert.equal(said("நல்ல நாள்", "ta-IN", 0.99), "ta");
+  assert.equal(said("ಒಳ್ಳೆ ದಿನ", "kn-IN", 0.99), "kn");
   assert.equal(said("I am tired", "en-IN", 0.99), "en");
 });
 test("live lines cannot sell, pity or advise in any language", () => {

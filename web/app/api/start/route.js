@@ -1,10 +1,12 @@
 import { fromBulk } from "../../../lib/bulk.js";
 import { candidates, clipIn } from "../../../lib/catalogue.js";
 import { LANGS, snapshot } from "../../../lib/recorder.js";
+import { dressFor } from "../../../lib/style.js";
 import { paused } from "../../../lib/meter.js";
 import { weatherAt } from "../../../lib/weather.js";
 import { OPENINGS } from "../../../lib/words.js";
 import { door } from "../../access";
+import { streetOf } from "../../scene/worlds.js";
 
 // What the ad needs before it can ask: areas with an open shop, where those shops are (so the browser can work out distances itself), the weather there, and the recorded opening.
 // An area where nothing could be suggested right now is left out, and with no area left there is no ad. `c` is one launch's own link, `shop` the shop whose poster was scanned.
@@ -17,7 +19,7 @@ export async function GET(request) {
   return Response.json({
     paused: (await paused()) || Boolean(campaign && !plan), areas, shops: data.shops.filter((s) => open.has(s.id)).map(({ id, area, lat, lng }) => ({ id, area, lat, lng, reach: reach(id) })),
     weather: Object.fromEntries(await Promise.all(areas.map(async (a) => [a.id, await weatherAt(a.id)]))),
-    ...(plan && { goal: plan.goal, brand: data.brands.find((b) => b.id === plan.brand)?.name }), ...(entry && { entry: { id: entry.id, area: entry.area, name: entry.name, look: entry.look, keeper: entry.keeper } }),
+    ...(plan && { dress: dressFor(plan), goal: plan.goal, brand: data.brands.find((b) => b.id === plan.brand)?.name }), ...(entry && { entry: { id: entry.id, area: entry.area, name: entry.name, look: entry.look, keeper: entry.keeper, street: streetOf(entry.area, entry.street), ...dressFor(plan, entry) } }),
     opening: each((lang) => clipIn(data, null, "opening", `${kind}-${slot}`, null, lang)), bye: each((lang) => clipIn(data, null, "house", "bye", null, lang)),
   }, { headers: { "cache-control": "no-store" } });
 }

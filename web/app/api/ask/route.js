@@ -16,6 +16,8 @@ import { door } from "../../access";
 import { fromSpeech, mixed } from "../language";
 import { sky, talk } from "../live";
 import { LANGS, PLACES } from "../places";
+import { dressFor } from "../../../lib/style.js";
+import { streetOf } from "../../scene/worlds.js";
 import { call, seal, unseal } from "../sarvam";
 
 export const maxDuration = 15;
@@ -30,14 +32,16 @@ async function transcribe(audio, signal) {
   spend("ad", "listen", (audio.size * 8) / 32_000).catch(() => {}); // replies are recorded at about 32 kbit/s
   return { heard: heard.transcript?.trim(), spokenIn: heard.transcript ? fromSpeech(heard) : null };
 }
-const face = (data, shop) => ({ id: shop.id, name: shop.name, look: shop.look, keeper: shop.keeper, brand: data.brands.find((b) => b.id === shop.brand)?.name });
+// A delivery app has no counter to stand at: it comes to the door.
+const placeFor = (look) => (look?.front === "scooter" || look === "delivery" ? "doorstep" : "stall");
+const face = (data, shop, plan) => { const dress = dressFor(plan, shop); return { id: shop.id, name: shop.name, look: shop.look, keeper: shop.keeper, street: streetOf(shop.area, shop.street), place: placeFor(dress.look ?? shop.look), brand: data.brands.find((b) => b.id === shop.brand)?.name, ...dress }; };
 
 // One offer, ready to be shown and said: the price it was given, why, and the sealed note the next step needs. The browser can carry that note but not read or change it.
 async function offer(data, { pick: { shop, product, campaign }, price, was, rule }, ctx) {
   const { lang, mood } = ctx;
   await Promise.all([batch([["update shops set shown = shown + 1 where id=?", [shop.id]]]), count("suggested", { product: product.id, shop: shop.id, lang, site: ctx.place })]);
   return {
-    shop: face(data, shop), mood, lang,
+    shop: face(data, shop, campaign), mood, lang,
     product: { id: product.id, icon: product.icon, name: product.name, detail: product.detail, price, was, reason: rule ? dealText(rule, was, lang) : null },
     line: rule ? clipIn(data, shop, "deal", `${product.id}:${rule.id}`, mood, lang) : clipIn(data, shop, "offer", product.id, mood, lang),
     shut: clipIn(data, shop, "house", "shut", null, lang),
@@ -101,7 +105,7 @@ export async function POST(request) {
           const { data, list } = await candidates({ area, site, campaign }), pick = offersIn(data, list, was, "cheerful").find((c) => c.product.id === known.usual.product && c.shop.id === known.usual.shop);
           if (!pick) return send({ result: null, reason: "not today" });
           const note = { use: "ad", asked: true, heard: "", mood: "cheerful", lang: was, place, site, area, c: campaign, reason: "asked", shop: pick.shop.id, product: pick.product.id, campaign: pick.campaign.id, seen: [], questions: 0, more: false };
-          return send({ result: "ask", mood: "cheerful", lang: was, shop: face(data, pick.shop), line: clipIn(data, pick.shop, "house", "usual", null, was), shut: clipIn(data, pick.shop, "house", "shut", null, was), context: seal(note, CONTEXT_MS) });
+          return send({ result: "ask", mood: "cheerful", lang: was, shop: face(data, pick.shop, pick.campaign), line: clipIn(data, pick.shop, "house", "usual", null, was), shut: clipIn(data, pick.shop, "house", "shut", null, was), context: seal(note, CONTEXT_MS) });
         }
         const { heard, spokenIn } = spoken ? await transcribe(audio, signal) : { heard: typed, spokenIn: null };
         if (step === "answer") {
@@ -155,13 +159,13 @@ export async function POST(request) {
         const likely = entry ?? order[0]?.[0], got = await choose({ said, latest: heard, lang, tap, again: Boolean(before), area, site, campaign, entry, order, now, weather: await weather, visitor: likely ? visitor(likely) : {}, signal });
         ({ lang } = got);
         const { data, mood } = got, how = wantsHow ? { heard, ...got.how, ms: Date.now() - started } : undefined;
-        await count("answered", { lang, site: place });
+        if (!before) await count("answered", { lang, site: place }); // one ad, one answer, however many tries it took
         if (data.wanted) after(() => work(10_000, { bulk: true }).catch((error) => console.error("work:", error.message))); // items of a big catalogue that were wanted but have no recording yet
         if (got.result === "danger" || got.result === "leave") return send({ result: got.result, lang, how });
         const note = { heard: said, mood, lang, place, site, area, c: campaign, entry, reason: got.reason ?? "other", needs: got.needs, seen: [], questions: 0, more: false, helped: false };
         if (got.result === "comfort") {
           const { shop, product, campaign: plan } = got.pick;
-          return send({ result: "ask", mood, lang, how, shop: face(data, shop), react: clipIn(data, shop, "house", "comfort", null, lang), line: clipIn(data, shop, "house", "offerHelp", null, lang), shut: clipIn(data, shop, "house", "shut", null, lang), context: seal({ ...note, use: "ad", asked: true, heard: "", reason: "comfort", shop: shop.id, product: product.id, campaign: plan.id }, CONTEXT_MS) });
+          return send({ result: "ask", mood, lang, how, shop: face(data, shop, plan), react: clipIn(data, shop, "house", "comfort", null, lang), line: clipIn(data, shop, "house", "offerHelp", null, lang), shut: clipIn(data, shop, "house", "shut", null, lang), context: seal({ ...note, use: "ad", asked: true, heard: "", reason: "comfort", shop: shop.id, product: product.id, campaign: plan.id }, CONTEXT_MS) });
         }
         if (got.result === "unsure") {
           // They asked for something nobody here sells: count only which kind of thing it was, and in which area.

@@ -21,8 +21,13 @@ const RULES = {
     selling: start("மது|பீர்|சாராய|சாய்|டீ |காபி|பன் |மஸ்கா|சாப்பா|சாப்பி|குடி|கப் |ஆஃபர்|தள்ளுபடி|இலவச|விலை|ரூபா|வாங்க |வாங்கு|வாங்கி|விற்ப|விக்கி|கடை|ஸ்டால்|அட்டா|மருந்|டாக்டர்|கேரண்டி|கடவுள்|சாவு|செத்து|கொல்லு|முட்டாள்|பைத்திய"),
     pity: start("பாவம்|கவலப்பட|கவலைப்பட|ஓய்வு எடு|தூங்கு|வேண்டாம்|கூடாது|வெட்கம்|உங்க தப்பு|அமைதியா இரு|வீட்டுக்கு போங்க|நீ |உன் |உனக்கு"),
   },
+  kn: {
+    letters: /^[\u0c80-\u0ce5\u200c\u200d\s.,!?…—’-]+$/,
+    selling: start("ಮದ್ಯ|ಬಿಯರ್|ಬೀರ್|ಸಾರಾಯಿ|ಎಣ್ಣೆ|ಚಾಯ್|ಚಹಾ|ಟೀ |ಕಾಫಿ|ಬನ್ |ಮಸ್ಕಾ|ಊಟ|ತಿಂಡಿ|ತಿನ್ನ|ತಿನ್ನಿ|ತಿಂದ|ಕುಡಿ|ಕಪ್ |ಆಫರ್|ರಿಯಾಯಿತಿ|ಉಚಿತ|ಫ್ರೀ|ಬೆಲೆ|ರೂಪಾ|ಕೊಳ್ಳಿ|ಖರೀದಿ|ಮಾರಾಟ|ಮಾರ್ತ|ಅಂಗಡಿ|ಸ್ಟಾಲ್|ಅಡ್ಡಾ|ಅಗ್ಗ|ಔಷಧ|ಡಾಕ್ಟರ್|ಗ್ಯಾರಂಟಿ|ದೇವರ|ಸತ್ತ|ಸಾವು|ಸಾಯಿ|ಕೊಲ್ಲ|ಹುಚ್ಚ|ಮುಟ್ಠಾಳ|ದಡ್ಡ"),
+    pity: start("ಪಾಪ|ಚಿಂತೆ ಮಾಡ|ವಿಶ್ರಾಂತಿ|ರೆಸ್ಟ್ ಮಾಡ|ಮಲಗಿ|ಮಲಕ್ಕೊ|ಬೇಡ|ಬಾರದು|ನಾಚಿಕೆ|ನಿಮ್ಮ ತಪ್ಪು|ಸಮಾಧಾನ ಮಾಡ|ಮನೆಗೆ ಹೋಗಿ|ನೀನು|ನಿನ್ನ|ನಿನಗೆ|ನೀನ್"),
+  },
 };
-const MIXED = /^[\x20-\x7e’…—\u0900-\u0965\u0970-\u097f\u0b80-\u0be5\u0c00-\u0c65\u200c\u200d]+$/;
+const MIXED = /^[\x20-\x7e’…—\u0900-\u0965\u0970-\u097f\u0b80-\u0be5\u0c00-\u0c65\u0c80-\u0ce5\u200c\u200d]+$/;
 // A line that mixes in English has to pass the English rules as well.
 export function allowedLine(text, lang, mix = false) {
   const { letters, selling, pity } = RULES[lang], plain = text.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length, both = mix && lang !== "en" ? [RULES[lang], RULES.en] : [{ selling, pity }];
@@ -35,9 +40,10 @@ const HARD = {
   hi: start("शराब|बीयर|बियर|दारू|छूट|मुफ्त|फ्री|दाम|कीमत|रुप|सस्त|दवा|डॉक्टर|इलाज|सेहत|गारंटी|वादा|भगवान|मरो|मर जा|मार डाल|बेवकूफ|पागल|कमीन|साला|साले"),
   te: start("మద్యం|బీర్|మందు|తగ్గింపు|ఉచిత|ఫ్రీ|ధర|రూపాయ|చవక|ఆరోగ్య|డాక్టర్|హామీ|దేవుడ|చచ్చ|చావు|చంప|పిచ్చి|వెధవ"),
   ta: start("மது|பீர்|சாராய|தள்ளுபடி|இலவச|விலை|ரூபா|மருந்|ஆரோக்|டாக்டர்|கேரண்டி|கடவுள்|சாவு|செத்து|கொல்லு|முட்டாள்|பைத்திய"),
+  kn: start("ಮದ್ಯ|ಬಿಯರ್|ಬೀರ್|ಸಾರಾಯಿ|ರಿಯಾಯಿತಿ|ಉಚಿತ|ಫ್ರೀ|ಬೆಲೆ|ರೂಪಾ|ಅಗ್ಗ|ಔಷಧ|ಆರೋಗ್ಯ|ಡಾಕ್ಟರ್|ಗ್ಯಾರಂಟಿ|ದೇವರ|ಸತ್ತ|ಸಾವು|ಸಾಯಿ|ಕೊಲ್ಲ|ಹುಚ್ಚ|ಮುಟ್ಠಾಳ|ದಡ್ಡ"),
 };
-// Hindi has a familiar “you”. A shopkeeper says आप, and the verbs that go with it.
-export const familiar = (text, lang) => lang === "hi" && /(^|[\s,])(तुम|तू|तेरा|तेरे|तेरी|तुझे|तुम्हें|तुम्हारा|तुम्हारे|तुम्हारी|बताओ|रुको|देखो|सुनो|आओ|बैठो|करो|जाओ|खाओ)(?=[\s,.!?।…]|$)/.test(text);
+// Hindi and Kannada have a familiar “you”. A shopkeeper says आप or ನೀವು, and the verbs that go with it.
+export const familiar = (text, lang) => (lang === "kn" && /(^|[\s,])(ನೀನು|ನೀನ್|ನಿನ್ನ|ನಿನಗೆ|ನಿಂಗೆ)/.test(text)) || lang === "hi" && /(^|[\s,])(तुम|तू|तेरा|तेरे|तेरी|तुझे|तुम्हें|तुम्हारा|तुम्हारे|तुम्हारी|बताओ|रुको|देखो|सुनो|आओ|बैठो|करो|जाओ|खाओ)(?=[\s,.!?।…]|$)/.test(text);
 // `known` is every number the shop really knows, such as its closing time or "300 ml". Any other number is made up.
 export function allowedTalk(text, lang, { mix = false, known = "", most = 26 } = {}) {
   const numbers = text.match(/\d+/g) ?? [], had = new Set(known.match(/\d+/g) ?? []), bare = text.replace(/\d+/g, "").trim(), plain = bare.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length;

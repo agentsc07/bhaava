@@ -1,15 +1,15 @@
 // What the owner decides about price. One engine, used by the live ad, the console, the shop's phone and “Try a customer”.
 // Nothing here takes a mood, a feeling or anything about who someone is, so none of them can ever move a price.
 export const KINDS = {
-  lasthour: { name: "Last hour", say: { en: "{off} off, it’s the last hour.", hi: "{off} कम, दुकान बंद होने वाली है।", te: "{off} తక్కువ, షాపు మూసే సమయం కదా.", ta: "{off} குறைவு, கடை மூடுற நேரம்." } },
-  hours: { name: "Between two times", say: { en: "{off} off, just for these hours.", hi: "{off} कम, बस इस समय के लिए।", te: "{off} తక్కువ, ఈ సమయానికి మాత్రమే.", ta: "{off} குறைவு, இந்த நேரத்துக்கு மட்டும்." } },
-  stock: { name: "Too much stock", say: { en: "{off} off, until these are gone.", hi: "{off} कम, जब तक ये बचे हैं।", te: "{off} తక్కువ, ఇవి అయిపోయే వరకు.", ta: "{off} குறைவு, இது தீர்ற வரைக்கும்." } },
-  first: { name: "First order from this shop", say: { en: "{off} off, it’s your first order here.", hi: "{off} कम, यहाँ से आपका पहला ऑर्डर है।", te: "{off} తక్కువ, ఇక్కడ మీ మొదటి ఆర్డర్ కదా.", ta: "{off} குறைவு, இங்க உங்க முதல் ஆர்டர்." } },
-  regular: { name: "Regular", say: { en: "{off} off, because you came back.", hi: "{off} कम, क्योंकि आप फिर आए।", te: "{off} తక్కువ, మీరు మళ్ళీ వచ్చారు కదా.", ta: "{off} குறைவு, நீங்க மறுபடி வந்தீங்க இல்ல." } },
-  more: { name: "Buying for more", say: { en: "{off} off, since it’s for more than one.", hi: "{off} कम, क्योंकि एक से ज़्यादा लोगों के लिए है।", te: "{off} తక్కువ, ఒకరికంటే ఎక్కువ మందికి కదా.", ta: "{off} குறைவு, ஒருத்தருக்கு மேல இருக்கீங்க இல்ல." } },
-  rain: { name: "When it rains", say: { en: "{off} off, because it’s raining.", hi: "{off} कम, क्योंकि बारिश हो रही है।", te: "{off} తక్కువ, వాన పడుతోంది కదా.", ta: "{off} குறைவு, மழை பெய்யுது இல்ல." } },
-  hot: { name: "When it is hot", say: { en: "{off} off, because it’s hot out.", hi: "{off} कम, क्योंकि बाहर गर्मी है।", te: "{off} తక్కువ, బయట ఎండగా ఉంది కదా.", ta: "{off} குறைவு, வெளிய வெயில் இல்ல." } },
-  cold: { name: "When it is cold", say: { en: "{off} off, because it’s cold out.", hi: "{off} कम, क्योंकि बाहर ठंड है।", te: "{off} తక్కువ, బయట చలిగా ఉంది కదా.", ta: "{off} குறைவு, வெளிய குளிர் இல்ல." } },
+  lasthour: { name: "Last hour", say: { en: "{off} off, it’s the last hour.", hi: "{off} कम, दुकान बंद होने वाली है।", te: "{off} తక్కువ, షాపు మూసే సమయం కదా.", ta: "{off} குறைவு, கடை மூடுற நேரம்.", kn: "{off} ಕಡಿಮೆ, ಅಂಗಡಿ ಮುಚ್ಚೋ ಸಮಯ." } },
+  hours: { name: "Between two times", say: { en: "{off} off, just for these hours.", hi: "{off} कम, बस इस समय के लिए।", te: "{off} తక్కువ, ఈ సమయానికి మాత్రమే.", ta: "{off} குறைவு, இந்த நேரத்துக்கு மட்டும்.", kn: "{off} ಕಡಿಮೆ, ಈ ಸಮಯಕ್ಕೆ ಮಾತ್ರ." } },
+  stock: { name: "Too much stock", say: { en: "{off} off, until these are gone.", hi: "{off} कम, जब तक ये बचे हैं।", te: "{off} తక్కువ, ఇవి అయిపోయే వరకు.", ta: "{off} குறைவு, இது தீர்ற வரைக்கும்.", kn: "{off} ಕಡಿಮೆ, ಇದು ಮುಗಿಯೋ ತನಕ." } },
+  first: { name: "First order from this shop", say: { en: "{off} off, it’s your first order here.", hi: "{off} कम, यहाँ से आपका पहला ऑर्डर है।", te: "{off} తక్కువ, ఇక్కడ మీ మొదటి ఆర్డర్ కదా.", ta: "{off} குறைவு, இங்க உங்க முதல் ஆர்டர்.", kn: "{off} ಕಡಿಮೆ, ಇಲ್ಲಿ ನಿಮ್ಮ ಮೊದಲ ಆರ್ಡರ್." } },
+  regular: { name: "Regular", say: { en: "{off} off, because you came back.", hi: "{off} कम, क्योंकि आप फिर आए।", te: "{off} తక్కువ, మీరు మళ్ళీ వచ్చారు కదా.", ta: "{off} குறைவு, நீங்க மறுபடி வந்தீங்க இல்ல.", kn: "{off} ಕಡಿಮೆ, ನೀವು ಮತ್ತೆ ಬಂದ್ರಿ ಅಲ್ವಾ." } },
+  more: { name: "Buying for more", say: { en: "{off} off, since it’s for more than one.", hi: "{off} कम, क्योंकि एक से ज़्यादा लोगों के लिए है।", te: "{off} తక్కువ, ఒకరికంటే ఎక్కువ మందికి కదా.", ta: "{off} குறைவு, ஒருத்தருக்கு மேல இருக்கீங்க இல்ல.", kn: "{off} ಕಡಿಮೆ, ಒಬ್ಬರಿಗಿಂತ ಜಾಸ್ತಿ ಇದ್ದೀರಿ ಅಲ್ವಾ." } },
+  rain: { name: "When it rains", say: { en: "{off} off, because it’s raining.", hi: "{off} कम, क्योंकि बारिश हो रही है।", te: "{off} తక్కువ, వాన పడుతోంది కదా.", ta: "{off} குறைவு, மழை பெய்யுது இல்ல.", kn: "{off} ಕಡಿಮೆ, ಮಳೆ ಬರ್ತಿದೆ ಅಲ್ವಾ." } },
+  hot: { name: "When it is hot", say: { en: "{off} off, because it’s hot out.", hi: "{off} कम, क्योंकि बाहर गर्मी है।", te: "{off} తక్కువ, బయట ఎండగా ఉంది కదా.", ta: "{off} குறைவு, வெளிய வெயில் இல்ல.", kn: "{off} ಕಡಿಮೆ, ಹೊರಗೆ ಬಿಸಿಲು ಅಲ್ವಾ." } },
+  cold: { name: "When it is cold", say: { en: "{off} off, because it’s cold out.", hi: "{off} कम, क्योंकि बाहर ठंड है।", te: "{off} తక్కువ, బయట చలిగా ఉంది కదా.", ta: "{off} குறைவு, வெளிய குளிர் இல்ல.", kn: "{off} ಕಡಿಮೆ, ಹೊರಗೆ ಚಳಿ ಅಲ್ವಾ." } },
 };
 export const MOST_RULES = 3;
 const minutes = (time) => { const [h, m] = time.split(":").map(Number); return h * 60 + m; };
