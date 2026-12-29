@@ -40,3 +40,5 @@ body:has(> .four) { background:#16263a; }
 }
 @media (max-width:900px) and (min-width:560px) { .four section { flex-basis:300px; } }
 @media (prefers-reduced-motion:reduce) { .four *, .four .stall * { animation:none !important; transition:none !important; } }
+/* Rain on a stall means rain at that shop. */
+.four .stall:is([data-scene=gentle],[data-scene=comfort]):not([data-rain],[data-turn=rain],[data-turn=look],[data-turn=flip]) .rain { visibility:hidden; }

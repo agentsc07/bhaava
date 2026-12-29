@@ -36,7 +36,7 @@ export const alike = ({ probabilities: p }, products, need, clearly) => {
   return clearly >= 0.5 && same.length && p.none < 0.3 && same.reduce((sum, id) => sum + (p[id] ?? 0), 0) >= 0.7 ? same[0] : null;
 };
 // They must also have said something particular. “Good” or “busy” alone is no reason to suggest anything.
-const particular = ({ probabilities: p }) => p.none < 0.1 && Object.entries(p).filter(([key]) => key !== "none").map(([, n]) => n).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0) >= 0.8;
+const particular = ({ probabilities: p }) => p.none < 0.1; // it may be two reasons at once, such as hungry and with friends
 export const sure = (answer, least) => (answer && answer.choice !== "none" && answer.probabilities[answer.choice] >= least ? answer.choice : null);
 
 export async function prism(state, questions, signal, job = "ad") {
