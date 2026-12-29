@@ -1,5 +1,4 @@
-import Words from "../../Words";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Words" };
-
-export default async function Page({ searchParams }) { return <Words first={(await searchParams).product} />; }
+// These answers now live on one page.
+export default function Page() { redirect("/console/create?open=sound"); }

@@ -136,6 +136,8 @@ test("an offer never passes the owner's limits, and says why", async () => {
   await act({ do: "campaign", brand: "chai-adda", campaign: { id, most: 20, money: 0 } });
   assert.match((await offer({ kind: "rain", percent: 10 })).wrong[0], /money aside/);
   assert.ok((await offer({ kind: "gentle", percent: 10 })).wrong.length, "a mood is never a reason for a price");
+  await act({ do: "price", brand: "chai-adda", product: "ginger-tea", price: 90 });
+  assert.equal((await rules("regular")).find((r) => r.product === "ginger-tea").price, 81, "10% stays 10% when the price goes up");
   await offer({ kind: "regular", on: false });
   assert.equal((await rules("regular")).length, 0);
 });

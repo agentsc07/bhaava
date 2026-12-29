@@ -39,17 +39,26 @@ export const stockOf = (data, shop, product) => data.stock.find((s) => s.shop ==
 const paceOf = (data) => data.pace;
 export const dealText = (rule, base, lang) => KINDS[rule.kind].say[lang].replace("{off}", PRICE[lang](base - rule.price));
 
+// How the owner directed this product's offer to sound, from the newest launched campaign that sells it. The words describing it are not needed to speak it.
+export function directed(data, product) {
+  const c = data.campaigns.filter((c) => c.launched && c.direction && c.brand === product.brand && (!c.products.length || c.products.includes(product.id))).at(-1);
+  if (!c) return null;
+  try { const { pace, loudness, pitch, tag } = JSON.parse(c.direction), set = Object.fromEntries(Object.entries({ pace, loudness, pitch, tag }).filter(([, v]) => v !== undefined)); return Object.keys(set).length ? set : null; } catch { return null; }
+}
+
 // Every clip one shop needs for one product, in the default voice or its own: the offer, one more for each discount, and the facts it may state.
 export function clipsFor(data, shop, product, own = {}) {
-  const out = [], base = basePrice(product, stockOf(data, shop, product)), rules = data.rules.filter((r) => r.product === product.id && r.on_ && r.price < base && (!r.shop || r.shop === shop.id)), set = paceOf(data);
+  const out = [], base = basePrice(product, stockOf(data, shop, product)), rules = data.rules.filter((r) => r.product === product.id && r.on_ && r.price < base && (!r.shop || r.shop === shop.id)), set = paceOf(data), way = directed(data, product);
   for (const lang of LANGS) {
     const facts = { price: base, shop: shop.name[lang], product: product.name[lang] }, offer = lineOf(data, product.id, lang);
     if (!offer) continue;
     for (const mood of MOODS) {
       if (mood === "comfort" && shop.regular !== product.id) continue;
       if (Object.keys(own).length && !own[mood]) continue;
-      out.push(recording("offer", product.id, shop, mood, lang, fill(offer.text, { price: base, shop, lang }), { facts, own: own[mood], set }));
-      for (const r of rules) out.push(recording("deal", `${product.id}:${r.id}`, shop, mood, lang, `${fill(offer.text, { price: r.price, shop, lang })} ${dealText(r, base, lang)}`, { facts: { ...facts, price: r.price }, own: own[mood], set }));
+      // A direction never touches the comfort voice, or a shopkeeper's own.
+      const led = way && mood !== "comfort" && !own[mood] ? { settings: way } : {}, named = { own: own[mood], set: led.settings ? set + JSON.stringify(way) : set };
+      out.push(recording("offer", product.id, shop, mood, lang, fill(offer.text, { price: base, shop, lang }), { facts: { ...facts, ...led }, ...named }));
+      for (const r of rules) out.push(recording("deal", `${product.id}:${r.id}`, shop, mood, lang, `${fill(offer.text, { price: r.price, shop, lang })} ${dealText(r, base, lang)}`, { facts: { ...facts, ...led, price: r.price }, ...named }));
     }
     if (!Object.keys(own).length || own.straight) for (const f of product.facts) if (f.text[lang]) out.push(recording("fact", `${product.id}:${f.id}`, shop, "straight", lang, f.text[lang], { own: own.straight, set }));
   }
@@ -97,7 +106,8 @@ export async function refresh() {
 async function make(row) {
   const shop = row.shop && (await one("select voice from shops where id=?", [row.shop]));
   const voiceId = row.own ? (await one("select voice_id from voices where shop=? and mood=?", [row.shop, row.mood]))?.voice_id : null;
-  const line = { text: row.text, lang: row.lang, mood: row.mood === "sigh" ? "comfort" : row.mood, sigh: row.mood === "sigh", voice: shop?.voice ?? HOST, voiceId, facts: JSON.parse(row.facts) };
+  const { settings, ...facts } = JSON.parse(row.facts);
+  const line = { text: row.text, lang: row.lang, mood: row.mood === "sigh" ? "comfort" : row.mood, sigh: row.mood === "sigh", voice: shop?.voice ?? HOST, voiceId, facts, settings };
   let audio, heard = "", wrong = ["nothing recorded"], takes = 0;
   while (takes < 3 && wrong.length) {
     if (!(await take("recording", row.text.length))) throw Object.assign(new Error("Today’s recording limit is reached. Recording carries on tomorrow."), { stop: true });

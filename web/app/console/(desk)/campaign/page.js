@@ -1,5 +1,4 @@
-import Campaign from "../../Campaign";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Campaign" };
-
-export default function Page() { return <Campaign />; }
+// These answers now live on one page.
+export default function Page() { redirect("/console/create?open=money"); }

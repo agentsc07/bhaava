@@ -1,5 +1,4 @@
-import Products from "../../Products";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Products" };
-
-export default function Page() { return <Products />; }
+// These answers now live on one page.
+export default function Page() { redirect("/console/create?open=what"); }

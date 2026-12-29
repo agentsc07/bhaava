@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Stall from "../scene/Stall";
-import { LANGS, LANGUAGES } from "./patterns";
-import { ask, useDesk } from "./Desk";
+import { ask } from "./Desk";
+import { record } from "../shop/mic";
 import { play, stop, wake } from "./player";
 
 const PATHS = {
   play: "M7 4.500v15l12-7.500z", stop: "M6 6h12v12H6z", pause: "M6 5h4v14H6zM14 5h4v14h-4z", check: "M5 12.500l4.500 4.500L19 7.500", alert: "M12 7.500v6M12 17v.01M12 3l9.500 17h-19z",
+  mic: "M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3", next: "M5 12h13M12.500 6l6 6-6 6", down: "M6 9.500l6 6 6-6", plus: "M12 5v14M5 12h14",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1", upload: "M12 16V5M7.500 9.500L12 5l4.500 4.500M5 19.500h14",
 };
 const SOLID = new Set(["play", "stop", "pause"]);
@@ -51,6 +52,24 @@ export function Living({ look, keeper, sign, lang, mood, product, inside, brand 
 }
 export const boardFor = (product, shop, lang) => ({ icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang]] });
 const stallIn = (ref) => ref.current?.querySelector(".stall");
+// The stall itself, as close as a square lets it stand. Never a control: whatever it can do is a button beside it.
+export function Stage({ inside, shop, look, lang, mood, className = "", ...more }) {
+  return <div className={`stage ${className}`} ref={inside} lang={lang}><Stall shape="card" look={look ?? shop.look} keeper={shop.keeper} signText={shop.name[lang]} lang={lang} scene={mood} {...more} /></div>;
+}
+// What the stall does on its own while it is in view: look up, get to work, put the thing on the counter. One still picture with reduced motion.
+const SHOW = [["waiting", 2400], ["thinking", 3000], ["offering", 4600]];
+export function useShow(ref, start = 0, on = true) {
+  const [step, setStep] = useState(2);
+  useEffect(() => {
+    if (!on || matchMedia("(prefers-reduced-motion: reduce)").matches) return setStep(2);
+    let at = start % 3, timer = null;
+    const go = () => { setStep(at); timer = setTimeout(() => { at = (at + 1) % 3; go(); }, SHOW[at][1] + start * 170); };
+    const eye = new IntersectionObserver(([seen]) => { clearTimeout(timer); if (seen.isIntersecting) go(); }, { threshold: 0.2 });
+    if (ref.current) eye.observe(ref.current);
+    return () => { clearTimeout(timer); eye.disconnect(); };
+  }, [ref, start, on]);
+  return SHOW[step][0];
+}
 
 // Plays a short run of clips. Each step gives a clip id, or a function that fetches one.
 export function useVoice() {
@@ -79,46 +98,49 @@ export function Play({ on, onClick, children, label }) {
   return <button className="quiet" onClick={onClick} aria-label={label}><Icon id={on ? "stop" : "play"} />{on ? "Stop" : children}</button>;
 }
 
-// The way back on air, shown wherever a product is waiting. Each mark is one real recording.
-export function Journey({ product, onDone }) {
-  const { act, data, held, shops } = useDesk(), { busy, wrong, run } = useDoing(), voice = useVoice();
-  const { progress: p, state } = product, drafts = product.lines.filter((l) => l.status === "draft").length;
-  const mine = data.recordings.filter((r) => r.ref === product.id && !r.own), failed = mine.filter((r) => r.status === "failed");
-  const step = { price: 1, words: 2, approval: 2, shops: 2, recording: 3, failed: 3, live: 4 }[state] ?? 0;
-  const mark = (n) => (step > n || state === "live" ? "done" : step === n ? "now" : "later");
+// A way of saying something: tap to talk, tap again to stop. `onSound` gets the recording; nothing is kept.
+export function Say({ onSound, label = "Say it", busy, most = 30 }) {
+  const [on, setOn] = useState(false), [level, setLevel] = useState(0), [trouble, setTrouble] = useState(""), now = useRef(null), gone = useRef(false);
+  useEffect(() => () => { gone.current = true; now.current?.stop(); }, []);
+  const tap = async () => {
+    if (on) return now.current?.stop();
+    setTrouble(""); stop();
+    try {
+      now.current = await record(most, (_, loud) => setLevel(loud));
+      if (gone.current) return now.current.stop();
+      setOn(true);
+      const { blob, loud } = await now.current.done;
+      if (gone.current) return;
+      if (loud < 0.002) setTrouble("Nothing was heard. Try again, a little closer."); else onSound(blob);
+    } catch { if (!gone.current) setTrouble("The microphone isn’t available. Type it instead."); }
+    setOn(false); setLevel(0); now.current = null;
+  };
   return (
-    <section className="journey" data-state={state} aria-label={`${product.name.en}: the way back on air`}>
-      <ol>
-        <li className="done"><b>Off air</b><p>{state === "live" ? "Nothing played while it waited." : "Nothing plays until every step is done."}</p></li>
-        <li className={mark(1)}><b>Price</b>
-          {state === "price" ? <><p>Is this what shoppers will pay?</p><button className="go" disabled={Boolean(busy)} onClick={() => run("confirm", () => act("confirm", { product: product.id, price: product.price }))}>{busy ? "Confirming" : `₹${product.price} is the right price`}</button></> : <p>₹{product.price}, confirmed by a person.</p>}
-        </li>
-        <li className={mark(2)}><b>Words</b>
-          <p>{state === "approval" ? `${drafts} of 12 ${drafts === 1 ? "line needs" : "lines need"} approval.` : state === "words" ? `${12 - product.lines.length} lines are not written.` : state === "shops" ? "Choose a shop that sells it." : step > 2 ? "All 12 lines approved." : "Checked after the price."}</p>
-        </li>
-        <li className={mark(3)}><b>Record and check</b>
-          {step >= 3 ? <div className="langs">{LANGS.map((lang) => {
-            const some = mine.filter((r) => r.lang === lang), ready = some.filter((r) => r.status === "ready").length;
-            return <div key={lang}><span>{LANGUAGES[lang]}</span><span className="marks" aria-hidden="true">{some.map((r) => <i key={r.id} className={r.status} />)}</span><span className="num">{ready} of {some.length}</span></div>;
-          })}</div> : <p>Every line is recorded, then listened to by speech recognition.</p>}
-        </li>
-        <li className={mark(4)}><b>On air</b><p>{state === "live" ? "Back on air in all three languages." : "Returns by itself when every recording passes."}</p></li>
-      </ol>
-      {step >= 3 && <Heard mine={mine} shops={shops} price={product.price} voice={voice} />}
-      {state === "failed" && <div className="note bad"><Icon id="alert" /><div><p><strong>{failed.length} {failed.length === 1 ? "recording" : "recordings"} did not pass.</strong> {failed[0].error}. Expected “{failed[0].text}” and heard “{failed[0].heard}”.</p>
-        <p>Record again, or change the words of that line.</p><button disabled={Boolean(busy)} onClick={() => run("retry", () => act("retry", { product: product.id }))}>Record again</button></div></div>}
-      {state === "recording" && held && <p className="note act">{held}</p>}
-      <Wrong list={[...wrong, voice.trouble].filter(Boolean)} />
-      {state === "live" && onDone && <button className="quiet" onClick={onDone}>Done</button>}
-    </section>
+    <span className="say"><button type="button" className="mic" data-on={on || undefined} style={{ "--loud": level.toFixed(2) }} onClick={tap} disabled={Boolean(busy)}><Icon id={on ? "stop" : "mic"} />{busy ? "Listening back" : on ? "Tap when done" : label}</button>
+      {trouble && <span className="fault" role="alert">{trouble}</span>}</span>
   );
 }
-function Heard({ mine, price, voice }) {
-  const rows = LANGS.map((lang) => [lang, mine.find((r) => r.kind === "offer" && r.lang === lang && r.status === "ready")]).filter(([, r]) => r);
-  if (!rows.length) return null;
+export const soundForm = (blob) => { const form = new FormData(); form.set("audio", blob, "said.wav"); return form; };
+
+// One answer with its error beside it.
+export function Field({ label, error, hint, suffix, prefix, className = "", ...input }) {
+  const id = useId();
   return (
-    <div className="heard"><p>What the speech check heard in the new recordings, ₹{price} included:</p>
-      <ul>{rows.map(([lang, r]) => <li key={lang}><Play on={voice.now?.name === r.id} label={`Hear the ${LANGUAGES[lang]} recording`} onClick={() => (voice.now?.name === r.id ? voice.halt() : voice.say(r.id, [r.id]))}>{LANGUAGES[lang]}</Play><q lang={lang}>{r.heard}</q></li>)}</ul>
-    </div>
+    <div className={`field ${className}`}><label htmlFor={id}>{label}</label>
+      <span className="box" data-wrong={Boolean(error) || undefined}>{prefix && <i aria-hidden="true">{prefix}</i>}<input id={id} aria-invalid={Boolean(error) || undefined} aria-describedby={error || hint ? `${id}-about` : undefined} {...input} />{suffix && <i>{suffix}</i>}</span>
+      {(error || hint) && <p id={`${id}-about`} className={error ? "fault" : "hint"} role={error ? "alert" : undefined}>{error || hint}</p>}</div>
+  );
+}
+// Several answers may be on. The last one left cannot be switched off when `least` is 1.
+export function Chips({ label, options, value, onChange, least = 0, hint }) {
+  const [held, setHeld] = useState(false);
+  return (
+    <fieldset className="chips"><legend>{label}</legend>{hint && <p className="hint">{hint}</p>}
+      <div>{options.map(([id, name, more]) => <label key={id}><input type="checkbox" checked={value.includes(id)} onChange={(e) => {
+        const next = e.target.checked ? options.map(([o]) => o).filter((o) => o === id || value.includes(o)) : value.filter((v) => v !== id);
+        setHeld(next.length < least); if (next.length >= least) onChange(next);
+      }} /><span lang={more}>{name}</span></label>)}</div>
+      {held && <p className="fault" role="alert">Keep at least one.</p>}
+    </fieldset>
   );
 }

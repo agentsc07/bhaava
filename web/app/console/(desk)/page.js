@@ -1,5 +1,6 @@
-import Gallery from "../Gallery";
+import Start from "../Start";
+import "../create.css";
 
-export const metadata = { title: "Templates" };
+export const metadata = { title: "What do you want?" };
 
-export default function Page() { return <Gallery />; }
+export default function Page() { return <Start />; }

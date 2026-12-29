@@ -6,7 +6,8 @@ export function useScene(first) {
   const [state, setState] = useState(first);
   const change = (next) => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches && document.startViewTransition) {
-      document.startViewTransition(() => flushSync(() => setState(next)));
+      const fade = document.startViewTransition(() => flushSync(() => setState(next)));
+      for (const part of [fade.ready, fade.finished]) part.catch(() => {}); // skipped when the next change comes first
     } else setState(next);
   };
   return [state, change];
