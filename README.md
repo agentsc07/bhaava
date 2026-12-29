@@ -20,10 +20,10 @@ The shopkeeper on your street does it differently. They ask how your day has bee
 
 Here is one ad, from start to finish:
 
-> **Shopkeeper:** How has your evening been?
-> **You:** Long day, I can't cook tonight.
-> **Shopkeeper:** Tired and no cooking? Then wait, see this. *Dal makhani, eighty-nine rupees, from Lakshmi Stores.*
-> **You:** Anything sweet?
+> **Shopkeeper:** How has your evening been?  
+> **You:** Long day, I can't cook tonight.  
+> **Shopkeeper:** Tired and no cooking? Then wait, see this. *Dal makhani, eighty-nine rupees, from Lakshmi Stores.*  
+> **You:** Anything sweet?  
 > **Shopkeeper:** Sure, then look at this one…
 
 As you speak, the stall on the screen changes with you: its colours, weather, signboard, language and voice. If you say yes, the shop receives the order. If you say no, it closes kindly. If you are grieving, it does not sell to you at all.
@@ -65,20 +65,7 @@ As you speak, the stall on the screen changes with you: its colours, weather, si
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A["You speak"] --> B["Saaras<br/>words and language"]
-  B --> C["Prism<br/>mood, reason, need"]
-  C -->|grief, danger, no| X["Closes kindly<br/>nothing sold"]
-  C --> D["Our code<br/>in stock, open, near,<br/>in budget, already checked"]
-  D --> E["Prism<br/>what fits best"]
-  E --> F["Our code<br/>nearest shop, one fair discount"]
-  F --> G["Sarvam 105B<br/>reaction, then checked"]
-  G --> H["Sarvam's latest TTS model<br/>says it with feeling"]
-  H --> I["Approved offer<br/>recorded and heard back<br/>ahead of time"]
-  F --> I
-  I --> J["Yes: the shop gets the order"]
-```
+<img src="docs/how-it-works.png" alt="You speak. Saaras turns it into words and finds the language. Prism reads the mood, reason and need. Grief, danger or no closes the ad kindly, with nothing sold. Otherwise our code keeps what is in stock, open, near and in budget, Prism picks what fits best, and our code picks the nearest shop and one fair discount. Sarvam 105B writes a reaction, Sarvam's latest TTS model says it with feeling, then the approved offer plays. A yes sends the shop the order.">
 
 1. **Mood comes only from your words.** How loudly or quickly you speak only changes how the answer is spoken.
 2. **Code decides what is possible.** An item must be in stock, nearby, within budget, and sold by a shop that is open.
