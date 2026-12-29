@@ -5,6 +5,7 @@ Checked against the Vercel and Turso docs on 29 December 2026. Nothing here has 
 ## 1. Two accounts
 1. **Turso** (the database). Install and sign up; it opens the browser:
    ```
+   brew tap libsql/sqld                       # Homebrew asks for this first
    brew install tursodatabase/tap/turso
    turso auth signup
    ```
