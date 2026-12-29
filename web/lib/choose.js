@@ -17,7 +17,7 @@ const options = (instructions, group, other) => ({ type: "choice", instructions,
 const REASON = options("Which of these did the person actually say?", REASONS, "None of these was said");
 const WISH = options("Does the person ask for one of these things?", WISHES, "Asks for nothing in particular, or for something not listed");
 const THING = options("Which one of these does the person clearly mention or describe?", THINGS, "None of these is clearly mentioned");
-const NEED = options("What would suit this person right now, judging only by what they said?", NEEDS, "Nothing they said points to any of these");
+export const NEED = options("What would suit this person right now, judging only by what they said?", NEEDS, "Nothing they said points to any of these");
 const HEALTH = { type: "choice", instructions: "Does the person mention an allergy, a diet they must follow, or a health condition?", criteria: { yes: "Mentions an allergy, diabetes, a medical condition, or a food they must avoid", no: "Mentions none of these" } };
 // A shopkeeper knows what goes with nine at night.
 export const partOfDay = (hour) => (hour < 5 ? "very late at night" : hour < 11 ? "morning" : hour < 16 ? "afternoon" : hour < 20 ? "evening" : "night");

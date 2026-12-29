@@ -1,6 +1,6 @@
 # Putting Bhaava online (Vercel + Turso)
 
-Checked against the Vercel and Turso docs on 29 December 2026. The site is online at https://bhaava-six.vercel.app. Only names of settings are written here, never their values.
+Checked against the Vercel and Turso docs on 29 December 2026. The site is online at https://askbhaava.vercel.app. Only names of settings are written here, never their values.
 
 ## 1. Two accounts
 1. **Turso** (the database). Install and sign up; it opens the browser:

@@ -34,5 +34,7 @@ test("everyday Hindi words are not mistaken for nicknames, and familiar verbs ar
   assert.ok(familiar("रुको, देखो।", "hi")); assert.ok(!familiar("रुकिए, देखिए।", "hi"));
   assert.ok(allowedTalk("Rice again? This one goes with roti also.", "en"));
   assert.ok(!allowedTalk("Only forty for you, boss.", "en")); assert.ok(!allowedTalk("About 12 pieces in one plate.", "en", { known: "Eight pieces" }));
+  for (const line of ["It is fresh enough, in sugar syrup.", "Just now from my oven, still hot.", "Arre, ours is the real thing!"]) assert.ok(!allowedTalk(line, "en", { known: "Hot from the oven" }), line);
+  assert.ok(allowedTalk("Yes, fresh every morning.", "en", { known: "Made fresh every morning" })); assert.ok(!allowedTalk("हाँ, बिल्कुल ताज़ा है।", "hi"));
   assert.ok(allowedTalk("Yes, about 8 pieces in one plate.", "en", { known: "about 8 pieces" }));
 });

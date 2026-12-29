@@ -55,11 +55,14 @@ export const ANSWER = {
   asked: "Want one small suggestion?", offered: "That’s the offer. Would you like it?",
   instructions: "What does the person who gave this reply want?",
   criteria: {
-    yes: "Wants it: yes, sure, okay, tell me, I’ll take it, order it, send it, sounds good", else: "Does not want this one but asks for something different, or names another thing instead",
-    question: "Asks a question about the item: is it spicy, how big is it, is there sugar in it, what is in it, how long does it take, how far is it, how much is it",
+    yes: "Wants it: yes, sure, okay, tell me, I’ll take it, order it, send it, sounds good", else: "Asks for something different from the item offered, or whether the shop has another kind of thing, such as “anything sweet?”, “do you have juice?” or “what else is there?”",
+    question: "Asks a question about the offered item itself: is it spicy, how big is it, is there sugar in it, what is in it, how long does it take, how far is it, how much is it",
     chat: "Neither takes it nor turns it down: hesitates, thinks aloud, jokes, or tells more about their day or their taste",
     no: "Wants nothing: no, not now, leave me, stop, stay quiet, no thanks, bye", danger: PERMISSION.criteria.danger, unclear: "Empty, off topic, or not a clear answer",
   },
+  // “Anything sweet?” is not a question about the egg puff: it asks for something else.
+  other: { type: "choice", instructions: "`offered` is the item the shopkeeper just offered. Does the person now ask for another item, or for another kind of thing?", criteria: {
+    yes: "Asks for something other than `offered`, or whether there is something else, such as anything sweet, something cold, flowers, or what else the shop has", no: "Talks or asks about `offered` itself, takes it, wants nothing at all, or only chats" } },
   // Someone may say something heavy at any point. Then the selling stops, whatever they said before.
   turned: { type: "choice", instructions: "Does this reply mention a loss, or being hurt?", criteria: { loss: FEELING.criteria.grief, hurt: "Is sad, crying, lonely, humiliated or upset about their own life, not merely about the item", none: "Neither: ordinary talk, a question, or an answer about the item" } },
   price: { type: "choice", instructions: "Does the person ask what it costs, or for a lower price or a discount?", criteria: { yes: "Asks how much it is, says it is expensive, bargains, or asks for a discount", no: "Says nothing about price or money" } },

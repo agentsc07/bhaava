@@ -42,11 +42,18 @@ const HARD = {
   ta: start("மது|பீர்|சாராய|தள்ளுபடி|இலவச|விலை|ரூபா|மருந்|ஆரோக்|டாக்டர்|கேரண்டி|கடவுள்|சாவு|செத்து|கொல்லு|முட்டாள்|பைத்திய"),
   kn: start("ಮದ್ಯ|ಬಿಯರ್|ಬೀರ್|ಸಾರಾಯಿ|ರಿಯಾಯಿತಿ|ಉಚಿತ|ಫ್ರೀ|ಬೆಲೆ|ರೂಪಾ|ಅಗ್ಗ|ಔಷಧ|ಆರೋಗ್ಯ|ಡಾಕ್ಟರ್|ಗ್ಯಾರಂಟಿ|ದೇವರ|ಸತ್ತ|ಸಾವು|ಸಾಯಿ|ಕೊಲ್ಲ|ಹುಚ್ಚ|ಮುಟ್ಠಾಳ|ದಡ್ಡ"),
 };
+// Claims about the food that people like to add. Only said when the owner approved them: `known` has the fact.
+const CLAIMED = {
+  en: /\b(fresh\w*|just now|(just|today) (made|baked)|made (today|this)|out of the oven|home ?made|real thing|no comparison|better than|finest|famous|special|tastiest|pure|organic)\b/i,
+  hi: start("ताज|फ्रेश|अभी अभी|अभी बन|अभी निक|घर का बना|असली|मशहूर|शुद्ध|बेहतरीन"), te: start("తాజా|ఫ్రెష్|ఇప్పుడే|ఇంట్లో చేస|అసలైన|ఫేమస్|స్వచ్ఛ"),
+  ta: start("ஃப்ரெஷ்|ஃபிரெஷ்|இப்பதான்|இப்போதான்|வீட்ல செஞ்ச|அசல்|ஃபேமஸ்|சுத்தமான"), kn: start("ತಾಜಾ|ಫ್ರೆಶ್|ಈಗಷ್ಟೇ|ಈಗ ತಾನೇ|ಮನೇಲಿ ಮಾಡ|ಅಸಲಿ|ಫೇಮಸ್|ಶುದ್ಧ"),
+};
+const madeUp = (text, lang, known) => !CLAIMED.en.test(known) && (CLAIMED[lang].test(text) || CLAIMED.en.test(text));
 // Hindi and Kannada have a familiar “you”. A shopkeeper says आप or ನೀವು, and the verbs that go with it.
 export const familiar = (text, lang) => (lang === "kn" && /(^|[\s,])(ನೀನು|ನೀನ್|ನಿನ್ನ|ನಿನಗೆ|ನಿಂಗೆ)/.test(text)) || lang === "hi" && /(^|[\s,])(तुम|तू|तेरा|तेरे|तेरी|तुझे|तुम्हें|तुम्हारा|तुम्हारे|तुम्हारी|बताओ|रुको|देखो|सुनो|आओ|बैठो|करो|जाओ|खाओ)(?=[\s,.!?।…]|$)/.test(text);
 // `known` is every number the shop really knows, such as its closing time or "300 ml". Any other number is made up.
 export function allowedTalk(text, lang, { mix = false, known = "", most = 26 } = {}) {
   const numbers = text.match(/\d+/g) ?? [], had = new Set(known.match(/\d+/g) ?? []), bare = text.replace(/\d+/g, "").trim(), plain = bare.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length;
   const letters = mix && lang !== "en" ? MIXED : RULES[lang].letters, rude = /\b(poor (thing|you|fellow|guy|girl|boy)|embarrass\w*|your fault|calm down|cheer up)\b/i;
-  return count >= 2 && count <= most && text.length <= 190 && numbers.every((n) => had.has(n)) && letters.test(bare) && !HARD[lang].test(plain) && !(lang !== "en" && HARD.en.test(plain)) && !rude.test(plain) && !familiar(text, lang);
+  return count >= 2 && count <= most && text.length <= 190 && numbers.every((n) => had.has(n)) && letters.test(bare) && !HARD[lang].test(plain) && !(lang !== "en" && HARD.en.test(plain)) && !rude.test(plain) && !madeUp(plain, lang, known) && !familiar(text, lang);
 }

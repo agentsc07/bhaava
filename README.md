@@ -6,7 +6,7 @@ Bhaava (भाव, said “bhaa-va”) is Sanskrit for the feeling behind the wo
 
 <img src="docs/ad.gif" width="260" alt="A stall asks how the evening is going. After good news in Telugu, the sign turns to గులాబ్ మిఠాయి ఘర్, the street goes bright pink, and the price board shows a box of kaju katli at 230 rupees, down from 260."> <img src="docs/ad.png" width="260" alt="The same ad after a tired reply in English: a grocery stall at night, Lakshmi Stores, offering dal makhani for 89 rupees.">
 
-**[Live demo](https://bhaava-six.vercel.app)** · Film: coming today · [How it works](#how-it-works) · [Run it](#run-it)
+**[Live demo](https://askbhaava.vercel.app)** · Film: coming today · [How it works](#how-it-works) · [Run it](#run-it)
 
 You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper says hello in fresh words each time, reacts to what you said, and offers dal makhani for ₹89. Say yes and the shop gets the order. Ask, joke or hesitate, and it talks back. Say no, and it closes kindly. It works in English, Hindi, Telugu, Tamil and Kannada, with no tracking and no browsing history.
 
