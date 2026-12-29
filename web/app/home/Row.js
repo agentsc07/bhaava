@@ -8,7 +8,7 @@ const useEarly = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 // A street that never ends: swipe, scroll or press an arrow either way, and after the last shop comes the first.
 export default function Row({ shops }) {
-  const row = useRef(null), [near, setNear] = useState(() => new Set()), count = shops.length;
+  const row = useRef(null), touched = useRef(false), [near, setNear] = useState(() => new Set()), count = shops.length;
   const all = [...shops.slice(-EXTRA), ...shops, ...shops.slice(0, EXTRA)];
   const step = () => row.current.children[1].offsetLeft - row.current.children[0].offsetLeft;
   // Back into the middle set. The stalls there are the same ones, so nothing seems to move.
@@ -21,19 +21,22 @@ export default function Row({ shops }) {
   useEffect(() => {
     const el = row.current;
     let timer, size = 0;
+    const first = () => { const at = EXTRA * step(); if (Math.abs(el.scrollLeft - at) > 1) el.scrollLeft = at; };
+    const touch = () => { touched.current = true; }, TOUCHES = ["pointerdown", "touchstart", "wheel", "keydown"];
     const scrolled = () => {
+      if (!touched.current) return first(); // browsers move a snapping row by themselves while the page is still loading
       clearTimeout(timer); timer = setTimeout(settle, SETTLED_MS);
       if (el.scrollLeft < 2 || el.scrollLeft > el.scrollWidth - el.clientWidth - 2) settle(); // a long swipe reached the very end
     };
     // Whenever the stalls get their size, or a new one, the row starts from the first shop.
-    const resized = new ResizeObserver(() => { const now = step(); if (Math.abs(now - size) > 0.5) { size = now; el.scrollLeft = EXTRA * now; } });
+    const resized = new ResizeObserver(() => { const now = step(); if (Math.abs(now - size) > 0.5) { size = now; first(); } });
     // A moving stall is only drawn while it is on screen or about to be.
     const seen = new IntersectionObserver((list) => setNear((was) => { const now = new Set(was); for (const e of list) now[e.isIntersecting ? "add" : "delete"](Number(e.target.dataset.n)); return now; }), { root: null, rootMargin: "200px 60% 200px 60%" });
-    el.addEventListener("scroll", scrolled, { passive: true }); resized.observe(el.children[0]);
+    el.addEventListener("scroll", scrolled, { passive: true }); for (const kind of TOUCHES) el.addEventListener(kind, touch, { passive: true }); resized.observe(el.children[0]);
     for (const child of el.children) seen.observe(child);
-    return () => { clearTimeout(timer); el.removeEventListener("scroll", scrolled); resized.disconnect(); seen.disconnect(); };
+    return () => { clearTimeout(timer); el.removeEventListener("scroll", scrolled); for (const kind of TOUCHES) el.removeEventListener(kind, touch); resized.disconnect(); seen.disconnect(); };
   }, []);
-  const go = (way) => { settle(); row.current.scrollBy({ left: way * step(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  const go = (way) => { touched.current = true; settle(); row.current.scrollBy({ left: way * step(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   const keys = (e) => { const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (way) { e.preventDefault(); go(way); } };
   return (
     <>
