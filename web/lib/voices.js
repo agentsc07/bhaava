@@ -1,6 +1,6 @@
 import { streetOf } from "../app/scene/worlds.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cleanName } from "../app/ad/name.js";
+import { cleanName } from "../app/ask/name.js";
 import { lineProblems } from "./catalogue.js";
 import { all, batch, one, run } from "./db.js";
 import { spend, take } from "./meter.js";

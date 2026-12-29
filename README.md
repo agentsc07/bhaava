@@ -1,35 +1,77 @@
-# Bhaava
+<div align="center">
 
-**An ad that asks how your day is, then answers with one thing that fits, from an open shop near you.**
+# Bhaava &nbsp;भाव
 
-Bhaava (भाव, said “bhaa-va”) is Sanskrit for the feeling behind the words. *Ads guess who you are. Ours asks how you are.*
+### Ads guess who you are. Ours asks how you are.
 
-<img src="docs/ad.gif" width="260" alt="A stall asks how the evening is going. After good news in Telugu, the sign turns to గులాబ్ మిఠాయి ఘర్, the street goes bright pink, and the price board shows a box of kaju katli at 230 rupees, down from 260."> <img src="docs/ad.png" width="260" alt="The same ad after a tired reply in English: a grocery stall at night, Lakshmi Stores, offering dal makhani for 89 rupees.">
+A voice ad that holds a short conversation, understands how you feel, and then suggests one thing that suits the moment, from an open shop near you. It works in English, Hindi, Telugu, Tamil and Kannada.
 
-**[Live demo](https://askbhaava.vercel.app)** · Film: coming today · [How it works](#how-it-works) · [Run it](#run-it)
+**[Try the live demo](https://askbhaava.vercel.app)** · Film: coming today · [Features](#features) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself)
 
-You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper says hello in fresh words each time, reacts to what you said, and offers dal makhani for ₹89. Say yes and the shop gets the order. Ask, joke or hesitate, and it talks back. Say no, and it closes kindly. It works in English, Hindi, Telugu, Tamil and Kannada, with no tracking and no browsing history.
+<img src="docs/ad.gif" width="270" alt="A stall asks how the evening is going. After good news in Telugu, the sign turns to గులాబ్ మిఠాయి ఘర్, the street goes bright pink, and the price board shows a box of kaju katli at 230 rupees, down from 260."> &nbsp; <img src="docs/ad.png" width="270" alt="The same ad after a tired reply in English: a grocery stall at night, Lakshmi Stores, offering dal makhani for 89 rupees.">
+
+</div>
+
+## The idea
+
+We see advertisements every day, and most of them are repetitive, irrelevant and tiring. They guess who we are from the apps we use and the things we search for, but they have no idea how we are feeling at the moment they appear.
+
+The shopkeeper on your street does it differently. They ask how your day has been, listen, and only then suggest something. **Bhaava** (भाव, the Sanskrit word for the feeling behind the words) brings that manner to advertising.
+
+Here is one ad, from start to finish:
+
+> **Shopkeeper:** How has your evening been?
+> **You:** Long day, I can't cook tonight.
+> **Shopkeeper:** Tired and no cooking? Then wait, see this. *Dal makhani, eighty-nine rupees, from Lakshmi Stores.*
+> **You:** Anything sweet?
+> **Shopkeeper:** Sure, then look at this one…
+
+As you speak, the stall on the screen changes with you: its colours, weather, signboard, language and voice. If you say yes, the shop receives the order. If you say no, it closes kindly. If you are grieving, it does not sell to you at all.
+
+**It needs no tracking and no browsing history, because it asks.** The same system serves an app with a very large catalogue or a single tea stall.
 
 | | |
 | --- | --- |
-| <img src="docs/four-people.jpg" alt="Four phones side by side: a Telugu, a Hindi and a Tamil reply each get a different shop, colour and offer. The fourth, after a death in the family, is almost dark and sells nothing."><br>One ad break, four people, four different ads. | <img src="docs/how-it-chose.jpg" alt="The ad beside a paper slip that lists what it heard, the mood, the best products with scores, the shop, the price and the time taken."><br>“How it chose”, with the real values from one reply. |
-| <img src="docs/create.jpg" alt="The console's Create page: a large live stall, six goals, and fifteen kinds of shop."><br>A seller starts with what they want. | <img src="docs/shop.jpg" alt="The shopkeeper's page in Telugu: their own stall, with 79 rupees on its board and the old 89 crossed out, beside one large button for speaking a change."><br>A shopkeeper changes a price by speaking, and sees it on their own stall. |
+| <img src="docs/four-people.jpg" alt="Four phones side by side: a Telugu, a Hindi and a Tamil reply each get a different shop, colour and offer. The fourth, after a death in the family, is almost dark and sells nothing."><br>**One ad break, four people.** Each gets a different shop, mood and language, and the person who is grieving is sold nothing. | <img src="docs/how-it-chose.jpg" alt="The ad beside a paper slip that lists what it heard, the mood, the best products with scores, the shop, the price and the time taken."><br>**“How it chose.”** The demo shows the real values behind every choice. |
+| <img src="docs/create.jpg" alt="The console's Create page: a large live stall, six goals, and fifteen kinds of shop."><br>**The brand console.** A seller begins with what they want to achieve. | <img src="docs/shop.jpg" alt="The shopkeeper's page in Telugu: their own stall, with 79 rupees on its board and the old 89 crossed out, beside one large button for speaking a change."><br>**The shopkeeper's page.** A price changes by speaking, and the stall shows it. |
 
-This is a working prototype. The listening, choosing, writing and voices run on Sarvam's models. The brands, shops, products and websites are invented, orders are samples, and nobody is charged.
+## Features
 
-## Why
+### For the person hearing the ad
+- **A real conversation.** Speak, type, or keep it silent. You can ask a question, joke, ask for something else or say no, and it follows what was said earlier in the same ad.
+- **Five languages.** It opens in English and switches when you do, including Hindi, Telugu, Tamil or Kannada typed in English letters. The voice, signboard, price board and buttons all change together.
+- **A mood you can see.** The colours, weather, street and voice change to suit a tired, happy, busy or sad reply.
+- **A greeting that changes.** The hello is written fresh for the time, the weather and the kind of page you are on.
+- **The right shop.** It looks for the nearest open shop that has what fits. If the first shop does not have it, the shopkeeper sends you next door.
+- **Discounts without asking.** If one applies, you are told, and you are told why.
+- **Care before selling.** Sadness is comforted first, and nothing is offered until you agree. Grief or “leave me alone” ends the ad. If someone may be in danger, help numbers are shown instead.
 
-Big sellers have ad teams. The shop on your street has a person who asks how you are. Bhaava gives that manner to any seller, from an app with a million products to one tea stall. It should be useful to the person hearing it, not only to the seller. So it offers only what fits, answers honestly, tells you about a discount without being asked, and stops when you say no.
+### For shopkeepers
+- **Run the shop by voice.** Say “Dal makhani is 79 till 9 tonight”. The page reads the change back and does nothing until you say yes.
+- **Join from a phone.** Open the brand's invite link or QR code, then photograph or describe the shop. A drawn stall builds itself piece by piece, and any piece can be swapped.
+- **Your own voice, if you want.** With recorded consent, the ad can speak in a clone of your voice. One button deletes it.
+- **Orders as they arrive,** announced aloud, with one button for “Ready”.
+- **Bring a neighbour,** and both shops get free yeses.
+
+### For brands and apps
+- **Launch in six questions,** with sensible answers already filled in from the goal you choose.
+- **One campaign, everywhere:** a line of code for a website, a share link, a printable poster with a QR code, and a sound-only version.
+- **Your look.** Fifteen kinds of shop, with changeable parts, streets and shopkeepers, and your own logo and colours.
+- **Rules you control:** prices, lowest price, discounts, budget, hours, distance, languages, and words that must never be said.
+- **Try a customer.** Type anything a customer might say and see what the ad would offer, and why.
+- **Direct the voice.** Describe how a line should feel, hear three takes and keep one.
+- **Catalogues of any size,** typed, read from a photographed price list, or uploaded as a spreadsheet.
+- **Results that explain themselves:** who was helped, what was ordered, what people asked for that nobody sells, and what to do next.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A["Viewer speaks"] --> B["Saaras<br/>words and language"]
+  A["You speak"] --> B["Saaras<br/>words and language"]
   B --> C["Prism<br/>mood, reason, need"]
   C -->|grief, danger, no| X["Closes kindly<br/>nothing sold"]
   C --> D["Our code<br/>in stock, open, near,<br/>in budget, already checked"]
-  D --> E["Prism<br/>best of eight"]
+  D --> E["Prism<br/>what fits best"]
   E --> F["Our code<br/>nearest shop, one fair discount"]
   F --> G["Sarvam 105B<br/>reaction, then checked"]
   G --> H["Sarvam's latest TTS model<br/>says it with feeling"]
@@ -38,112 +80,107 @@ flowchart LR
   I --> J["Yes: the shop gets the order"]
 ```
 
-With a small catalogue, the two Prism steps are one call. A sad reply is comforted first and asked before anything is offered.
+1. **Mood comes only from your words.** How loudly or quickly you speak only changes how the answer is spoken.
+2. **Code decides what is possible.** An item must be in stock, nearby, within budget, and sold by a shop that is open.
+3. **Prism decides what fits.** With a small catalogue, this happens in the same call as reading the mood. A large one is first narrowed down to eight items. Who paid more never matters.
+4. **Code chooses the shop and the price,** using the same rules for everyone.
+5. **If nothing fits, it says so.** It asks once more, then shows three things you could tap, with their prices.
 
-## Fixed and free
+### Built on Sarvam
+
+| Job | Sarvam product |
+| --- | --- |
+| Hearing the reply and recognising its language | Saaras |
+| Understanding mood, reason and need, choosing the product, and checking live lines | Prism |
+| Writing the hello, the reactions and the small talk, and turning a shopkeeper's sentence into a change | Sarvam 105B |
+| Speaking, in every mood and language | Sarvam's latest TTS model, or a clone of the shopkeeper's voice |
+| Reading a photo of a shop | Clef |
+| Reading a printed price list | Document AI |
+
+The stalls, streets, music and sounds are drawn and played by our own code. No images are generated.
+
+### What can change, and what cannot
 
 | Fixed by the owner | Free to change for each person |
 | --- | --- |
 | Product, price, offer words, facts, words never to say | Hello, small talk, mood, voice, language, street, weather |
 
-*The offer never changes. Everything around it does.*
+**The offer never changes. Everything around it does.** Every offer, price, discount and health answer is an approved line. It is recorded ahead of time and played back to speech recognition, and it cannot go on air unless the price is heard correctly. Lines written live are checked by fixed rules and by Prism, and a recorded line is used if one fails or is late.
 
-## Launch once, speak everywhere
+Nobody can switch on these three things: selling to someone in grief or danger, a price that depends on mood or on who someone is, or a discount without a stated reason.
 
-One campaign gives four things: a line of code for any website, a share link, a printed poster with a QR code, and a sound-only version. Change the campaign and all four change.
+## How we tested it
 
-## Run it
+| Test | Result |
+| --- | --- |
+| Everyday, sad and grieving replies, in five languages (`npm run replies`) | 22 of 22 ended where they should |
+| Whole conversations after an offer (`npm run talks`) | 12 of 12 |
+| Grief, danger, “leave me alone”, vague and gibberish replies | None of 30 led straight to an offer |
+| Choosing from one lakh invented items (`web/scripts/lakh.mjs`) | 0.25 seconds in the middle of the runs, 1.3 seconds at the slowest |
+| Rules that need no Sarvam call (`npm test`) | 112 of 112 |
+
+These used typed replies and real Sarvam calls. Speech was tried separately, mostly with AI voices.
+
+## Run it yourself
 
 You need Node 20.9 or newer and a Sarvam API key.
 
 ```bash
-cp .env.example .env     # add your key and TTS model ID
+cp .env.example .env                         # add your key and TTS model ID
 cd web && npm install
 ANDAAZ_RECORDING_CAP=100000 npm run record   # makes and checks about 1,560 spoken lines, once
 npm run build
-set -a; . ../.env; set +a; npm start      # http://localhost:3000
+set -a; . ../.env; set +a; npm start         # http://localhost:3000
 ```
 
-Recording uses your Sarvam credits: about 80,000 characters for ten shops in five languages. Without that setting it stops at 40,000 a day and carries on the next day. If it is stopped, run it again: finished lines are kept.
+Recording uses about 80,000 characters of Sarvam credit. If it stops, run it again, because finished lines are kept. The microphone works only on localhost or HTTPS. To put it online, follow [docs/hosting.md](docs/hosting.md).
 
-The microphone works only on localhost or HTTPS.
+### Pages
 
-## Which Sarvam product does what
-
-| Job | Product |
+| Page | What it is |
 | --- | --- |
-| Hearing the reply, and its language | Saaras speech to text |
-| Mood, reason, need, best product and drawing, in one call | Prism |
-| Reading a shop's photo | Clef |
-| Reading a printed price list | Document AI |
-| The hello, the reaction and the small talk around an offer, and turning a shopkeeper's sentence into a change | Sarvam 105B |
-| Every voice | Sarvam's latest TTS model, or a clone of the shopkeeper's own voice |
+| `/` | The home page, with the ad running on it |
+| `/demo` | The ad inside four invented sites, with “How it chose” beside it |
+| `/wall` | One ad break, heard by four people |
+| `/try/shop`, `/try/join`, `/try/console` | Try the shop page, draw your own stall, or look around the console. Nothing is saved |
+| `/console` | The brand console, behind a password |
+| `/shop`, `/join` | The shopkeeper's page and the way to join, opened by a private link |
 
-Stalls, street, music and sounds are drawn and played by our own code. No image is generated.
+### Project structure
 
-## How it chooses
-
-1. **Mood and reason come only from the words.** Loudness and speed only change how loud and fast the answer is.
-2. **Grief, danger or “leave me alone” ends the ad.** Nothing is sold. A sad reply is comforted first, then asked.
-3. **Code keeps what is possible:** in stock, open, in reach, within budget, and already recorded and checked.
-4. **Prism picks what fits**, from at most eight things. A large catalogue is narrowed first by what people need. Who paid more never matters.
-5. **Code picks the nearest open shop.** If that shop has nothing that fits, it may send you to one shop next door.
-6. **Time and weather there help** choose between things that suit what was said.
-7. **If nothing fits, it says so.** If the reply was unclear, it asks once more and then closes.
-
-**A large catalogue stays quick.** With one lakh invented items (`web/scripts/lakh.mjs`), a typed reply took 0.25 seconds to become a chosen offer at the middle of our test runs, and 1.3 seconds at the slowest. Without those items it took 0.18 and 0.9 seconds. This is the time to choose, not to speak. Items are recorded when they are first needed.
-
-The “How it chose” panel on `/demo` shows these steps with the real values from each reply.
-
-## What is written live, and what is not
-
-The hello, reactions and answers in a conversation are written as they are needed, then checked twice: by fixed rules and by Prism. They may not mention money, health claims or anything the owner did not approve. **The offer, its price, any discount and all health answers are always approved, recorded lines.** A sad reply is answered only with approved lines. If a live line is late or fails a check, a recorded one is used.
-
-## What the owner decides
-
-| The owner | The ad, inside those limits | Nobody can switch on |
-| --- | --- | --- |
-| Products, prices, lowest price | Which product fits | Selling to someone in grief or danger |
-| Discounts: last hour, too much stock, first order, regulars, buying more, weather | Which one applies: the best for the customer | A price that depends on mood or on who someone is |
-| Budget, daily limit, hours, reach, languages, moods, voice, words never to say | Language, mood and nearest shop | Hiding why there is a discount |
-
-**The same rules for everyone.** Every discount has a reason that is said aloud, only one applies at a time, and it never goes below the lowest price. The owner pays only when someone says yes. A shopkeeper can change prices, stock and hours by speaking; nothing changes until they say yes to what is read back.
-
-**A draft never plays.** Each recording is tied to its exact words, price, shop and voice. Change one and the item goes off air until the new line has been recorded and heard back correctly.
-
-## Pages
-
-| Page | For |
-| --- | --- |
-| `/demo`, `/wall` | Seeing it: four invented sites, and one ad break heard by four people |
-| `/ask`, `/market` | Viewers: the ad, and the invented food app a yes leads to |
-| `/console` | Brands and apps: create and launch, shops, results |
-| `/shop`, `/join` | Shopkeepers: today's orders, changes by voice, their own voice, joining a brand |
-| `/ad.js`, `/s/…`, `/poster` | One launch in every place: websites, share links, printed posters |
-| `/try/shop`, `/try/join` | Anyone: change a sample shop by voice, or draw your own. Nothing is saved |
-| `/try/console` | Anyone: look around the brand console with the invented businesses. Nothing is saved |
+```
+docs/            pictures, and how to host it
+web/
+  app/           pages and API routes (Next.js)
+    ask/         the ad itself
+    scene/       the drawn stalls, streets, shopkeepers and moods
+    console/     the brand console
+    shop/ join/  the shopkeeper's pages
+    try/         the versions anyone can open
+    api/         listening, choosing, writing and speaking
+  lib/           choosing, prices, recording, budgets and the database
+  public/ad.js   the one line a website adds
+  scripts/       recording, and tests that use real Sarvam calls
+  test/          unit tests
+```
 
 ## Privacy
 
-| What | Where it goes |
-| --- | --- |
-| What you say or type | To Sarvam to be understood, then dropped. We never store or log it. Between turns it travels sealed in your own browser, for up to five minutes |
-| Your location | Nowhere. Your browser works out the distances and sends only the area and the order of the shops |
-| “Remember me here” | One product and shop, kept in that browser only. One tap forgets it |
-| An order | Shop, product, price, discount, language and time. No name, phone, address or mood |
-| What owners see | Counts: helped, heard, yes, opened, ordered. No moods. What people asked for and nobody sells shows only after five people have asked |
-| A shop's photo | Asked for first, read once and never stored by us. People in it are ignored |
-| A website showing the ad | It gets no replies, moods or words |
-| The hello | Knows only the kind of page, the title playing there, the time, and the weather in the chosen area. Nothing about you |
-| Weather | Our server asks Open-Meteo about the shop's area, never about you |
+- **What you say** goes to Sarvam to be understood. We never store or log it. The last few lines travel sealed in your own browser, for up to five minutes.
+- **Your location** stays in your browser, which works out the distances itself.
+- **An order** holds the shop, product, price, discount, language and time. It has no name, phone number, address or mood.
+- **Owners see counts only,** never moods or replies. A website that shows the ad receives neither.
+- **“Remember me here”** keeps one product and one shop in that browser. One tap forgets it.
+- **A shop's photo** is read once, with permission, and we do not store it.
 
-Sarvam has its own data retention setting. Check it before real people use this.
+Sarvam has its own data retention setting, which should be checked before real customers use this.
 
-## Not finished
+## What is not finished
 
-- No payments, delivery, or real sharing of money with websites. That share is a plan.
-- Hindi, Telugu, Tamil and Kannada lines are drafts until fluent speakers check them (`npm run lines` writes the list).
-- Not tested with a crowd, a noisy room or many phones. Our tests used typed and AI-spoken replies.
-- Usage is capped, and Sarvam's plan allows 120 decisions a minute. Each answer uses at least one.
+This is a working prototype. Every brand, shop, product and price in it is invented, orders are samples, and nobody is charged.
 
-`npm test` checks the rules that need no Sarvam call.
+- There are no payments or deliveries. Sharing income with websites is a plan.
+- The Hindi, Telugu, Tamil and Kannada lines are drafts until fluent speakers have checked them.
+- The shopkeeper's pages are in English, Hindi and Telugu only.
+- It has not been tested with a crowd or in a noisy room.
+- Use is capped each day. Our Sarvam plan allows 120 decisions a minute, and every answer needs at least one.

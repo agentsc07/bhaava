@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { cleanName } from "../app/ad/name.js";
+import { cleanName } from "../app/ask/name.js";
 import { SLOTS, PRESETS, BUILD, piecesOf } from "../app/scene/pieces.js";
 import { KEEPERS, whoOf } from "../app/scene/worlds.js";
 import { lineProblems, mayApprove } from "./catalogue.js";

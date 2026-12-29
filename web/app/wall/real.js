@@ -1,5 +1,5 @@
 import { metres } from "../../lib/metres";
-import { lineReader } from "../ad/parts";
+import { lineReader } from "../ask/parts";
 import { SAMPLE } from "../../lib/street";
 
 const SAME_M = 100;

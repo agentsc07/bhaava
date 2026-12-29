@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { metres, straight } from "../../lib/metres";
-import { Say, lineReader, pause, useFit, words } from "../ad/parts";
-import { createPlayer } from "../ad/sound";
+import { Say, lineReader, pause, useFit, words } from "./parts";
+import { createPlayer } from "./sound";
 import Street from "../scene/Street";
 import { useScene } from "../scene/useScene";
 import { partOf, streetOf, worldVars } from "../scene/worlds";

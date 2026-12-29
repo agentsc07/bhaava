@@ -21,12 +21,12 @@ const AD = ["/", "/demo", "/ask", "/wall", "/market", "/join", "/s/abc", "/s/abc
 
 test("OPEN_SITE lets everyone into the ad without a cookie, and nothing else", () => within({ OPEN_SITE: "1", VERCEL: "1", CONSOLE_PASSWORD: "c" }, () => {
   for (const path of AD) assert.equal(door(at(path)), "open", path);
-  for (const path of ["/three", "/ad", "/api/reply", "/clips/en/a.mp3", "/askew", "/shopping", "/api/console-x", "/demos", "//ask"]) assert.equal(door(at(path)), "unset", path);
+  for (const path of ["/private", "/ad", "/api/unknown", "/clips/en/a.mp3", "/askew", "/shopping", "/api/console-x", "/demos", "//ask"]) assert.equal(door(at(path)), "unset", path);
 }));
 test("with OPEN_SITE and a site password, the other pages ask for it", () => within({ OPEN_SITE: "1", SITE_PASSWORD: "p" }, () => {
   assert.equal(door(at("/ask")), "open");
-  assert.equal(door(at("/three")), "locked");
-  assert.equal(door(at("/three", { cookie: `andaaz=${pass()}` })), "open");
+  assert.equal(door(at("/private")), "locked");
+  assert.equal(door(at("/private", { cookie: `andaaz=${pass()}` })), "open");
 }));
 test("OPEN_SITE never opens the console", () => {
   within({ OPEN_SITE: "1" }, () => assert.equal(consoleDoor(at("/console")), "unset", "no password set, on any host"));

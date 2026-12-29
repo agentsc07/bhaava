@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Say, pause, words } from "../ad/parts";
-import { createPlayer } from "../ad/sound";
+import { Say, pause, words } from "../ask/parts";
+import { createPlayer } from "../ask/sound";
 import { SAMPLE } from "../../lib/street";
 import { SIGN, UI } from "../ask/words";
 import { MOODS, TONGUES, rupees, share, sold } from "../demo/account";

@@ -1,6 +1,6 @@
 # Putting Bhaava online (Vercel + Turso)
 
-Checked against the Vercel and Turso docs on 29 December 2026. The site is online at https://askbhaava.vercel.app. Only names of settings are written here, never their values.
+How https://askbhaava.vercel.app is hosted, so that it can be set up again. Checked against the Vercel and Turso docs on 29 December 2026. Only the names of settings are written here, never their values.
 
 ## 1. Two accounts
 1. **Turso** (the database). Install and sign up; it opens the browser:
@@ -12,7 +12,7 @@ Checked against the Vercel and Turso docs on 29 December 2026. The site is onlin
    ```
 2. **Vercel** (the site): vercel.com/signup, then `npx vercel login`.
    - The free Hobby plan runs it. It includes 4 hours of active CPU, 1 million function calls and 100 GB of transfer a month, and Vercel can pause a Hobby team that goes over.
-   - Read Vercel's terms before using Hobby for a real paying customer. I could not find a clear yes for commercial use in the pages I read, so treat Pro as the safe choice there.
+   - For a real paying customer, use Pro, and read Vercel's terms first.
 
 ## 2. The database, in Mumbai
 The site is set to run in Mumbai (`bom1` in vercel.json), so keep the database there too.
@@ -20,7 +20,7 @@ The site is set to run in Mumbai (`bom1` in vercel.json), so keep the database t
 turso db locations                                  # check that aws-ap-south-1 (Mumbai) is listed
 turso group create bhaava --location aws-ap-south-1
 ```
-The Turso page I read still calls the location a "three-digit code"; use exactly what `turso db locations` prints.
+Use exactly the location name that `turso db locations` prints.
 
 **With today's shops and recordings (recommended: nothing has to be recorded again).** Stop the local site first, then from `andaaz/web`:
 ```
@@ -57,7 +57,7 @@ Add each setting with `npx vercel env add NAME production`, or in the dashboard 
 | `OPEN_SITE` | `1` = everyone can see the ad, the demo and the share links |
 | `SITE_PASSWORD` (s) | instead of `OPEN_SITE`, one password for the whole site. **The ad on other websites, share links and posters then do not work**, because a visitor has no password |
 
-You can set both: then the public pages are open and the two old ones (`/three`, `/ad`) ask for the password. With only `OPEN_SITE=1`, those two answer "This page is not open to everyone".
+You can set both. The public pages stay open to everyone, and any page that is not public asks for the password.
 
 Limits on spending, all optional: `ANDAAZ_DAILY_CAP` (2000 calls a day for everyone together), `ANDAAZ_VISITOR_CAP` (240 in ten minutes for one address), `ANDAAZ_RECORDING_CAP` (40000 characters a day), and for the sample pages under `/try` alone, `ANDAAZ_TRYING_CAP` (600 calls a day) and `ANDAAZ_TRYER_CAP` (90 in ten minutes for one address). With the site open, anyone can use up a day's calls, so set the daily cap to what you are happy to pay for.
 

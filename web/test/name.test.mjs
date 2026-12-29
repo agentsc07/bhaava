@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanName } from "../app/ad/name.js";
+import { cleanName } from "../app/ask/name.js";
 
 const NAMES = `Gandhi Kothari Lakshita Achut Rishit Aarav Vivaan Aditya Arjun Sai Krishna Ishaan Rohan Kabir Ananya Diya Saanvi Aadhya Pari Anika
 Navya Priya Pooja Sneha Kavya Lakshmi Meenakshi Sharadha Harshita Nishit Akshit Rakshit Purohit Mohit Achyut Gandharva Sugandha Randhir Randeep Mukunda
