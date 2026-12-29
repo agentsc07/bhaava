@@ -1,4 +1,4 @@
-// Everything the page itself says. Product and shop names come from the listing. Hindi, Telugu, Tamil and Kannada are drafts until a fluent speaker has checked them.
+// Everything the page itself says. Product and shop names come from the listing. Hindi, Telugu, Tamil, Kannada and Bengali are drafts until a fluent speaker has checked them.
 const at = (hhmm) => { const [h, min] = hhmm.split(":").map(Number); return { h: h % 24, clock: h % 12 || 12, min, mm: String(min).padStart(2, "0") }; };
 const part = (h, [morning, noon, evening, night]) => (h >= 4 && h < 12 ? morning : h >= 12 && h < 16 ? noon : h >= 16 && h < 20 ? evening : night);
 const HI = ["सुबह", "दोपहर", "शाम", "रात"], TE = ["ఉదయం", "మధ్యాహ్నం", "సాయంత్రం", "రాత్రి"];
@@ -9,6 +9,8 @@ const TA = ["காலை", "மதியம்", "மாலை", "இரவு"
 const ta = (t) => { const { h, clock, min, mm } = at(t); return `${part(h, TA)} ${clock}${min ? `:${mm}` : ""} மணி`; };
 const KN = ["ಬೆಳಿಗ್ಗೆ", "ಮಧ್ಯಾಹ್ನ", "ಸಂಜೆ", "ರಾತ್ರಿ"];
 const kn = (t, [whole, half]) => { const { h, clock, min, mm } = at(t); return `${part(h, KN)} ${min ? `${clock}:${mm}${half}` : `${clock} ಗಂಟೆ${whole}`}`; }; // the ending differs after minutes
+const BN = ["সকাল", "দুপুর", "বিকেল", "রাত"];
+const bn = (t) => { const { h, clock, min, mm } = at(t); return `${part(h, BN)} ${clock}${min ? `:${mm}` : "টা"}`; };
 const km = (m) => (Math.round(m / 100) / 10).toString();
 
 export const WORDS = {
@@ -76,5 +78,18 @@ export const WORDS = {
     gone: "ಇದು ಈಗ ಸಿಗ್ತಿಲ್ಲ", goneWhy: "ಅಂಗಡಿಯಲ್ಲಿ ಖಾಲಿ ಆಗಿರಬಹುದು, ಅಥವಾ ಈಗ ಮಾರ್ತಿಲ್ಲದೆ ಇರಬಹುದು.",
     failed: "ಈ ಪುಟ ತೆರೆಯಲಿಲ್ಲ", failedWhy: "ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ನೋಡಿಕೊಂಡು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", retry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     back: "ಡೆಮೋಗೆ ಹಿಂದಿರುಗಿ", invented: "Jholabaari, ಈ ಅಂಗಡಿ ಮತ್ತು ಅದರ ಬ್ರ್ಯಾಂಡ್ ಎಲ್ಲವೂ ಕಾಲ್ಪನಿಕ.",
+  },
+  bn: {
+    order: "অর্ডার করুন", ordering: "অর্ডার যাচ্ছে", sample: "নমুনা অর্ডার। টাকা কাটবে না, কিছু ডেলিভারি হবে না।", placed: "অর্ডার দোকানে পৌঁছেছে", making: "দোকানে তৈরি হচ্ছে", ready: "তৈরি", readyWhy: "দোকান থেকে এইমাত্র জানাল, তৈরি আছে।", retryOrder: "অর্ডার গেল না। আবার চেষ্টা করুন।",
+    expired: "এই অফার শেষ হয়ে গেছে", expiredWhy: "আপনি হ্যাঁ বলার পর অফার আধ ঘণ্টা থাকে।", look: "বিজ্ঞাপনে হ্যাঁ বললে তবেই অর্ডার শুরু হয়।",
+    why: { lasthour: "দোকান বন্ধ হওয়ার সময়, তাই কম", hours: "এই সময়ের জন্য কম", stock: "এগুলো শেষ না হওয়া পর্যন্ত কম", first: "এখানে আপনার প্রথম অর্ডার, তাই কম", regular: "আপনি আবার এলেন, তাই কম", more: "একজনের বেশি লোকের জন্য, তাই কম", rain: "বৃষ্টি পড়ছে, তাই কম", hot: "বাইরে গরম, তাই কম", cold: "বাইরে ঠান্ডা, তাই কম" }, was: "আগে",
+    remember: "আমাকে এখানে মনে রাখুন", keeps: "শুধু এই দোকান আর এই জিনিস, তাও শুধু এই ব্রাউজারে।", kept: "এই ব্রাউজারে মনে আছে: এই দোকান, এই জিনিস।", forget: "আমাকে ভুলে যান", forgotten: "ভুলে গেছি। কিছুই রাখা নেই।",
+    returnTo: { music: "আপনার গানে ফিরুন", story: "আপনার গল্পে ফিরুন", video: "আপনার ভিডিওতে ফিরুন", news: "খবরে ফিরুন", other: "বন্ধ করুন" },
+    loading: "তৈরি হচ্ছে", away: (m) => (m < 1000 ? `${m} মিটার দূরে` : `${km(m)} কিমি দূরে`),
+    open: "এখন খোলা", closed: "এখন বন্ধ", hours: (a, b) => (b === "24:00" ? "দিনরাত খোলা" : `${bn(a)} থেকে ${bn(b)} পর্যন্ত`),
+    quantity: "কতগুলো", less: "একটা কমান", more: "একটা বাড়ান", total: "মোট",
+    gone: "এটা এখন পাওয়া যাচ্ছে না", goneWhy: "দোকানে হয়তো শেষ হয়ে গেছে, বা এখন বিক্রি হচ্ছে না।",
+    failed: "পাতাটা খুলল না", failedWhy: "ইন্টারনেট দেখে নিয়ে আবার চেষ্টা করুন।", retry: "আবার চেষ্টা করুন",
+    back: "ডেমোতে ফিরুন", invented: "Jholabaari, এই দোকান আর তার ব্র্যান্ড, সবই কাল্পনিক।",
   },
 };

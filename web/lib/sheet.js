@@ -5,7 +5,7 @@ import { NEEDS } from "./words.js";
 // Reads a price sheet: CSV, TSV or .xlsx. A sheet is only data. Nothing in it is ever run, and a person confirms the prices before anything is saved.
 export const MOST_ROWS = 120_000, MOST_PRICE = 99_999, MOST_BYTES = 60 * 1024 * 1024;
 const MOST_COLUMNS = 60, oops = (message) => Object.assign(new Error(message), { sheet: true });
-export const LETTERS = { hi: /[ऀ-ॿ]/, te: /[ఀ-౿]/, ta: /[஀-௿]/, kn: /[ಀ-೿]/ };
+export const LETTERS = { hi: /[\u0900-\u0963\u0966-\u097f]/, te: /[ఀ-౿]/, ta: /[஀-௿]/, kn: /[ಀ-೿]/, bn: /[\u0980-\u09ff]/ };
 
 // ---- Rows and cells ----
 export function readText(bytes) {
@@ -109,14 +109,14 @@ const HEADERS = {
   shop: ["shop", "shops", "shopname", "soldat", "store", "stores", "branch", "outlet"], facts: ["facts", "fact", "goodtoknow"], detail: ["detail", "details", "description", "size", "packsize", "pack", "whatitis"],
   category: ["category", "type", "section", "department", "group"], push: ["push", "priority", "pushit"],
 };
-const TONGUE = { hindi: "hi", hi: "hi", telugu: "te", te: "te", tamil: "ta", ta: "ta", kannada: "kn", kn: "kn", english: "en", en: "en" };
+const TONGUE = { hindi: "hi", hi: "hi", telugu: "te", te: "te", tamil: "ta", ta: "ta", kannada: "kn", kn: "kn", bengali: "bn", bangla: "bn", bn: "bn", english: "en", en: "en" };
 export function columnsOf(row) {
   const heads = row.map((cell) => {
     const parts = String(cell ?? "").toLowerCase().split(/[^a-z]+/).filter(Boolean), tongue = parts.map((p) => TONGUE[p]).find(Boolean) ?? "en";
     return { tongue, word: parts.filter((p) => !TONGUE[p] && p !== "in" && p !== "the").join("") || (parts.length ? "name" : "") };
   });
   const at = {};
-  for (const [key, spellings] of Object.entries(HEADERS)) for (const tongue of ["en", "hi", "te", "ta", "kn"]) {
+  for (const [key, spellings] of Object.entries(HEADERS)) for (const tongue of ["en", "hi", "te", "ta", "kn", "bn"]) {
     if (tongue !== "en" && key !== "name" && key !== "detail") continue;
     for (const s of spellings) { const i = heads.findIndex((h) => h.word === s && h.tongue === tongue); if (i >= 0) { at[tongue === "en" ? key : `${key}_${tongue}`] = i; break; } }
   }
@@ -145,11 +145,11 @@ export function readItems(rows, { shops, shop: usual = "" }) {
     if (items.length + wrong.length >= MOST_ROWS) throw oops(`Use at most ${MOST_ROWS.toLocaleString("en-IN")} rows in one sheet.`);
     const why = [], name = {}, detail = {};
     if (Object.keys(at).some((key) => /^[=+@]|^-./.test(get(key)))) why.push("A cell holds a formula or starts with = + - or @. Paste the plain value.");
-    for (const lang of ["en", "hi", "te", "ta", "kn"]) {
+    for (const lang of ["en", "hi", "te", "ta", "kn", "bn"]) {
       const tail = lang === "en" ? "" : `_${lang}`, called = clean(get(`name${tail}`), 60), about = clean(get(`detail${tail}`), 60);
       if (called) name[lang] = called;
       if (about) detail[lang] = about;
-      if (lang !== "en" && [called, about].some((t) => t && !LETTERS[lang].test(t))) why.push(`The ${{ hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" }[lang]} words aren’t in ${{ hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" }[lang]} letters.`);
+      if (lang !== "en" && [called, about].some((t) => t && !LETTERS[lang].test(t))) why.push(`The ${{ hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", bn: "Bengali" }[lang]} words aren’t in ${{ hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", bn: "Bengali" }[lang]} letters.`);
     }
     if (!/[a-z]/i.test(name.en ?? "")) why.push("Give it a name in English letters.");
     const price = money(get("price")), lowest = get("lowest") ? money(get("lowest")) : price, left = digits(get("stock")).replaceAll(",", "");

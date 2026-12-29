@@ -35,7 +35,7 @@ export function cupLine(scene, name, line, cup) {
 }
 
 // Hindi, Telugu and Tamil letters are wider than English ones.
-const WIDTH = { en: 1, hi: 1.12, te: 1.3, ta: 1.45, kn: 1.32 };
+const WIDTH = { en: 1, hi: 1.12, te: 1.3, ta: 1.45, kn: 1.32, bn: 1.16 };
 const wide = (text, lang) => letters(text, lang).length * WIDTH[lang];
 function wrap(text, lang, max = 11) {
   const lines = [];
@@ -187,7 +187,7 @@ export default function Stall({
               <rect x="24" y="172" width="250" height="196" />
               <path d={Array.from({ length: 16 }, (_, i) => `M24 ${180 + i * 12}h250`).join("")} />
               {/* Our question, painted on the shutter in every script we speak */}
-              <g className="asked">{Object.entries(QUESTION).map(([tongue, words], i) => <text key={tongue} x={[84, 204, 86, 200, 150][i]} y={[286, 292, 312, 318, 343][i]} textAnchor="middle" fontSize={[18, 19, 17, 15, 22][i]}>{words}</text>)}</g>
+              <g className="asked">{Object.entries(QUESTION).map(([tongue, words], i) => <text key={tongue} x={[84, 204, 86, 200, 88, 208][i]} y={[286, 292, 312, 318, 341, 343][i]} textAnchor="middle" fontSize={[18, 19, 17, 15, 19, 20][i]}>{words}</text>)}</g>
               <rect className="shutter-bar" x="24" y="360" width="250" height="8" /><rect className="shutter-bar" x="136" y="352" width="26" height="8" rx="3" />
             </g>
           </g>

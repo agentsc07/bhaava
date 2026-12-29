@@ -14,7 +14,7 @@ import "./ask.css";
 
 const HELLO_MS = 1500, FAR_M = 15_000, SAME_M = 100;
 const READ_MS_PER_WORD = { en: 330, hi: 330, te: 480, ta: 480 };
-const LANGS = ["en", "hi", "te", "ta", "kn"], SITES = ["music", "story", "video", "news"], PLACES = [...SITES, "web", "link", "poster", "sound"];
+const LANGS = ["en", "hi", "te", "ta", "kn", "bn"], SITES = ["music", "story", "video", "news"], PLACES = [...SITES, "web", "link", "poster", "sound"];
 const DARK_MS = 380, FLIP_MS = 700, SLIDE_MS = 950; // the same shop in another language: dark for a moment, then the sign turns. Another shop: the street slides along to it
 const PLAIN_HOST = { id: "host", look: "tea", keeper: "apron", street: "platform" }; // only until the real shops are known
 const START = { step: "start", mood: null, lang: "en", shop: null, product: null, thing: null, line: null };

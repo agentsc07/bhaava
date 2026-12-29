@@ -11,8 +11,9 @@ const SPOKEN = {
   te: "always in everyday spoken Telugu, in Telugu letters only, including any English words. Say మీరు, and avoid words that show whether the listener is a man or a woman",
   ta: "always in everyday spoken Tamil, the way people really talk, in Tamil letters only, including any English words. Say நீங்க, and avoid words that show whether the listener is a man or a woman",
   kn: "always in everyday spoken Kannada, the way people in Bengaluru really talk, in Kannada letters only, including any English words. Say ನೀವು, and avoid words that show whether the listener is a man or a woman",
+  bn: "always in everyday spoken Bengali, the way people in Kolkata really talk, in Bengali letters only, including any English words. Say আপনি with its polite verbs, and avoid words that show whether the listener is a man or a woman",
 };
-const MIXED = { hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
+const MIXED = { hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", bn: "Bengali" };
 // A shopkeeper's line may only use the pet names and family words that shopkeeper kept.
 export const ownWords = (text, words) => (text.match(ADDRESS) ?? []).every((said) => words.some((word) => word.toLowerCase().includes(said.toLowerCase())));
 
@@ -35,7 +36,7 @@ async function firstGood(job, once, good) {
   const each = [once(), once()].map((p) => p.then((text) => { const ok = good(text); debug(`${job}:`, text, ok); if (!ok) throw new Error("broke a rule"); return text; }));
   return Promise.any(each).catch((all) => { const slow = all.errors.find((e) => e.name === "TimeoutError"); if (slow) throw slow; return null; });
 }
-const tongue = (lang, mix) => (mix && lang !== "en" ? `mixing ${MIXED[lang]} and English the way they did, with the ${MIXED[lang]} words in ${MIXED[lang]} letters and the English words in English letters. Speak politely, with ${{ hi: "आप", te: "మీరు", ta: "நீங்க", kn: "ನೀವು" }[lang]}` : SPOKEN[lang]);
+const tongue = (lang, mix) => (mix && lang !== "en" ? `mixing ${MIXED[lang]} and English the way they did, with the ${MIXED[lang]} words in ${MIXED[lang]} letters and the English words in English letters. Speak politely, with ${{ hi: "आप", te: "మీరు", ta: "நீங்க", kn: "ನೀವು", bn: "আপনি" }[lang]}` : SPOKEN[lang]);
 export const sky = (w = {}) => (w.rain ? "it is raining" : w.hot ? "it is hot" : w.cold ? "it is cold" : "");
 
 // How the shopkeeper says hello. One of these is picked each time, never the same one twice running for one viewer.
@@ -82,7 +83,7 @@ const BANTER = { ...LIGHT, criteria: {
 // One line of real talk. `turns` is what was said so far in this ad, `item` and `known` what the shop knows, already approved by its owner.
 export async function talk(job, { turns, lang, mix, energy, shop, item, known = "", asked = true, now, signal }) {
   // Telugu, Tamil and Kannada words are long: fewer of them, so the offer is never kept waiting.
-  const { most, how } = JOBS[job], longest = job === "lead" || job === "change" ? { en: 12, hi: 13, te: 8, ta: 8, kn: 8 }[lang] : most, last = turns.at(-1)?.content ?? "";
+  const { most, how } = JOBS[job], longest = job === "lead" || job === "change" ? { en: 12, hi: 13, te: 8, ta: 8, kn: 8, bn: 10 }[lang] : most, last = turns.at(-1)?.content ?? "";
   const system = `You keep ${shop ? `${shop.name.en}, a small shop on an Indian street` : "a small stall on an Indian street"}, and you are talking with someone who stopped by. You asked how their day was.
 ${how}${longest < 10 ? " Use at most 7 words." : ""}
 Speak ${tongue(lang, mix)}.${lang === "hi" ? " Every verb is polite: देखिए, रुकिए, लीजिए, बताइए. Never देखो, रुको, लो, बताओ." : ""}${energy === "quick" ? " They are in a hurry, so be extra brief." : energy === "soft" ? " They spoke softly, so be gentle and plain." : ""}

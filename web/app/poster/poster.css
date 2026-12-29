@@ -7,10 +7,10 @@ body:has(.poster) { background:#fbf7ef; }
 .sheet h1, .sheet p { margin:0; }
 /* The question is painted on the sky behind the headline and is gone before the stall begins. */
 .sheet .asked-wall { z-index:auto; inset:0 0 auto; height:37cqw; --wall-size:5.6cqw; --wall-faint:.1; }
-.sheet .ask { position:absolute; inset:5.5cqw 6cqw auto; text-align:center; } .sheet h1 { font:400 12cqw/1.08 var(--font-display),var(--font-telugu),serif; text-wrap:balance; text-shadow:0 .3cqw 1.6cqw #17151c99; } .sheet h1:lang(te), .sheet h1:lang(ta), .sheet h1:lang(kn) { font-size:9.4cqw; line-height:1.3; }
+.sheet .ask { position:absolute; inset:5.5cqw 6cqw auto; text-align:center; } .sheet h1 { font:400 12cqw/1.08 var(--font-display),var(--font-telugu),serif; text-wrap:balance; text-shadow:0 .3cqw 1.6cqw #17151c99; } .sheet h1:lang(te), .sheet h1:lang(ta), .sheet h1:lang(kn), .sheet h1:lang(bn) { font-size:9.4cqw; line-height:1.3; }
 .sheet .scan { position:absolute; inset:auto 0 0; display:grid; grid-template-columns:33cqw minmax(0,1fr); gap:5cqw; align-items:center; padding:14cqw 6cqw 5cqw; background:linear-gradient(#2b0f2600,#2b0f26 11cqw); }
 .sheet .qr { display:block; width:33cqw; height:33cqw; border-radius:2cqw; }
-.sheet p { font-size:3.1cqw; line-height:1.35; } .sheet .how { font-size:4.7cqw; line-height:1.3; font-weight:600; } .sheet .how:lang(ta), .sheet .how:lang(kn), .sheet .how:lang(te) { font-size:4.1cqw; line-height:1.4; } .sheet p + p { margin-top:1.6cqw; color:#f0dfc6; } .sheet small { display:block; margin-top:2.4cqw; font-size:2.1cqw; line-height:1.4; color:#f0dfc6; }
+.sheet p { font-size:3.1cqw; line-height:1.35; } .sheet .how { font-size:4.7cqw; line-height:1.3; font-weight:600; } .sheet .how:lang(ta), .sheet .how:lang(kn), .sheet .how:lang(bn), .sheet .how:lang(te) { font-size:4.1cqw; line-height:1.4; } .sheet p + p { margin-top:1.6cqw; color:#f0dfc6; } .sheet small { display:block; margin-top:2.4cqw; font-size:2.1cqw; line-height:1.4; color:#f0dfc6; }
 @page { size:A4 portrait; margin:0; }
 @media print { html, body, body:has(.poster) { background:none; } .poster { display:block; min-height:0; padding:0; background:none; } .poster button { display:none; } .sheet { width:210mm; height:296.8mm; aspect-ratio:auto; break-inside:avoid; } }
 /* Inside the console's small preview there is only the sheet. */

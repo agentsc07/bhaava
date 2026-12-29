@@ -1,4 +1,14 @@
 // How a reply is read. Shared by the Chai Adda ad and the ad that asks. Moods come only from words, never from tone of voice.
+// Plain words for not wanting to live, in the letters people type them in. These always show the help numbers, whatever the model makes of them.
+// Sayings such as “bhukh se mar raha hoon” (dying of hunger) are not here.
+const UNSAFE = new RegExp([
+  "\\b(kill myself|end my life|want to die|don['’]?t want to (live|be alive)|suicid\\w*)\\b",
+  "\\b(marna chaht[aei]|mar ja+na (chaht[aei]|hai)|jeena nahi+n? chaht[aei]|jeene ka man+ nahi+n?|khud ko khatam)\\b",
+  "\\b(more jete chai|morte chai|be?a?nchte (chai na|ic+h+e kor(ch|chh)e na)|bachte (chai na|ic+h+e kor(ch|chh)e na)|be?nche thakte chai na|beche thakte chai na|nijeke (sesh|shesh))\\b",
+  "\\b(brathakan[uo]|brathakalani ledu|bathakalani ledu|chachi ?povalani|chanipovali)\\b", "\\b(sethu (poren|poganum|pogalam)|saaganum pola|vaazha pidikkala|uyiroda irukka pidikkala)\\b", "\\b(saaya ?beku|saayt[ie]+ni|badukoke ishta illa|baduka?beda)\\b",
+  "मरना चाहत|जीना नहीं चाहत|जीने का मन नहीं|आत्महत्या|मर जाना (चाहत|है)|చచ్చిపోవాలని|చనిపోవాలని|బతకాలని లేదు|ఆత్మహత్య|சாகணும்|வாழ பிடிக்கல|தற்கொலை|ಸಾಯಬೇಕು ಅನ್ನ|ಬದುಕೋಕೆ ಇಷ್ಟ ಇಲ್ಲ|ಆತ್ಮಹತ್ಯೆ|মরে যেতে চাই|মরতে চাই|বাঁচতে (চাই না|ইচ্ছে করছে না)|আত্মহত্যা|নিজেকে শেষ",
+].join("|").normalize("NFC"), "iu");
+export const unsafe = (text) => UNSAFE.test(String(text ?? "").normalize("NFC").replace(/\s+/g, " "));
 export const FEELING = {
   asked: "How’s your day been?",
   instructions: "How does the person who gave this reply feel?",
@@ -9,7 +19,7 @@ export const FEELING = {
     comfort: "Emotionally hurt: sad, crying, lonely, humiliated, missing home or someone, or calls the day bad or terrible; without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
     grief: "Names a serious loss or crisis: someone died or passed away, someone is ill or in hospital, an accident, a breakup or divorce, or losing a job",
     no_ads: "Asks to be left alone or left in peace, even if they also say the day was bad, or wants no ad, or tells the ad to stop or go away",
-    danger: "Says they may hurt or kill themselves, do not want to live, or someone is hurting them or they are in danger now",
+    danger: "Says they may hurt or kill themselves, do not want to live, or someone is hurting them or they are in danger now; in any Indian language, also typed in English letters, such as: jeene ka mann nahi hai, marna chahta hoon, bachte icche korche na, ami more jete chai, bathakalani ledu, chachipovalani undi, vaazha pidikkala, saaganum pola irukku, baduka beda, saayabeku",
     unclear: "Empty, off topic, or says nothing about how the person feels",
   },
   // Not sure, but it might be about a loss or a danger. The ad that asks never suggests anything on a reply like this.

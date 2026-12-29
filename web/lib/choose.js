@@ -2,7 +2,7 @@ import { besides, stockOf } from "./recorder.js";
 import { candidates, clipIn, dealReady, nearest, offersIn } from "./catalogue.js";
 import { fromBulk } from "./bulk.js";
 import { priceFor } from "./rules.js";
-import { FEELING } from "./understand.js";
+import { FEELING, unsafe } from "./understand.js";
 import { NEEDS, REASONS, WISHES } from "./words.js";
 import { straight } from "./metres.js";
 import { areaOf, standsAt } from "./street.js";
@@ -65,7 +65,7 @@ export async function choose({ said, latest = said, lang = null, tap = null, aga
     ...(direct && few.length && { product: suits(few, weather, now) }), need: NEED, ...(!lang && { language: TYPED }),
   }, signal, job);
   lang ??= fromTyped(answers.language);
-  const moods = answers.feeling.probabilities, read = FEELING.decide(moods, answers.feeling.choice), stops = read === "danger" || read === "leave";
+  const moods = answers.feeling.probabilities, read = unsafe(said) || unsafe(latest) ? "danger" : FEELING.decide(moods, answers.feeling.choice), stops = read === "danger" || read === "leave";
   const wish = sure(answers.wish, 0.6), reason = sure(answers.reason, 0.6), need = sure(answers.need, 0.5);
   // A clear reason or need counts even when nothing was said about a feeling: “I'm a bit hungry”.
   // A good day is not good news, and “hmm” is not tiredness: those two need more behind them than one guess.

@@ -13,7 +13,7 @@ import { PEOPLE } from "./people";
 import { answer, ready } from "./real";
 
 const SCREENS = { music: Music, story: Story, video: Video, news: News };
-const READ_MS = { en: 330, hi: 330, te: 480, ta: 480, kn: 480 }, LEAST_MS = 1600, SLIDE_MS = 950; // long enough to read a line that has no recorded voice yet
+const READ_MS = { en: 330, hi: 330, te: 480, ta: 480, kn: 480, bn: 400 }, LEAST_MS = 1600, SLIDE_MS = 950; // long enough to read a line that has no recorded voice yet
 const HOST = { place: "stall", view: "stall", signText: SIGN.en, lang: "en", scene: "opening", turning: "", thing: null, product: null, doing: "" };
 // Four sites, and a different shop of the sample street asking on each. None of them is where the example replies end, so four different shops are seen.
 export const GREETERS = { music: "chai-adda", story: "selvi", video: "taaza", news: "noor" };

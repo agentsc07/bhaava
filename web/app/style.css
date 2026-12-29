@@ -1,7 +1,7 @@
 * { box-sizing:border-box; } body { margin:0; background:#fff3dc; }
 ::selection { background:#ffc774; color:#17151c; }
-/* The text face in all five scripts, and the painted Telugu, Tamil and Kannada that stand behind Yatra One. */
-html { --font-text:var(--anek-latin),var(--anek-hindi),var(--anek-telugu),var(--anek-tamil),var(--font-kn); --font-telugu-text:var(--anek-telugu),var(--anek-tamil),var(--font-kn); --font-telugu:var(--font-telugu-face),var(--font-tamil),var(--font-sign-kn);
+/* The text face in all six scripts, and the painted Telugu, Tamil, Kannada and Bengali that stand behind Yatra One. */
+html { --font-text:var(--anek-latin),var(--anek-hindi),var(--anek-telugu),var(--anek-tamil),var(--font-kn),var(--font-bn); --font-telugu-text:var(--anek-telugu),var(--anek-tamil),var(--font-kn),var(--font-bn); --font-telugu:var(--font-telugu-face),var(--font-tamil),var(--font-sign-kn),var(--font-sign-bn);
   /* Fine paper grain, so a long fade never shows bands. */
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .42 .5 .5 0 0 -.36'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E"); }
 /* A mood's colours are real colours to the browser, so a page that sets them with worldVars() can melt from one world to the next. */

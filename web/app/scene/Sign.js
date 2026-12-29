@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { letters, ruler, useRuler } from "./fit";
 
-const MIDDLE = 148, SIZE = 35, WIDEST = 246, CENTRE = 293, DROP = { en: 12, hi: 8, te: 9, ta: 9, kn: 7 };
+const MIDDLE = 148, SIZE = 35, WIDEST = 246, CENTRE = 293, DROP = { en: 12, hi: 8, te: 9, ta: 9, kn: 7, bn: 8 };
 const SWEEP_MS = 620, DONE_MS = 1350; // the letters land just before the plain sign returns
 
-const SMALL = 17, TWO = { en: 21, hi: 20, te: 18, ta: 17, kn: 17 }, LEAD = { en: 1.08, hi: 1.18, te: 1.26, ta: 1.3, kn: 1.34 };
+const SMALL = 17, TWO = { en: 21, hi: 20, te: 18, ta: 17, kn: 17, bn: 19 }, LEAD = { en: 1.08, hi: 1.18, te: 1.26, ta: 1.3, kn: 1.34, bn: 1.24 };
 const sizeOf = (text, measure) => Math.min(SIZE, (WIDEST / measure(text, SIZE)) * SIZE);
 const baseOf = (lang, size) => CENTRE + (DROP[lang] * size) / SIZE;
 // One line, or two when one would be too small to read.

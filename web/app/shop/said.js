@@ -26,7 +26,7 @@ const WHEN = {
   hot: { en: "when it is hot", hi: "गर्मी होने पर", te: "ఎండగా ఉంటే", ta: "வெயிலா இருந்தா", kn: "ಬಿಸಿಲು ಇದ್ರೆ" }, cold: { en: "when it is cold", hi: "ठंड होने पर", te: "చలిగా ఉంటే", ta: "குளிரா இருந்தா", kn: "ಚಳಿ ಇದ್ರೆ" },
 };
 const LEFT = { en: (n) => `for ${n === 1 ? "the last one" : `the ${n} left`}`, hi: (n) => `बचे हुए ${n} पर`, te: (n) => `మిగిలిన ${n} వాటికి`, ta: (n) => `மீதி இருக்கிற ${n}க்கு`, kn: (n) => `ಉಳಿದಿರೋ ${n}ಕ್ಕೆ` };
-const LANG = { en: { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" }, hi: { en: "अंग्रेज़ी", hi: "हिन्दी", te: "तेलुगु", ta: "तमिल", kn: "कन्नड़" }, te: { en: "ఇంగ్లీష్", hi: "హిందీ", te: "తెలుగు", ta: "తమిళం", kn: "కన్నడ" }, ta: { en: "இங்கிலீஷ்", hi: "ஹிந்தி", te: "தெலுங்கு", ta: "தமிழ்", kn: "கன்னடம்" }, kn: { en: "ಇಂಗ್ಲಿಷ್", hi: "ಹಿಂದಿ", te: "ತೆಲುಗು", ta: "ತಮಿಳು", kn: "ಕನ್ನಡ" } };
+const LANG = { en: { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", bn: "Bengali" }, hi: { en: "अंग्रेज़ी", hi: "हिन्दी", te: "तेलुगु", ta: "तमिल", kn: "कन्नड़", bn: "बांग्ला" }, te: { en: "ఇంగ్లీష్", hi: "హిందీ", te: "తెలుగు", ta: "తమిళం", kn: "కన్నడ", bn: "బెంగాలీ" }, ta: { en: "இங்கிலீஷ்", hi: "ஹிந்தி", te: "தெலுங்கு", ta: "தமிழ்", kn: "கன்னடம்", bn: "பெங்காலி" }, kn: { en: "ಇಂಗ್ಲಿಷ್", hi: "ಹಿಂದಿ", te: "ತೆಲುಗು", ta: "ತಮಿಳು", kn: "ಕನ್ನಡ", bn: "ಬಂಗಾಳಿ" } };
 const list = (words) => words.join(", ");
 
 // The change itself in a few words. `names` finds a product's or a shop's name; `today` is India's date.

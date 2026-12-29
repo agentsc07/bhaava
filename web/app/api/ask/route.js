@@ -8,7 +8,7 @@ import { allowed, count, spend } from "../../../lib/meter.js";
 import { charge } from "../../../lib/orders.js";
 import { dealText, work } from "../../../lib/recorder.js";
 import { webPass } from "../../../lib/places.js";
-import { ANSWER, FEELING } from "../../../lib/understand.js";
+import { ANSWER, FEELING, unsafe } from "../../../lib/understand.js";
 import { weatherAt } from "../../../lib/weather.js";
 import { REASONS, REASON_ASKED_FIRST, REASON_OTHER } from "../../../lib/words.js";
 import { TAPS } from "../../ask/words.js";
@@ -149,7 +149,7 @@ export async function POST(request) {
           const p = answers.reply.probabilities, costs = answers.price.probabilities.yes >= 0.6, turned = answers.turned.probabilities;
           // Not a clear answer, but still talking to us: then it is a conversation. It can never become an order this way.
           const reads = ANSWER.decide(p, answers.reply.choice), other = !ctx.asked && answers.other.probabilities.yes >= 0.6 && answers.health.probabilities.yes < 0.4 && !costs && p.no < 0.6;
-          const result = other && !["danger", "yes"].includes(reads) ? "else" : reads ?? (!ctx.asked && (costs || (p.no < 0.45 && p.unclear < 0.8)) ? "chat" : null);
+          const result = unsafe(heard) ? "danger" : other && !["danger", "yes"].includes(reads) ? "else" : reads ?? (!ctx.asked && (costs || (p.no < 0.45 && p.unclear < 0.8)) ? "chat" : null);
           if (result === "danger") return send({ result });
           if (turned.loss >= 0.3 || (turned.hurt >= 0.5 && result !== "yes")) return send({ result: "leave" });
           if (result === "yes" && ctx.asked) {

@@ -57,7 +57,7 @@ const ADDED = [["shops", "street", "text default ''"], ["shops", "brand", "text 
   ["shops", "free", "integer default 0"], ["shops", "closed", "text default ''"], ["shops", "daily", "real"], ["shops", "blocked", "text default '[]'"], ["shops", "brought_by", "text default ''"],
   ["products", "lowest", "integer"], ["products", "push", "integer default 0"], ["products", "facts", "text default '[]'"], ["products", "needs", "text default '[]'"], ["products", "bulk", "integer default 0"],
   ["stock", "price", "integer"], ["stock", "units", "integer"], ["stock", "back", "text default ''"],
-  ["campaigns", "goal", "text default 'today'"], ["campaigns", "hours", "text default '[\"00:00\",\"24:00\"]'"], ["campaigns", "reach", "integer"], ["campaigns", "langs", "text default '[\"en\",\"hi\",\"te\",\"ta\",\"kn\"]'"],
+  ["campaigns", "goal", "text default 'today'"], ["campaigns", "hours", "text default '[\"00:00\",\"24:00\"]'"], ["campaigns", "reach", "integer"], ["campaigns", "langs", "text default '[\"en\",\"hi\",\"te\",\"ta\",\"kn\",\"bn\"]'"],
   ["campaigns", "moods", "text default '[\"gentle\",\"cheerful\",\"straight\",\"comfort\"]'"], ["campaigns", "daily", "real"], ["campaigns", "per_yes", "real default 2"], ["campaigns", "most", "integer default 20"],
   ["campaigns", "money", "real default 0"], ["campaigns", "given", "real default 0"], ["campaigns", "key", "text"], ["campaigns", "direction", "text default ''"], ["campaigns", "products", "text default '[]'"], ["campaigns", "launched", "integer default 1"], ["campaigns", "style", "text default ''"]];
 const j = JSON.stringify;
@@ -80,12 +80,12 @@ async function seed(client) {
 // Brings the sample data of an older database up to date. Only ever adds, except where the invented shops stand.
 async function upgrade(client) {
   const rows = async (table) => (await client.execute(`select * from ${table}`)).rows, list = [], add = (sql, ...args) => list.push({ sql, args });
-  const also = (text, ta, kn) => j({ ...JSON.parse(text), ta, kn });
+  const also = (text, ta, kn, bn) => j({ ...JSON.parse(text), ta, kn, bn });
   for (const p of await rows("products")) {
     const more = MORE[p.id];
     if (!more) continue;
-    add("update products set name=?, detail=?, lowest=min(price, ?), push=?, needs=?, facts=? where id=?", also(p.name, more.name, more.kn.name), also(p.detail, more.detail, more.kn.detail), more.lowest, more.push, j(more.needs), j(more.facts), p.id);
-    for (const [lang, line] of [["ta", more.offer], ["kn", more.kn.offer]]) add("insert or ignore into lines values(?, 'offer', ?, ?, 'approved', 0, ?)", p.id, lang, line, Date.now());
+    add("update products set name=?, detail=?, lowest=min(price, ?), push=?, needs=?, facts=? where id=?", also(p.name, more.name, more.kn.name, more.bn.name), also(p.detail, more.detail, more.kn.detail, more.bn.detail), more.lowest, more.push, j(more.needs), j(more.facts), p.id);
+    for (const [lang, line] of [["ta", more.offer], ["kn", more.kn.offer], ["bn", more.bn.offer]]) add("insert or ignore into lines values(?, 'offer', ?, ?, 'approved', 0, ?)", p.id, lang, line, Date.now());
   }
   for (const r of RULES) add(`insert or ignore into rules(${Object.keys(r)}) values(${Object.keys(r).map(() => "?")})`, ...Object.values(r));
   for (const c of await rows("campaigns")) {

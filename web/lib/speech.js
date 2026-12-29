@@ -3,7 +3,7 @@ import { trim } from "./trim.js";
 import { PRICE } from "./words.js";
 
 const API = "https://api.sarvam.ai";
-export const CODES = { en: "en-IN", hi: "hi-IN", te: "te-IN", ta: "ta-IN", kn: "kn-IN" };
+export const CODES = { en: "en-IN", hi: "hi-IN", te: "te-IN", ta: "ta-IN", kn: "kn-IN", bn: "bn-IN" };
 export const HOST = "roopa_hi_narration";
 // Chosen by ear for the Chai Adda ad and shared by every shop.
 const DELIVERY = {
@@ -70,7 +70,7 @@ export const seconds = (bytes) => (bytes * 8) / 128_000; // our clips are 128 kb
 const ONES = " one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "  twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 const inWords = (n) => (n < 20 ? ONES[n] : n < 100 ? `${TENS[Math.floor(n / 10)]} ${ONES[n % 10]}` : `${ONES[Math.floor(n / 100)]} hundred ${n % 100 ? inWords(n % 100) : ""}`).trim();
-export const flat = (text) => ` ${text.normalize("NFC").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[௦-௯]/g, (d) => d.charCodeAt(0) - 0xbe6).replace(/[೦-೯]/g, (d) => d.charCodeAt(0) - 0xce6).replace(/[\u093c\u200c\u200d]/g, "").toLowerCase().replace(/(\d),(?=\d)/g, "$1").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `;
+export const flat = (text) => ` ${text.normalize("NFC").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[௦-௯]/g, (d) => d.charCodeAt(0) - 0xbe6).replace(/[೦-೯]/g, (d) => d.charCodeAt(0) - 0xce6).replace(/[০-৯]/g, (d) => d.charCodeAt(0) - 0x9e6).replace(/[\u093c\u200c\u200d]/g, "").toLowerCase().replace(/(\d),(?=\d)/g, "$1").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `;
 
 // How much of `want` is found in `heard`, by pairs of letters: forgiving of spelling, not of missing words.
 export function likeness(want, heard) {
@@ -81,11 +81,11 @@ export function likeness(want, heard) {
   return wanted.length ? found / wanted.length : 1;
 }
 // Speech recognition may write a small number as a figure. "One cup" and "1 cup" are the same words.
-const COUNTS = ["one two three four five six seven eight nine ten eleven twelve", "एक दो तीन चार पाँच छह सात आठ नौ दस", "ఒక రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది", "ஒரு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒன்பது பத்து", "ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು"];
+const COUNTS = ["one two three four five six seven eight nine ten eleven twelve", "एक दो तीन चार पाँच छह सात आठ नौ दस", "ఒక రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది", "ஒரு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒன்பது பத்து", "ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು", "এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ", "একটা দুটো তিনটে চারটে পাঁচটা ছটা সাতটা আটটা নটা দশটা"];
 const FIGURE = new Map(COUNTS.flatMap((line) => line.normalize("NFC").split(" ").map((word, i) => [word, String(i + 1)])));
 export const figures = (text) => flat(text).trim().split(" ").map((word) => FIGURE.get(word) ?? word).join(" ");
 // Names have no one spelling: speech recognition may write a plain letter for a breathy or a heavy one, or a short vowel for a long one.
-const PLAINER = { "ఖ": "క", "ఘ": "గ", "ఠ": "ట", "థ": "త", "ధ": "ద", "భ": "బ", "ళ": "ల", "ణ": "న", "ే": "ె", "ో": "ొ", "ಖ": "ಕ", "ಘ": "ಗ", "ಠ": "ಟ", "ಥ": "ತ", "ಧ": "ದ", "ಭ": "ಬ", "ಳ": "ಲ", "ಣ": "ನ", "ೇ": "ೆ", "ೋ": "ೊ" };
+const PLAINER = { "ఖ": "క", "ఘ": "గ", "ఠ": "ట", "థ": "త", "ధ": "ద", "భ": "బ", "ళ": "ల", "ణ": "న", "ే": "ె", "ో": "ొ", "ಖ": "ಕ", "ಘ": "ಗ", "ಠ": "ಟ", "ಥ": "ತ", "ಧ": "ದ", "ಭ": "ಬ", "ಳ": "ಲ", "ಣ": "ನ", "ೇ": "ೆ", "ೋ": "ೊ", "ঘ": "গ", "ণ": "ন", "শ": "স", "ষ": "স", "য": "জ", "ী": "ি", "ূ": "ু" };
 const simply = (text) => text.normalize("NFC").replace(/./gu, (c) => PLAINER[c] ?? c);
 export function problems(heard, { text, facts, lang }) {
   const said = flat(heard), wrong = [];

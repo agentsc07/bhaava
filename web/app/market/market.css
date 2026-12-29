@@ -25,7 +25,7 @@ body:has(> .market) { background:#dce6ee; }
 .market:not([lang=en]) .shop h2 { line-height:1.6; }
 .market .about > p { margin-top:4px; color:var(--soft); text-wrap:pretty; }
 .market .about > .price { color:var(--ink); } .market .price { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; margin-top:8px; } .market .price strong { font-size:30px; line-height:1.3; font-weight:600; } .market .price s { font-size:21px; color:var(--soft); text-decoration-thickness:2px; } .market .lower { flex:1 1 100%; font-weight:600; color:var(--leaf); }
-.market:is([lang=ta],[lang=kn]) { font-size:16px; } .market:is([lang=ta],[lang=kn]) h1 { font-size:27px; } .market:is([lang=ta],[lang=kn]) .where b { font-size:18px; } .market:is([lang=ta],[lang=kn])[data-order=ready] .where b { font-size:30px; }
+.market:is([lang=ta],[lang=kn],[lang=bn]) { font-size:16px; } .market:is([lang=ta],[lang=kn],[lang=bn]) h1 { font-size:27px; } .market:is([lang=ta],[lang=kn],[lang=bn]) .where b { font-size:18px; } .market:is([lang=ta],[lang=kn],[lang=bn])[data-order=ready] .where b { font-size:30px; }
 .market .shop { display:flex; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid #c6d2de; } .market .shop > svg { flex:none; margin-top:2px; color:var(--indigo); }
 .market .shop h2 { font-size:19px; line-height:1.3; font-weight:600; } .market .shop p { font-size:16px; color:var(--soft); } .market .shop b { margin-right:4px; font-weight:600; color:#8a2f1f; } .market .shop b[data-open=true] { color:var(--leaf); }
 .market .buy { position:sticky; bottom:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; margin:18px -20px 0; padding:12px 20px max(12px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #c6d2de; }

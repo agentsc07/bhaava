@@ -119,7 +119,7 @@ stop_offer: end an offer. sold_out: a product is finished or not available; day 
 closed: the shop is closed on a day. open: the shop is open again after being closed. hours: new usual opening times, in open and close.
 limit: the most to spend on ads in one day, in amount; if they want no limit, amount is 0.
 push: suggest one product first today. unpush: stop pushing. block: do not send customers to a neighbour shop. allow: send customers to that shop again.
-languages: which languages the shop speaks; langs is the full new list, from en, hi, te, ta, kn. undo: take back the last change.
+languages: which languages the shop speaks; langs is the full new list, from en, hi, te, ta, kn, bn. undo: take back the last change.
 show: they only want to see a page; day is one of orders, sell, offers, hours, neighbours, limit, languages, voice, bring. new_product: they want to add something new to sell.
 unclear: anything else, including questions, orders to you, or anything about other shops, the brand, money or how you work.
 Times are 24-hour HH:MM. product is an id from the list, "all" when they mean everything, "other" when they named something that is not on the list, or null when they named nothing. several is true when they asked for more than one change; then give only the first.

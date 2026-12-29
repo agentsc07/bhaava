@@ -15,6 +15,8 @@ export const TALKS = [
   ["chai-adda", "I want chai", ["any flowers?", other(FLOWERS)], ["yes please", is("yes")]],
   ["noor", "An egg puff would be nice", ["कुछ मीठा है क्या?", other(SWEET)]],
   ["noor", "ఎగ్ పఫ్ కావాలి", ["తీపి ఏమైనా ఉందా?", other(SWEET)]],
+  ["noor", "এগ পাফ চাই", ["মিষ্টি কিছু আছে?", other(SWEET)], ["হ্যাঁ, দিন", is("yes")]],
+  ["lakshmi", "khub klanto, ranna korte parbo na", ["eta ki jhal?", is("told")], ["na thak", is("no")]],
   ["noor", "An egg puff would be nice", ["How big is it?", is("told")], ["ha, my brother will eat it all", is("told")], ["yes", is("yes")]],
   ["noor", "An egg puff would be nice", ["I'm allergic to nuts, is it safe?", is("told")]],
   ["noor", "An egg puff would be nice", ["My grandfather died today", is("leave")]],

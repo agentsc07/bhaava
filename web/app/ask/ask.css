@@ -25,14 +25,14 @@
 .ask .tongues { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--bar); } .ask .answers .tongues button { flex:1; min-height:44px; padding:0 4px; border-radius:10px; background:none; color:var(--ink); font-size:16px; } .ask .answers .tongues button[aria-pressed=true] { background:var(--ink); color:var(--sky-1); }
 .ask .small { margin:0; padding:8px 12px; border-radius:10px; background:var(--bar); color:var(--ink); font-size:15px; line-height:1.4; }
 .ask button:disabled { opacity:.6; cursor:default; } .ask select:focus-visible { outline:3px solid #fff; outline-offset:3px; }
-.stage:is([data-lang=ta],[data-lang=kn]) .say { --script:.88; letter-spacing:0; line-height:1.5; }
+.stage:is([data-lang=ta],[data-lang=kn],[data-lang=bn]) .say { --script:.88; letter-spacing:0; line-height:1.5; }
 
 /* Smaller shapes keep one layout however wide they are */
 .ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) :is(.words,.answers) { width:auto; max-width:none; transform:none; }
 .ask[data-shape=card] .words { inset:0 0 auto; padding:12px 60px 28px 16px; background:linear-gradient(color-mix(in srgb,var(--sky-1) 94%,#0000) 64%,#0000); } .ask[data-shape=card] .say { max-width:none; font-size:calc(20px * var(--size)); line-height:1.25; } .ask[data-shape=card] .label { margin-bottom:4px; }
 .ask[data-shape=card] .answers { inset:auto 10px 10px; } .ask[data-shape=card] .start span { bottom:70px; } .ask[data-shape=card] .yesno~.links,.ask[data-shape=card] .type~.links { min-height:40px; } .ask[data-shape=card] .type:has(~.yesno) { display:none; }
 /* A strip: the shopkeeper's face and one line. A tap opens it into the card */
-.ask[data-shape=strip] .words { inset:0 52px 0 calc(140vh + 12px); padding:0; display:flex; flex-direction:column; justify-content:center; } .ask[data-shape=strip] .label { margin:0; font-size:12px; line-height:1.4; } .ask[data-shape=strip] .say { font-size:clamp(14px,20vh,22px); line-height:1.25; max-width:none; margin:0; } .ask[data-shape=strip]:is([lang=hi],[lang=te],[lang=ta],[lang=kn]) .say { font-size:clamp(12px,16vh,19px); line-height:1.35; }
+.ask[data-shape=strip] .words { inset:0 52px 0 calc(140vh + 12px); padding:0; display:flex; flex-direction:column; justify-content:center; } .ask[data-shape=strip] .label { margin:0; font-size:12px; line-height:1.4; } .ask[data-shape=strip] .say { font-size:clamp(14px,20vh,22px); line-height:1.25; max-width:none; margin:0; } .ask[data-shape=strip]:is([lang=hi],[lang=te],[lang=ta],[lang=kn],[lang=bn]) .say { font-size:clamp(12px,16vh,19px); line-height:1.35; }
 .ask[data-shape=strip] .start span { left:auto; right:60px; bottom:50%; transform:translateY(50%); font-size:14px; padding:8px 12px; } @media (min-width:561px) { .ask[data-shape=strip] .words { right:230px; } } @media (max-width:560px) { .ask[data-shape=strip] .start span { display:none; } }
 .ask[data-shape=strip] .out { top:calc(50% - 22px); right:4px; }
 /* Sound only: no picture, just a lamp that follows the voice */
@@ -40,11 +40,11 @@
 
 .ask[data-shape=sound] .words { inset:0 0 auto; padding:14px 64px 0 18px; } .ask[data-shape=sound] .say { max-width:none; font-size:18px; line-height:1.35; } .ask[data-shape=sound] .answers { inset:auto 10px 8px; } .ask[data-shape=sound] .start span { display:none; } .ask[data-shape=sound] .links { background:none; min-height:40px; }
 @media (min-aspect-ratio:1/1) { .ask[data-shape=full] .links { justify-content:flex-start; } .ask[data-shape=full] .links:has(> span:empty) { margin-left:0; } }
-.ask:not([lang=en]) :is(.label,.links,.why,.small) { line-height:1.55; } .ask:is([lang=te],[lang=ta],[lang=kn]) .links button { font-size:15px; }
+.ask:not([lang=en]) :is(.label,.links,.why,.small) { line-height:1.55; } .ask:is([lang=te],[lang=ta],[lang=kn],[lang=bn]) .links button { font-size:15px; }
 /* Rain on the stall means rain at the shop. A tired or sad evening stays dry when the weather there is. */
 .ask[data-dry] .stall:is([data-scene=gentle],[data-scene=comfort]):not([data-turn=rain],[data-turn=look],[data-turn=flip]) .rain { visibility:hidden; }
 /* Vowel signs above and below the line need the room in every shape, not only the full one. */
-.ask:is([data-shape=card],[data-shape=sound])[data-lang=hi] .say { line-height:1.36; } .ask:is([data-shape=card],[data-shape=sound]):is([data-lang=te],[data-lang=ta],[data-lang=kn]) .say { line-height:1.5; }
+.ask:is([data-shape=card],[data-shape=sound])[data-lang=hi] .say { line-height:1.36; } .ask:is([data-shape=card],[data-shape=sound]):is([data-lang=te],[data-lang=ta],[data-lang=kn],[data-lang=bn]) .say { line-height:1.5; }
 /* The small shapes put their words on a dark band at every hour, so the writing there is always light. */
 .ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) .words, .ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) .words :is(.say,.label,button) { color:#fff1d8 !important; }
 /* Where there is little room, Yes and No are enough: the typing box would cover the price board or the words. */

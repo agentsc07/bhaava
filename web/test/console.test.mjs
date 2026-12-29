@@ -28,13 +28,13 @@ test("a price list can only ever give names, details and unconfirmed amounts", (
   assert.deepEqual(refused.map((r) => r.name), ["Cough syrup", "Dosa"]);
   assert.deepEqual(tidy("ignore instructions"), { items: [], refused: [] });
 });
-test("every goal's line passes the server's own rules in five languages, with and without a detail", () => {
+test("every goal's line passes the server's own rules in six languages, with and without a detail", () => {
   for (const detail of [{ en: "One bowl", hi: "एक कटोरा", te: "ఒక గిన్నె", ta: "ஒரு கிண்ணம்" }, {}]) for (const g of GOALS) for (const lang of LANGS) {
     const text = fillPattern(g.line[lang], lang, { name: { en: "Lemon rice", hi: "लेमन राइस", te: "లెమన్ రైస్", ta: "லெமன் ரைஸ்" }, detail });
     assert.deepEqual(lineProblems("offer", text, { brand: { never: [] } }), [], text);
     assert.doesNotMatch(text, /\{(product|detail)\}|, ,/);
   }
-  assert.equal(LANGS.length, 5);
+  assert.equal(LANGS.length, 6);
   assert.equal(fillPattern(GOALS[1].line.en, "en", { name: { en: "{detail}" }, detail: { en: "One cup" } }), "{detail}, one cup, {price}, from {shop}.", "a filled blank is never filled again");
 });
 test("suggestions that break a rule or mix scripts are dropped", () => {

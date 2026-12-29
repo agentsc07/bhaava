@@ -9,6 +9,6 @@ export default async function Page({ searchParams }) {
   const metres = Number(m);
   return (
     <Market token={String(o ?? "")} product={String(product ?? "")} shop={String(shop ?? "")}
-      lang={["en", "hi", "te", "ta", "kn"].includes(lang) ? lang : null} site={["music", "story", "video", "news"].includes(site) ? site : "other"} metres={metres > 0 && metres < 100000 ? Math.round(metres) : null} />
+      lang={["en", "hi", "te", "ta", "kn", "bn"].includes(lang) ? lang : null} site={["music", "story", "video", "news"].includes(site) ? site : "other"} metres={metres > 0 && metres < 100000 ? Math.round(metres) : null} />
   );
 }

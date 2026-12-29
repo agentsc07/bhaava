@@ -3,8 +3,8 @@
 import { range } from "./draw";
 import NameOn from "./NameOn";
 
-const NEW = { en: "New", hi: "नया", te: "కొత్తది", ta: "புதுசு", kn: "ಹೊಸದು" };
-const TODAY = { en: "Today", hi: "आज", te: "ఈరోజు", ta: "இன்று", kn: "ಇವತ್ತು" };
+const NEW = { en: "New", hi: "नया", te: "కొత్తది", ta: "புதுசு", kn: "ಹೊಸದು", bn: "নতুন" };
+const TODAY = { en: "Today", hi: "आज", te: "ఈరోజు", ta: "இன்று", kn: "ಇವತ್ತು", bn: "আজ" };
 const GOLD = "#f2b632", ORANGE = "#ef8a2c";
 
 const Crate = ({ x, y, tone = 0 }) => (

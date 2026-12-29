@@ -13,13 +13,14 @@ import "./poster.css";
 export const metadata = { title: "Counter poster · Bhaava" };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#fbf7ef" };
 
-// Hindi, Telugu, Tamil and Kannada are drafts until a fluent speaker has checked them.
+// Hindi, Telugu, Tamil, Kannada and Bengali are drafts until a fluent speaker has checked them.
 const WORDS = {
   en: { ask: "Can I ask you something?", how: "Scan this with your phone camera and tell me how your day is." },
   hi: { ask: "एक बात पूछें?", how: "फ़ोन के कैमरे से स्कैन कीजिए और बताइए, आज का दिन कैसा है।" },
   te: { ask: "ఒక మాట అడగొచ్చా?", how: "ఫోన్ కెమెరాతో స్కాన్ చేసి, ఈ రోజు ఎలా ఉందో చెప్పండి." },
   ta: { ask: "ஒண்ணு கேக்கலாமா?", how: "ஃபோன் கேமராவால ஸ்கேன் பண்ணி, இன்னைக்கு நாள் எப்படி இருக்குன்னு சொல்லுங்க." },
   kn: { ask: "ಒಂದು ಮಾತು ಕೇಳ್ಲಾ?", how: "ಫೋನ್ ಕ್ಯಾಮೆರಾದಲ್ಲಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಇವತ್ತಿನ ದಿನ ಹೇಗಿದೆ ಅಂತ ಹೇಳಿ." },
+  bn: { ask: "একটা কথা জিজ্ঞেস করব?", how: "ফোনের ক্যামেরা দিয়ে স্ক্যান করে বলুন, আজকের দিনটা কেমন।" },
 };
 
 // One A4 sheet for a shop's counter. The code opens the ad already standing at this shop.

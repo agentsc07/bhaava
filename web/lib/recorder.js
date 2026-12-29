@@ -6,7 +6,7 @@ import { KINDS, basePrice } from "./rules.js";
 import { straight } from "./metres.js";
 import { HOUSE, NEXT_DOOR, OPENINGS, PRICE } from "./words.js";
 
-export const LANGS = ["en", "hi", "te", "ta", "kn"], MOODS = ["gentle", "cheerful", "straight", "comfort"], NEXT_M = 250;
+export const LANGS = ["en", "hi", "te", "ta", "kn", "bn"], MOODS = ["gentle", "cheerful", "straight", "comfort"], NEXT_M = 250;
 export const fill = (text, { price, shop, lang }) => text.replaceAll("{price}", PRICE[lang](price)).replaceAll("{shop}", shop.name[lang]);
 const everyLang = (names) => ({ ...names, ...Object.fromEntries(LANGS.filter((l) => !names[l]).map((l) => [l, names.en])) }); // a name nobody has written in a language yet stays in English letters
 const parse = (row, ...keys) => { for (const key of keys) row[key] = JSON.parse(row[key]); return row; };

@@ -84,7 +84,7 @@ function Left({ p, shop, units }) {
   const save = () => { if (String(text) === String(units ?? "")) return; if (text !== "" && !/^\d{1,4}$/.test(text)) return setWrong(["A whole number."]); run("left", () => act("units", { product: p.id, shop: shop.id, units: text === "" ? null : Number(text) })); };
   return <span className="left"><input inputMode="numeric" placeholder="Not counted" aria-label={`${p.name.en} left at ${shop.name.en}`} aria-invalid={wrong.length > 0 || undefined} value={text} onChange={(e) => setText(e.target.value.trim())} onBlur={save} />{wrong[0] && <span className="fault" role="alert">{wrong[0]}</span>}</span>;
 }
-// What the ad may say if someone asks. The owner's words, said well in five languages and read again before they are kept.
+// What the ad may say if someone asks. The owner's words, said well in six languages and read again before they are kept.
 function Facts({ p }) {
   const { act, brand } = useDesk(), { busy, wrong, run } = useDoing(), [text, setText] = useState(""), [fresh, setFresh] = useState(null);
   const keep = (facts) => run("keep", () => act("facts", { product: p.id, facts }));
@@ -128,7 +128,7 @@ function PriceList({ c }) {
       {found?.refused.map((r) => <p key={r.name} className="fault">{r.name} was left out. {r.why}</p>)}</div>
   );
 }
-const langOf = (text) => (/[A-Za-z]/.test(text) ? "en" : /[ऀ-ॿ]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : /[஀-௿]/.test(text) ? "ta" : /[\u0c80-\u0cff]/.test(text) ? "kn" : "en");
+const langOf = (text) => (/[A-Za-z]/.test(text) ? "en" : /[\u0900-\u0963\u0966-\u097f]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : /[஀-௿]/.test(text) ? "ta" : /[\u0c80-\u0cff]/.test(text) ? "kn" : /[\u0980-\u09ff]/.test(text) ? "bn" : "en");
 const Found = ({ items, c }) => <ul className="found">{items.map((item, i) => <Fresh key={i} item={item} c={c} />)}</ul>;
 // Adding is confirming: the button names the price. The other languages are written then, and wait as drafts.
 function Fresh({ item, c }) {

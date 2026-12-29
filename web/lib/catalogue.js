@@ -64,20 +64,20 @@ export function nearest(list, product, order) {
 }
 
 // ---- What a brand may change ----
-const CLAIMS = /\b(cure|heal|healthy|medicine|doctor|guarantee\w*|promise|no\.? ?1|number one|best in|cheapest|immunity|weight loss)\b|इलाज|दवा|गारंटी|सबसे सस्त|మందు|గ్యారంటీ|చికిత్స|மருந்து|குணமா|கேரண்டி|நோய்/i;
-const FORBIDDEN = /\b(alcohol|beer|wine|whisky|rum|vodka|cigarette\w*|tobacco|gutk[ah]a|pan masala|bidi|vape|medicine|tablet|syrup|loan|emi|credit card)\b|शराब|सिगरेट|तंबाकू|गुटखा|लोन|మద్యం|సిగరెట్|పొగాకు|రుణం|மது|சிகரெட்|புகையிலை|கடன்/i;
+const CLAIMS = /\b(cure|heal|healthy|medicine|doctor|guarantee\w*|promise|no\.? ?1|number one|best in|cheapest|immunity|weight loss)\b|इलाज|दवा|गारंटी|सबसे सस्त|మందు|గ్యారంటీ|చికిత్స|மருந்து|குணமா|கேரண்டி|நோய்|ওষুধ|চিকিৎসা|গ্যারান্টি|সবচেয়ে সস্তা/i;
+const FORBIDDEN = /\b(alcohol|beer|wine|whisky|rum|vodka|cigarette\w*|tobacco|gutk[ah]a|pan masala|bidi|vape|medicine|tablet|syrup|loan|emi|credit card)\b|शराब|सिगरेट|तंबाकू|गुटखा|लोन|మద్యం|సిగరెట్|పొగాకు|రుణం|மது|சிகரெட்|புகையிலை|கடன்|(?<![\u0980-\u09ff])মদ|সিগারেট|তামাক|গুটখা|ঋণ/i;
 export function lineProblems(kind, text, { brand, name }) {
   const wrong = [], low = text.toLowerCase();
   if (!text.trim() || text.length > 160) wrong.push("Keep the line between 1 and 160 characters.");
   if (kind === "offer") for (const blank of ["{price}", "{shop}"]) if (text.split(blank).length !== 2) wrong.push(`The offer needs ${blank} exactly once, so the right one is always filled in.`);
-  if (kind !== "offer" && /[\d₹{}]|rupee|रुप|రూపాయ|ரூபா/i.test(text)) wrong.push("Leave the price out of this line. It is only said after a yes.");
-  if (kind === "offer" && /₹|rupee|रुप|రూపాయ|ரூபா/i.test(text.replace("{price}", ""))) wrong.push("Use {price} instead of typing an amount.");
+  if (kind !== "offer" && /[\d₹{}]|rupee|रुप|రూపాయ|ரூபா|ರೂಪಾ|টাকা/i.test(text)) wrong.push("Leave the price out of this line. It is only said after a yes.");
+  if (kind === "offer" && /₹|rupee|रुप|రూపాయ|ரூபா|ರೂಪಾ|টাকা/i.test(text.replace("{price}", ""))) wrong.push("Use {price} instead of typing an amount.");
   if (CLAIMS.test(text)) wrong.push("Health claims, guarantees and “best” claims can’t go on air.");
   if (FORBIDDEN.test(`${text} ${name ?? ""}`)) wrong.push("Alcohol, tobacco, medicines and loans can’t be advertised here.");
   for (const word of brand?.never ?? []) if (word && low.includes(word.toLowerCase())) wrong.push(`“${word}” is on your never-say list.`);
   return wrong;
 }
-const script = (text) => (/[ऀ-ॿ]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : /[஀-௿]/.test(text) ? "ta" : /[ಀ-೿]/.test(text) ? "kn" : "en");
+const script = (text) => (/[\u0900-\u0963\u0966-\u097f]/.test(text) ? "hi" : /[ఀ-౿]/.test(text) ? "te" : /[஀-௿]/.test(text) ? "ta" : /[ಀ-೿]/.test(text) ? "kn" : /[\u0980-\u09ff]/.test(text) ? "bn" : "en");
 export const mustMissing = (kind, lang, text, must = []) => (kind === "offer" ? must.filter((m) => m && script(m) === lang && !text.toLowerCase().includes(m.toLowerCase())) : []);
 export function extraProblems(kind, lang, text, brand, product) {
   const wrong = mustMissing(kind, lang, text, brand.must).map((m) => `Your must-say words are missing: “${m}”.`);
@@ -189,7 +189,7 @@ export async function dropRule(id) { await run("delete from rules where id=?", [
 // Facts an ad may state when someone asks. Saving a fact is approving it: an owner wrote or accepted these exact words.
 export async function setFacts(product, facts) {
   const wrong = [], kept = (Array.isArray(facts) ? facts : []).slice(0, 6).map((f, i) => ({ id: slug(String(f.id ?? "")) || `f${i + 1}`, text: Object.fromEntries(LANGS.filter((l) => String(f.text?.[l] ?? "").trim()).map((l) => [l, String(f.text[l]).trim().slice(0, 140)])) })).filter((f) => Object.keys(f.text).length);
-  for (const f of kept) for (const text of Object.values(f.text)) if (CLAIMS.test(text) || FORBIDDEN.test(text) || /₹|rupee|रुप|రూపాయ|ரூபா/i.test(text)) wrong.push(`Leave prices, health claims and “best” claims out of a fact: “${text}”`);
+  for (const f of kept) for (const text of Object.values(f.text)) if (CLAIMS.test(text) || FORBIDDEN.test(text) || /₹|rupee|रुप|రూపాయ|ரூபா|ರೂಪಾ|টাকা/i.test(text)) wrong.push(`Leave prices, health claims and “best” claims out of a fact: “${text}”`);
   if (new Set(kept.map((f) => f.id)).size !== kept.length) wrong.push("Each fact needs its own name.");
   if (wrong.length) return { wrong };
   await run("update products set facts=? where id=?", [JSON.stringify(kept), product]);

@@ -15,7 +15,7 @@ const clipCap = () => Number(process.env.ANDAAZ_BULK_CAP ?? 300); // new clips a
 
 // ---- The one sentence a person approved ----
 export const PATTERNS = {
-  en: "{name}, {detail}, {price}, from {shop}.", hi: "{name}, {detail}, {price}, {shop} से।", te: "{name}, {detail}, {price}, {shop} నుంచి.", ta: "{name}, {detail}, {price}, {shop}ல.", kn: "{name}, {detail}, {price}, {shop}ನಿಂದ.",
+  en: "{name}, {detail}, {price}, from {shop}.", hi: "{name}, {detail}, {price}, {shop} से।", te: "{name}, {detail}, {price}, {shop} నుంచి.", ta: "{name}, {detail}, {price}, {shop}ல.", kn: "{name}, {detail}, {price}, {shop}ನಿಂದ.", bn: "{name}, {detail}, {price}, {shop} থেকে।",
 };
 // Fills the name and detail. {price} and {shop} stay blank, so the code that knows the right ones fills them last.
 export const sentence = (pattern, lang, { name, detail }) => (detail?.[lang] ? pattern : pattern.replace(/,?\s*\{detail\}/, "")).replace(/\{(name|detail)\}/g, (_, what) => (what === "name" ? name[lang] : detail[lang].replace(/[.।]$/, "")));

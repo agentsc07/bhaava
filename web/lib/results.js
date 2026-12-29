@@ -32,7 +32,7 @@ export function sampleCounts(now = Date.now(), pairs = PAIRS, mine = null) {
   const roll = dice(20261226), sums = new Map();
   if (!pairs.length) return [];
   const add = (day, what, product, shop, lang, site) => { const id = [day, what, product, shop, lang, site].join("|"); sums.set(id, (sums.get(id) ?? 0) + 1); };
-  const busy = { music: 34, story: 16, video: 27, news: 22, web: 19, link: 11, poster: 7, sound: 5 }, share = { en: 0.32, hi: 0.27, te: 0.17, ta: 0.13, kn: 0.11 };
+  const busy = { music: 34, story: 16, video: 27, news: 22, web: 19, link: 11, poster: 7, sound: 5 }, share = { en: 0.32, hi: 0.27, te: 0.16, ta: 0.11, kn: 0.08, bn: 0.06 };
   const answers = { music: 0.31, story: 0.38, video: 0.24, news: 0.29, web: 0.27, link: 0.52, poster: 0.61, sound: 0.4 };
   // With `mine`, half of the offers are this brand's own things, however many shops and brands there are.
   const plain = pairs.map((_, i) => 1 + ((i * 7) % 5)), sum = (own) => plain.reduce((s, w, i) => s + (mine?.has(pairs[i][1]) === own ? w : 0), 0), even = mine && sum(true) && sum(false) ? sum(false) / sum(true) : 1, weight = plain.map((w, i) => (mine?.has(pairs[i][1]) ? w * even : w)), all = weight.reduce((a, b) => a + b, 0);
@@ -57,7 +57,7 @@ export function sampleCounts(now = Date.now(), pairs = PAIRS, mine = null) {
   }
   return [...sums].map(([id, n]) => { const [day, what, product, shop, lang, site] = id.split("|"); return { day, what, product, shop, lang, site, n }; });
 }
-const LANGUAGES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" }, SITES = { music: "music", story: "stories", video: "video", news: "news and cricket", web: "websites", link: "the share link", poster: "the counter poster", sound: "sound only ads" };
+const LANGUAGES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", bn: "Bengali" }, SITES = { music: "music", story: "stories", video: "video", news: "news and cricket", web: "websites", link: "the share link", poster: "the counter poster", sound: "sound only ads" };
 const FEW = 20, APART = 0.1, percent = (n) => `${Math.round(n * 100)}%`;
 // What to do next, by plain rules: a gap between two groups counts only when each has at least `FEW` people and they are at least `APART` apart. No model writes this.
 export function advice({ total, by, names, wanted }) {

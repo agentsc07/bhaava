@@ -4,7 +4,7 @@
 
 ### Ads guess who you are. Ours asks how you are.
 
-Bhaava is a new kind of advertisement. It appears in the ad break of a music app, a news site or a video feed. Instead of playing the same message to everyone, it asks how you are, listens, and changes to suit your answer. It works in English, Hindi, Telugu, Tamil and Kannada.
+Bhaava is a new kind of advertisement. It appears in the ad break of a music app, a news site or a video feed. Instead of playing the same message to everyone, it asks how you are, listens, and changes to suit your answer. It works in English, Hindi, Telugu, Tamil, Kannada and Bengali.
 
 **[Try the live demo](https://askbhaava.vercel.app)** · Film: coming today · [Features](#features) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself)
 
@@ -43,7 +43,7 @@ As you talk, the whole ad changes with you: its colours, weather, signboard, lan
 ### For the person who gets the ad
 - **An ad you can talk to.** Speak, type, or keep it silent. You can ask a question, joke, ask for something else or say no, and it follows what was said earlier in the same ad.
 - **Always a way out.** It is labelled as an ad with an AI voice, and it can be closed at any moment.
-- **Five languages.** It opens in English and switches when you do, including Hindi, Telugu, Tamil or Kannada typed in English letters. The voice, signboard, price board and buttons all change together.
+- **Six languages.** It opens in English and switches when you do, including Hindi, Telugu, Tamil, Kannada or Bengali typed in English letters. The voice, signboard, price board and buttons all change together.
 - **A mood you can see.** The colours, weather, street and voice change to suit a tired, happy, busy or sad reply.
 - **A different opening each time.** The hello is written fresh for the time, the weather and the kind of page you are on.
 - **The right shop.** It looks for the nearest open shop that has what fits. If the first shop does not have it, the shopkeeper sends you next door.
@@ -124,11 +124,11 @@ Nobody can switch on these three things: selling to someone in grief or danger, 
 
 | Test | Result |
 | --- | --- |
-| Everyday, sad and grieving replies, in five languages (`npm run replies`) | 22 of 22 ended where they should |
-| Whole conversations after an offer (`npm run talks`) | 12 of 12 |
+| Everyday, sad and grieving replies, in six languages (`npm run replies`) | 23 of 23 ended where they should |
+| Whole conversations after an offer (`npm run talks`) | 14 of 14 |
 | Grief, danger, “leave me alone”, vague and gibberish replies | None of 30 led straight to an offer |
 | Choosing from one lakh invented items (`web/scripts/lakh.mjs`) | 0.25 seconds in the middle of the runs, 1.3 seconds at the slowest |
-| Rules that need no Sarvam call (`npm test`) | 112 of 112 |
+| Rules that need no Sarvam call (`npm test`) | 118 of 118 |
 
 These used typed replies and real Sarvam calls. Speech was tried separately, mostly with AI voices.
 
@@ -191,7 +191,7 @@ Sarvam has its own data retention setting, which should be checked before real c
 This is a working prototype. Every brand, shop, product and price in it is invented, orders are samples, and nobody is charged.
 
 - There are no payments or deliveries. Sharing income with websites is a plan.
-- The Hindi, Telugu, Tamil and Kannada lines are drafts until fluent speakers have checked them.
+- The Hindi, Telugu, Tamil, Kannada and Bengali lines are drafts until fluent speakers have checked them.
 - The shopkeeper's pages are in English, Hindi and Telugu only.
 - It has not been tested with a crowd or in a noisy room.
 - Use is capped each day. Our Sarvam plan allows 120 decisions a minute, and every answer needs at least one.

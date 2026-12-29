@@ -6,7 +6,7 @@ import { Pick, Wrong } from "./parts";
 import { PLACES } from "./places-names";
 import "./results.css";
 
-const EVERY_MS = 4000, LANGUAGES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
+const EVERY_MS = 4000, LANGUAGES = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada", bn: "Bengali" };
 const n = (value) => (value ?? 0).toLocaleString("en-IN"), rate = (part, whole) => (whole && part <= whole ? `${Math.round((part / whole) * 100)}%` : "");
 const rupees = (value, exact) => `₹${(value ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: exact || value % 1 ? 2 : 0 })}`;
 

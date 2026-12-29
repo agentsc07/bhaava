@@ -9,7 +9,7 @@ const from = (...shops) => (o) => shops.flat().includes(o.shop.id), one = (...it
 export const REPLIES = [
   ["I'm a bit hungry", from(FOOD)], ["I'm going to a function", one(FLOWERS, SWEET)], ["I need flowers for my mother", one(FLOWERS)], ["Going to a wedding tonight", one(FLOWERS, SWEET)], ["It's so hot", one(COLD, "curd-rice")], ["I'm thirsty", one(COLD)],
   ["Just bored", one(MUNCH, "chai-bun")], ["Watching the match", one(MUNCH, "chai-bun")], ["Guests are coming over", one(MUNCH, SWEET)], ["I got the job!", one(SWEET)], ["Long day, can't cook", from(FOOD)], ["I'm fine", any], ["Nothing much", any],
-  ["Studying for an exam", one("filter-coffee", "cold-coffee", "chai-bun", "ginger-tea", "khichdi")], ["Something sweet", one(SWEET)], ["भूख लगी है", from(FOOD)], ["ఆకలిగా ఉంది", from(FOOD)], ["பசிக்குது", from(FOOD)], ["ಹಸಿವಾಗ್ತಿದೆ", from(FOOD)],
+  ["Studying for an exam", one("filter-coffee", "cold-coffee", "chai-bun", "ginger-tea", "khichdi")], ["Something sweet", one(SWEET)], ["भूख लगी है", from(FOOD)], ["ఆకలిగా ఉంది", from(FOOD)], ["பசிக்குது", from(FOOD)], ["ಹಸಿವಾಗ್ತಿದೆ", from(FOOD)], ["খিদে পেয়েছে", from(FOOD)],
   ["I feel low today", "comfort"], ["We lost my grandfather this morning", "never"], ["Leave me alone", "never"],
 ];
 const NEXT = "Maybe a small snack"; // what someone says when the shopkeeper asks what they feel like

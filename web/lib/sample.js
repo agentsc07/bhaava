@@ -3,7 +3,7 @@ import { lowestOf, percentPrice } from "./rules.js";
 
 // The sample console: what a visitor is shown, and the campaign they make up on their own screen. Safe in the browser and on the server.
 export const NOTHING_SAVED = "This is the sample console, so nothing is saved.";
-const LANGS = ["en", "hi", "te", "ta", "kn"], MOODS = ["gentle", "cheerful", "straight", "comfort"], TIME = /^([01]\d|2[0-4]):[0-5]\d$/, DAY = /^\d{4}-\d\d-\d\d$/;
+const LANGS = ["en", "hi", "te", "ta", "kn", "bn"], MOODS = ["gentle", "cheerful", "straight", "comfort"], TIME = /^([01]\d|2[0-4]):[0-5]\d$/, DAY = /^\d{4}-\d\d-\d\d$/;
 const sold = (c, products) => products.filter((p) => p.brand === c.brand && p.active && (!c.products.length || c.products.includes(p.id)));
 
 // The discount a goal comes with, at the price the real console would give it.

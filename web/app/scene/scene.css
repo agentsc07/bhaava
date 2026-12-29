@@ -229,7 +229,7 @@
 @media (min-aspect-ratio:1/1) { .answers { right:auto; left:5vw; margin:0; width:min(27vw,380px); bottom:8vh; } .say.gentle, .say.comfort { font-size:calc(clamp(20px,2.3vw,34px) * var(--size)); } .say.cheerful { font-size:calc(clamp(24px,3.3vw,48px) * var(--size)); } }
 @media (max-height:720px) and (max-aspect-ratio:1/1) { .layer { transform:translateY(11vh); } .words { top:12px; } .label { margin-bottom:23px; } .more { margin-top:6px; } .say.gentle, .say.comfort { font-size:calc(19px * var(--size)); line-height:1.3; } .say.cheerful { font-size:calc(25px * var(--size)); } .say { font-size:calc(23px * var(--size)); } }
 /* Joined letters break when spaced out, and marks above and below need room */
-.stage[data-lang=hi] .say { letter-spacing:0; line-height:1.36; } .stage[data-lang=te] .say { --script:.84; letter-spacing:0; line-height:1.5; } .stage:is([data-lang=ta],[data-lang=kn]) .say { --script:.84; letter-spacing:0; line-height:1.5; }
+.stage[data-lang=hi] .say { letter-spacing:0; line-height:1.36; } .stage[data-lang=te] .say { --script:.84; letter-spacing:0; line-height:1.5; } .stage:is([data-lang=ta],[data-lang=kn],[data-lang=bn]) .say { --script:.84; letter-spacing:0; line-height:1.5; }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 
 /* Reduced motion: every change is there at once */

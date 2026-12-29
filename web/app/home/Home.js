@@ -38,7 +38,7 @@ export default async function Home() {
       <section className="front">
         <div className="name">
           <h1>Ads guess who you are. <em>Ours asks how you are.</em></h1>
-          <p>A voice ad that asks how your day is, then offers one thing that fits, from an open shop near you. In five languages.</p>
+          <p>A voice ad that asks how your day is, then offers one thing that fits, from an open shop near you. In six languages.</p>
           <div className="lines"><b>Tap the stall and say</b><ul>{SAY.map((line) => <li key={line}>{line}</li>)}</ul></div>
         </div>
         <Corner hour={indiaHour()} />
