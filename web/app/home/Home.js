@@ -48,7 +48,7 @@ export default function Home() {
           <Stall scene={at.scene} look={at.look} keeper={at.keeper} signText={at.sign} lang={at.lang} turning={at.turning ?? ""} thing={at.thing} product={told && answer?.product ? answer.product : null} />
         </div>
         <div className="pitch">
-          <p className="brand">Andaaz</p>
+          <p className="brand">Bhaava</p>
           <h1>Ads guess who you are. Ours asks how you are.</h1>
           <p>You say one sentence. A shopkeeper near you answers with something that fits your day, in your language.</p>
           <p className="links"><a className="main" href="/demo">See it on a website</a><a href="/console">Open the brand console</a></p>

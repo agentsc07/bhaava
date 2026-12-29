@@ -62,7 +62,7 @@ export default function Desk({ children }) {
     <div className="console" data-paused={data?.paused || undefined}>
       <a className="skip" href="#work">Skip to the page</a>
       <header className="bar">
-        <p className="mark">Andaaz <span>console</span></p>
+        <p className="mark">Bhaava <span>console</span></p>
         <label className="brand"><span>Brand</span>
           <select value={mine?.id ?? brand} disabled={!data} onChange={(e) => { choose(e.target.value); try { localStorage.setItem("andaaz-brand", e.target.value); } catch { /* private window */ } }}>
             {(data?.brands ?? [{ id: brand, name: "Loading" }]).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}

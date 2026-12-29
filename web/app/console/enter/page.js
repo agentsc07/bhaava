@@ -1,6 +1,6 @@
 import "../../enter/enter.css";
 
-export const metadata = { title: "Sign in to the Andaaz console" };
+export const metadata = { title: "Sign in to the Bhaava console" };
 
 export default async function Enter({ searchParams }) {
   const { wrong, wait, unset } = await searchParams;

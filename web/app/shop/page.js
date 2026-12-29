@@ -4,7 +4,7 @@ import { NO_KEY } from "./words";
 import "./shop.css";
 
 // The link holds the shop's secret, so it is never passed on to another site.
-export const metadata = { title: "Your shop’s voice | Andaaz", description: "Where one shopkeeper lends their voice, and takes it back.", referrer: "no-referrer", robots: { index: false } };
+export const metadata = { title: "Your shop’s voice | Bhaava", description: "Where one shopkeeper lends their voice, and takes it back.", referrer: "no-referrer", robots: { index: false } };
 
 export default async function Page({ searchParams }) {
   const { key } = await searchParams, shop = await shopFor(key);

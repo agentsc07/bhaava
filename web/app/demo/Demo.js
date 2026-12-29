@@ -158,7 +158,7 @@ export default function Demo({ fonts }) {
           {Object.entries(TIMES).map(([k, words]) => <button key={k} aria-pressed={k === time} onClick={() => setTime(k)}>{words}</button>)}
         </div>
         <button className="act" onClick={act}>{action}</button>
-        <nav className="more" aria-label="More of Andaaz"><a href="/three">See three people get the same offer</a><a href="/ad">The original Chai Adda ad</a><a href="/">Home</a></nav>
+        <nav className="more" aria-label="More of Bhaava"><a href="/three">See three people get the same offer</a><a href="/ad">The original Chai Adda ad</a><a href="/">Home</a></nav>
         <p className="note">These four sites, the shops and the brands are all invented.</p>
       </div>
       <div className="phone">

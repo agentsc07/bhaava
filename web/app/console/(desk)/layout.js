@@ -5,7 +5,7 @@ import Desk from "../Desk";
 import "../../scene/scene.css";
 import "../console.css";
 
-export const metadata = { title: { default: "Andaaz console", template: "%s · Andaaz console" }, description: "Where a brand approves what its ads say." };
+export const metadata = { title: { default: "Bhaava console", template: "%s · Bhaava console" }, description: "Where a brand approves what its ads say." };
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#0d3b38" };
 
 export default async function Layout({ children }) {

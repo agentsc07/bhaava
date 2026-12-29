@@ -1,4 +1,6 @@
-# Andaaz
+# Bhaava
+
+**The feeling behind the words.** (भाव, said “bhaa-va”)
 
 **Ads guess who you are. Ours asks how you are.**
 
@@ -17,7 +19,7 @@ This is a working prototype. The listening, choosing, writing and voices run on 
 
 | Page | Who it is for |
 | --- | --- |
-| `/` | Anyone: what Andaaz is, with a stall you can answer |
+| `/` | Anyone: what Bhaava is, with a stall you can answer |
 | `/demo` | Websites: the ad inside four invented sites (music, stories, video, news) |
 | `/ask` | Viewers: the ad itself, as it sits in the frame on a website |
 | `/market` | Viewers: the invented food app's page that "Open in the app" leads to |

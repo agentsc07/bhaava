@@ -6,8 +6,8 @@ export const CODES = { en: "en-IN", hi: "hi-IN", te: "te-IN" };
 export const HOST = "roopa_hi_narration";
 // Chosen by ear for the Chai Adda ad and shared by every shop.
 const DELIVERY = {
-  gentle: { pace: 0.86, loudness: 0.6, pitch: -0.05 }, cheerful: { tag: "<happy>", pace: 1.05 }, straight: { pace: 1.15 },
-  comfort: { pace: 0.85, loudness: 0.85, pitch: -0.08 }, sigh: { tag: "[SIGH] ", pace: 0.88, pitch: -0.08 },
+  gentle: { pace: 1.0, loudness: 0.6, pitch: -0.05 }, cheerful: { tag: "<happy>", pace: 1.12 }, straight: { pace: 1.18 },
+  comfort: { pace: 0.95, loudness: 0.8, pitch: -0.08 }, sigh: { tag: "[SIGH] ", pace: 0.96, pitch: -0.08 },
 };
 const plain = (text) => text.replace(/’/g, "'");
 

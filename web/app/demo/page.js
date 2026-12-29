@@ -9,7 +9,7 @@ const clips = Baloo_2({ subsets: ["latin"], variable: "--font-clips" });
 const head = Khand({ weight: ["600"], subsets: ["latin", "devanagari"], variable: "--font-news" });
 const read = Martel({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-read" });
 
-export const metadata = { title: "Andaaz in an ad break", description: "Ads guess who you are. Ours asks how you are." };
+export const metadata = { title: "Bhaava in an ad break", description: "Ads guess who you are. Ours asks how you are." };
 
 export default function Page() {
   return <Demo fonts={`${music.variable} ${story.variable} ${clips.variable} ${head.variable} ${read.variable}`} />;

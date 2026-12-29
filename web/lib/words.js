@@ -1,4 +1,4 @@
-// Andaaz's own approved lines: what the ad says around a brand's words. {shop} is the shop's name.
+// Bhaava’s own approved lines: what the ad says around a brand's words. {shop} is the shop's name.
 // The Hindi and Telugu are drafts until a fluent speaker has checked them.
 const day = "day", night = "night";
 export const OPENINGS = {

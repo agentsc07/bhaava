@@ -5,7 +5,7 @@ import { NO_KEY } from "./words";
 import "./join.css";
 
 // The link holds the brand's invite, so it is never passed on to another site.
-export const metadata = { title: "Add your shop | Andaaz", description: "Your shop becomes a drawn stall in a brand’s ads.", referrer: "no-referrer", robots: { index: false, follow: false } };
+export const metadata = { title: "Add your shop | Bhaava", description: "Your shop becomes a drawn stall in a brand’s ads.", referrer: "no-referrer", robots: { index: false, follow: false } };
 // The page shrinks when the keyboard opens, so the sign stays in view while its name is typed.
 export const viewport = { themeColor: "#0d3b38", interactiveWidget: "resizes-content" };
 

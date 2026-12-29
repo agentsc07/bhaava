@@ -7,13 +7,13 @@ export const WORDS = {
   en: {
     steps: ["Your permission", "Four clips", "How you talk", "Hear yourself", "Your ads"],
     step: (n, all, name) => `Step ${n} of ${all}: ${name}`,
-    back: "Back", next: "Go on", later: "Skip for now", language: "Page language", invented: (shop) => `${shop} is an invented shop, made to show how Andaaz works.`,
+    back: "Back", next: "Go on", later: "Skip for now", language: "Page language", invented: (shop) => `${shop} is an invented shop, made to show how Bhaava works.`,
     consent: {
       title: "Your voice, only if you say yes",
       parts: [
         ["What is recorded", "Four short clips of you talking. If you like, also up to one minute about your shop."],
-        ["Where it goes", "Your clips go to Sarvam, an Indian AI company. Sarvam makes four copies of your voice from them and writes down what you say. Andaaz uses the copies only for this shop’s ads."],
-        ["What is kept", "Sarvam keeps the four copies, with the clips and words they were made from. Andaaz keeps the ad lines spoken with your copies, any words you choose to keep, and the time you said yes. Andaaz does not keep your clips or your minute of talking."],
+        ["Where it goes", "Your clips go to Sarvam, an Indian AI company. Sarvam makes four copies of your voice from them and writes down what you say. Bhaava uses the copies only for this shop’s ads."],
+        ["What is kept", "Sarvam keeps the four copies, with the clips and words they were made from. Bhaava keeps the ad lines spoken with your copies, any words you choose to keep, and the time you said yes. Bhaava does not keep your clips or your minute of talking."],
         ["How to stop", "Press “Delete my voice” on this page, any day. The copies are deleted and this shop’s ads stop at once."],
       ],
       own: "This is my own voice. I will not record anyone else.", read: "I have read this and I agree.",
@@ -38,7 +38,7 @@ export const WORDS = {
       missing: "Moods without a clip use the default voice.", adsOff: "This shop’s ads are off." },
     drop: { button: "Delete my voice", takeBack: "Take back my permission", title: "Delete your voice?", what: "The copies at Sarvam and every ad line in your voice are deleted. This shop’s ads stop at once. The words you kept stay.", whatNone: "Nothing has been copied yet. After this, nothing can be recorded until you say yes again.", yes: "Yes, delete it", yesNone: "Yes, take it back", no: "Keep it", doing: "Deleting…",
       gone: "Your voice is deleted", offTitle: "Your voice is off the air", goneText: "The copies and every ad line in your voice are gone, and this shop’s ads are off.", offText: "Nothing is on air in your voice, and this shop’s ads are off.",
-      left: (n) => `Sarvam has not confirmed deleting ${n === 1 ? "1 copy" : `${n} copies`}. Andaaz no longer uses ${n === 1 ? "it" : "them"}. Please try again.`, retry: "Try deleting again", back: "Put my shop’s ads back with the default voice", backDone: "Your shop’s ads are back, in the default voice.", again: "Record my voice again" },
+      left: (n) => `Sarvam has not confirmed deleting ${n === 1 ? "1 copy" : `${n} copies`}. Bhaava no longer uses ${n === 1 ? "it" : "them"}. Please try again.`, retry: "Try deleting again", back: "Put my shop’s ads back with the default voice", backDone: "Your shop’s ads are back, in the default voice.", again: "Record my voice again" },
     errors: {
       key: "This link has stopped working. Ask for a new one from the brand console.", tick: "Tick both boxes first.", audio: "That recording did not work. Please record it again.", short: "That was too short. Talk for at least 10 seconds.", notYes: "We did not hear a clear yes. Please say “Yes” again.", silent: "We could not hear any words. Please try again, a little louder.",
       consent: "We need your yes first. Go back to the first step.", noVoice: "Record at least one clip first.", limit: "Today’s limit is reached. Please come back tomorrow.", busy: "Too many tries just now. Wait a few minutes and try again.", full: "There is no room for another voice right now. Please tell the brand.", credits: "Recording is not possible right now. Please tell the brand.",
@@ -49,13 +49,13 @@ export const WORDS = {
   hi: {
     steps: ["आपकी इजाज़त", "चार रिकॉर्डिंग", "आपकी बोली", "ख़ुद को सुनिए", "आपके विज्ञापन"],
     step: (n, all, name) => `${all} में से क़दम ${n}: ${name}`,
-    back: "पीछे", next: "आगे बढ़ें", later: "अभी रहने दें", language: "पेज की भाषा", invented: (shop) => `${shop} एक काल्पनिक दुकान है। इससे दिखाया गया है कि Andaaz कैसे काम करता है।`,
+    back: "पीछे", next: "आगे बढ़ें", later: "अभी रहने दें", language: "पेज की भाषा", invented: (shop) => `${shop} एक काल्पनिक दुकान है। इससे दिखाया गया है कि भाव कैसे काम करता है।`,
     consent: {
       title: "आपकी आवाज़, आपकी हाँ के बाद ही",
       parts: [
         ["क्या रिकॉर्ड होगा", "आपकी बातचीत की चार छोटी रिकॉर्डिंग। आप चाहें तो दुकान के बारे में एक मिनट तक की बात भी।"],
-        ["कहाँ जाएगा", "आपकी रिकॉर्डिंग भारत की एआई कंपनी सर्वम के पास जाती है। सर्वम उससे आपकी आवाज़ की चार कॉपी बनाता है और आपकी बात लिखता है। Andaaz इन कॉपियों को सिर्फ़ इसी दुकान के विज्ञापनों में इस्तेमाल करता है।"],
-        ["क्या रखा जाएगा", "सर्वम चारों कॉपी रखता है, और वह रिकॉर्डिंग और शब्द भी जिनसे वे बनीं। Andaaz आपकी कॉपी से बोली गई विज्ञापन की लाइनें, आपके चुने हुए शब्द और आपके हाँ कहने का समय रखता है। Andaaz आपकी रिकॉर्डिंग या एक मिनट की बातचीत नहीं रखता।"],
+        ["कहाँ जाएगा", "आपकी रिकॉर्डिंग भारत की एआई कंपनी सर्वम के पास जाती है। सर्वम उससे आपकी आवाज़ की चार कॉपी बनाता है और आपकी बात लिखता है। भाव इन कॉपियों को सिर्फ़ इसी दुकान के विज्ञापनों में इस्तेमाल करता है।"],
+        ["क्या रखा जाएगा", "सर्वम चारों कॉपी रखता है, और वह रिकॉर्डिंग और शब्द भी जिनसे वे बनीं। भाव आपकी कॉपी से बोली गई विज्ञापन की लाइनें, आपके चुने हुए शब्द और आपके हाँ कहने का समय रखता है। भाव आपकी रिकॉर्डिंग या एक मिनट की बातचीत नहीं रखता।"],
         ["कैसे रोकें", "किसी भी दिन इसी पेज पर “मेरी आवाज़ मिटाएँ” दबाइए। कॉपियाँ मिटा दी जाती हैं और इस दुकान के विज्ञापन तुरंत रुक जाते हैं।"],
       ],
       own: "यह मेरी अपनी आवाज़ है। मैं किसी और की आवाज़ रिकॉर्ड नहीं करूँगा या करूँगी।", read: "मैंने यह पढ़ लिया है और मुझे मंज़ूर है।",
@@ -80,7 +80,7 @@ export const WORDS = {
       missing: "जिस अंदाज़ की रिकॉर्डिंग नहीं है, वह आम आवाज़ में चलेगा।", adsOff: "इस दुकान के विज्ञापन बंद हैं।" },
     drop: { button: "मेरी आवाज़ मिटाएँ", takeBack: "अपनी इजाज़त वापस लें", title: "अपनी आवाज़ मिटानी है?", what: "सर्वम के पास रखी कॉपियाँ और आपकी आवाज़ वाली सारी लाइनें मिटा दी जाएँगी। इस दुकान के विज्ञापन तुरंत रुक जाएँगे। आपके चुने हुए शब्द रहेंगे।", whatNone: "अभी तक कोई कॉपी नहीं बनी है। इसके बाद आपकी दोबारा हाँ के बिना कुछ रिकॉर्ड नहीं होगा।", yes: "हाँ, मिटा दीजिए", yesNone: "हाँ, वापस लेनी है", no: "रहने दीजिए", doing: "मिटा रहे हैं…",
       gone: "आपकी आवाज़ मिटा दी गई है", offTitle: "आपकी आवाज़ अब विज्ञापनों में नहीं है", goneText: "कॉपियाँ और आपकी आवाज़ वाली सारी लाइनें मिट गई हैं, और इस दुकान के विज्ञापन बंद हैं।", offText: "आपकी आवाज़ में अब कुछ नहीं चल रहा, और इस दुकान के विज्ञापन बंद हैं।",
-      left: (n) => `सर्वम ने अभी ${n} कॉपी मिटाने की पुष्टि नहीं की है। Andaaz अब उसका इस्तेमाल नहीं करता। फिर से कोशिश कीजिए।`, retry: "फिर से मिटाएँ", back: "दुकान के विज्ञापन आम आवाज़ में फिर चालू करें", backDone: "आपकी दुकान के विज्ञापन आम आवाज़ में फिर चालू हैं।", again: "अपनी आवाज़ फिर से रिकॉर्ड करें" },
+      left: (n) => `सर्वम ने अभी ${n} कॉपी मिटाने की पुष्टि नहीं की है। भाव अब उसका इस्तेमाल नहीं करता। फिर से कोशिश कीजिए।`, retry: "फिर से मिटाएँ", back: "दुकान के विज्ञापन आम आवाज़ में फिर चालू करें", backDone: "आपकी दुकान के विज्ञापन आम आवाज़ में फिर चालू हैं।", again: "अपनी आवाज़ फिर से रिकॉर्ड करें" },
     errors: {
       key: "यह लिंक अब काम नहीं करता। ब्रांड कंसोल से नया लिंक माँगिए।", tick: "पहले दोनों खानों पर निशान लगाइए।", audio: "यह रिकॉर्डिंग ठीक से नहीं हुई। फिर से रिकॉर्ड कीजिए।", short: "यह बहुत छोटी थी। कम से कम 10 सेकंड बोलिए।", notYes: "साफ़ हाँ सुनाई नहीं दी। फिर से “हाँ” कहिए।", silent: "कोई शब्द सुनाई नहीं दिया। थोड़ा ज़ोर से फिर बोलिए।",
       consent: "पहले आपकी हाँ चाहिए। पहले क़दम पर जाइए।", noVoice: "पहले कम से कम एक रिकॉर्डिंग कीजिए।", limit: "आज की सीमा पूरी हो गई है। कल फिर आइए।", busy: "अभी बहुत बार कोशिश हुई है। कुछ मिनट रुककर फिर कीजिए।", full: "अभी नई आवाज़ के लिए जगह नहीं है। ब्रांड को बताइए।", credits: "अभी रिकॉर्डिंग नहीं हो सकती। ब्रांड को बताइए।",
@@ -91,13 +91,13 @@ export const WORDS = {
   te: {
     steps: ["మీ అనుమతి", "నాలుగు రికార్డింగ్‌లు", "మీ మాట తీరు", "మీ గొంతు వినండి", "మీ ప్రకటనలు"],
     step: (n, all, name) => `${all} దశల్లో ${n}వది: ${name}`,
-    back: "వెనక్కి", next: "ముందుకు", later: "ఇప్పటికి వద్దు", language: "పేజీ భాష", invented: (shop) => `${shop} ఒక ఊహాజనిత షాపు. Andaaz ఎలా పనిచేస్తుందో చూపించడానికి తయారుచేశాం.`,
+    back: "వెనక్కి", next: "ముందుకు", later: "ఇప్పటికి వద్దు", language: "పేజీ భాష", invented: (shop) => `${shop} ఒక ఊహాజనిత షాపు. భావ ఎలా పనిచేస్తుందో చూపించడానికి తయారుచేశాం.`,
     consent: {
       title: "మీరు అవునంటేనే మీ గొంతు",
       parts: [
         ["ఏం రికార్డ్ అవుతుంది", "మీరు మాట్లాడే నాలుగు చిన్న రికార్డింగ్‌లు. మీకు ఇష్టమైతే, మీ షాపు గురించి ఒక నిమిషం వరకు మాటలు కూడా."],
-        ["ఎక్కడికి వెళ్తుంది", "మీ రికార్డింగ్‌లు భారతీయ ఏఐ కంపెనీ అయిన సర్వం దగ్గరికి వెళ్తాయి. సర్వం వాటితో మీ గొంతుకు నాలుగు కాపీలు చేస్తుంది, మీ మాటలను రాసుకుంటుంది. Andaaz ఆ కాపీలను ఈ షాపు ప్రకటనలకు మాత్రమే వాడుతుంది."],
-        ["ఏం ఉంచుతారు", "సర్వం ఆ నాలుగు కాపీలను, వాటిని తయారుచేసిన రికార్డింగ్‌లను, మాటలను ఉంచుకుంటుంది. మీ కాపీతో పలికిన ప్రకటన వాక్యాలు, మీరు ఎంచుకున్న మాటలు, మీరు అవునన్న సమయం Andaaz ఉంచుకుంటుంది. మీ అసలు రికార్డింగ్‌లను గానీ, మీ ఒక నిమిషం మాటలను గానీ Andaaz ఉంచుకోదు."],
+        ["ఎక్కడికి వెళ్తుంది", "మీ రికార్డింగ్‌లు భారతీయ ఏఐ కంపెనీ అయిన సర్వం దగ్గరికి వెళ్తాయి. సర్వం వాటితో మీ గొంతుకు నాలుగు కాపీలు చేస్తుంది, మీ మాటలను రాసుకుంటుంది. భావ ఆ కాపీలను ఈ షాపు ప్రకటనలకు మాత్రమే వాడుతుంది."],
+        ["ఏం ఉంచుతారు", "సర్వం ఆ నాలుగు కాపీలను, వాటిని తయారుచేసిన రికార్డింగ్‌లను, మాటలను ఉంచుకుంటుంది. మీ కాపీతో పలికిన ప్రకటన వాక్యాలు, మీరు ఎంచుకున్న మాటలు, మీరు అవునన్న సమయం భావ ఉంచుకుంటుంది. మీ అసలు రికార్డింగ్‌లను గానీ, మీ ఒక నిమిషం మాటలను గానీ భావ ఉంచుకోదు."],
         ["ఎలా ఆపాలి", "ఏ రోజైనా ఈ పేజీలో “నా గొంతు తొలగించండి” నొక్కండి. కాపీలు తొలగిపోతాయి, ఈ షాపు ప్రకటనలు వెంటనే ఆగిపోతాయి."],
       ],
       own: "ఇది నా సొంత గొంతు. వేరే ఎవరి గొంతూ రికార్డ్ చేయను.", read: "ఇదంతా చదివాను, నాకు సమ్మతమే.",
@@ -122,7 +122,7 @@ export const WORDS = {
       missing: "రికార్డ్ చేయని తీరుకు మామూలు గొంతు వాడతాం.", adsOff: "ఈ షాపు ప్రకటనలు ఆగి ఉన్నాయి." },
     drop: { button: "నా గొంతు తొలగించండి", takeBack: "నా అనుమతి వెనక్కి తీసుకోండి", title: "మీ గొంతు తొలగించాలా?", what: "సర్వం దగ్గరున్న కాపీలు, మీ గొంతులోని ప్రకటన వాక్యాలన్నీ తొలగిపోతాయి. ఈ షాపు ప్రకటనలు వెంటనే ఆగిపోతాయి. మీరు ఉంచిన మాటలు అలాగే ఉంటాయి.", whatNone: "ఇంకా ఏ కాపీ తయారుకాలేదు. దీని తర్వాత మీరు మళ్ళీ అవుననే వరకు ఏదీ రికార్డ్ కాదు.", yes: "అవును, తొలగించండి", yesNone: "అవును, వెనక్కి తీసుకుంటాను", no: "ఉండనివ్వండి", doing: "తొలగిస్తున్నాం…",
       gone: "మీ గొంతు తొలగించాం", offTitle: "మీ గొంతు ఇక ప్రకటనల్లో రాదు", goneText: "కాపీలు, మీ గొంతులోని ప్రకటన వాక్యాలన్నీ తొలగిపోయాయి. ఈ షాపు ప్రకటనలు ఆగి ఉన్నాయి.", offText: "మీ గొంతులో ఇప్పుడు ఏదీ రావడం లేదు. ఈ షాపు ప్రకటనలు ఆగి ఉన్నాయి.",
-      left: (n) => `${n === 1 ? "1 కాపీని" : `${n} కాపీలను`} తొలగించినట్టు సర్వం ఇంకా నిర్ధారించలేదు. Andaaz ఇక ${n === 1 ? "దాన్ని" : "వాటిని"} వాడదు. మళ్ళీ ప్రయత్నించండి.`, retry: "మళ్ళీ తొలగించండి", back: "మామూలు గొంతుతో నా షాపు ప్రకటనలు మళ్ళీ మొదలుపెట్టండి", backDone: "మీ షాపు ప్రకటనలు మామూలు గొంతుతో మళ్ళీ మొదలయ్యాయి.", again: "నా గొంతు మళ్ళీ రికార్డ్ చేయండి" },
+      left: (n) => `${n === 1 ? "1 కాపీని" : `${n} కాపీలను`} తొలగించినట్టు సర్వం ఇంకా నిర్ధారించలేదు. భావ ఇక ${n === 1 ? "దాన్ని" : "వాటిని"} వాడదు. మళ్ళీ ప్రయత్నించండి.`, retry: "మళ్ళీ తొలగించండి", back: "మామూలు గొంతుతో నా షాపు ప్రకటనలు మళ్ళీ మొదలుపెట్టండి", backDone: "మీ షాపు ప్రకటనలు మామూలు గొంతుతో మళ్ళీ మొదలయ్యాయి.", again: "నా గొంతు మళ్ళీ రికార్డ్ చేయండి" },
     errors: {
       key: "ఈ లింక్ ఇప్పుడు పనిచేయడం లేదు. బ్రాండ్ కన్సోల్ నుంచి కొత్త లింక్ అడగండి.", tick: "ముందు రెండు గడుల్లో టిక్ పెట్టండి.", audio: "ఆ రికార్డింగ్ సరిగా రాలేదు. మళ్ళీ రికార్డ్ చేయండి.", short: "అది చాలా చిన్నగా ఉంది. కనీసం 10 సెకన్లు మాట్లాడండి.", notYes: "అవును అని స్పష్టంగా వినపడలేదు. మళ్ళీ “అవును” అని చెప్పండి.", silent: "మాటలేవీ వినపడలేదు. కాస్త గట్టిగా మళ్ళీ చెప్పండి.",
       consent: "ముందు మీ అనుమతి కావాలి. మొదటి దశకు వెళ్ళండి.", noVoice: "ముందు కనీసం ఒక రికార్డింగ్ చేయండి.", limit: "ఈ రోజు పరిమితి అయిపోయింది. రేపు మళ్ళీ రండి.", busy: "ఇప్పుడే చాలాసార్లు ప్రయత్నించారు. కొన్ని నిమిషాలు ఆగి మళ్ళీ చేయండి.", full: "ప్రస్తుతం కొత్త గొంతుకు చోటు లేదు. బ్రాండ్‌కు చెప్పండి.", credits: "ప్రస్తుతం రికార్డింగ్ కుదరదు. బ్రాండ్‌కు చెప్పండి.",
