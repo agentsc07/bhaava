@@ -8,7 +8,7 @@ import "./join.css";
 // The link holds the brand's invite, so it is never passed on to another site.
 export const metadata = { title: "Add your shop | Bhaava", description: "Your shop becomes a drawn stall in a brand’s ads.", referrer: "no-referrer", robots: { index: false, follow: false } };
 // The page shrinks when the keyboard opens, so the sign stays in view while its name is typed.
-export const viewport = { themeColor: "#1f2244", interactiveWidget: "resizes-content" };
+export const viewport = { themeColor: "#fff3dc", interactiveWidget: "resizes-content" };
 
 export default async function Page({ searchParams }) {
   const { invite: key } = await searchParams, invite = await inviteFor(key);

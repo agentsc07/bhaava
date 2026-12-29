@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { launchOf, originOf } from "../../../lib/places.js";
-import AskedWall from "../../AskedWall";
 import Go from "./Go";
 import "../go.css";
 
@@ -15,5 +14,5 @@ export async function generateMetadata({ params }) {
 export default async function Page({ params }) {
   const launch = await launchOf((await params).key);
   if (!launch) notFound();
-  return <main className="go"><AskedWall /><h1>Can I ask you something?</h1><Go to={`/ask?${new URLSearchParams({ c: launch.key, site: "link", shape: "full" })}`} /></main>;
+  return <main className="go"><h1>Can I ask you something?</h1><Go to={`/ask?${new URLSearchParams({ c: launch.key, site: "link", shape: "full" })}`} /></main>;
 }

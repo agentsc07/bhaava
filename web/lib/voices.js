@@ -1,3 +1,4 @@
+import { streetOf } from "../app/scene/worlds.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cleanName } from "../app/ad/name.js";
 import { lineProblems } from "./catalogue.js";
@@ -82,10 +83,13 @@ export function pieces({ samples, rate }, most = 28, search = 8) {
 }
 
 // ---- One shopkeeper, known only by the secret in their link ----
+const faceLook = (look) => { try { return JSON.parse(look); } catch { return look; } }; // a drawn shop keeps its pieces, a sample shop the name of a set
 export async function shopFor(key) {
   if (typeof key !== "string" || key.length < 8) return null;
-  const shop = await one("select id, name, lang, words, regular, off, own from shops where key=?", [key]);
-  return shop && { ...shop, name: JSON.parse(shop.name), words: JSON.parse(shop.words) };
+  const shop = await one("select id, name, lang, words, regular, off, own, area, look, keeper, street from shops where key=?", [key]);
+  if (!shop) return null;
+  const { area, look, keeper, street, ...rest } = shop;
+  return { ...rest, name: JSON.parse(shop.name), words: JSON.parse(shop.words), face: { look: faceLook(look), keeper, street: streetOf(area, street) } };
 }
 const consented = (shop) => one("select given from consents where shop=? and version=? and withdrawn is null", [shop, CONSENT]);
 const AGREED = "exists(select 1 from consents where shop=? and version=? and withdrawn is null)";

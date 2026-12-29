@@ -16,7 +16,7 @@ const kannadaText = Anek_Kannada({ weight: ["400", "600"], subsets: ["kannada"],
 const FACES = [display, telugu, tamil, kannada, latinText, hindiText, teluguText, tamilText, kannadaText].map((f) => f.variable).join(" ");
 
 export const metadata = { title: "Bhaava. The feeling behind the words.", description: "Ads guess who you are. Ours asks how you are.", robots: { index: false } };
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#16203a" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#fff3dc" };
 
 export default function Layout({ children }) {
   return <html lang="en" className={FACES}><body>{children}</body></html>;

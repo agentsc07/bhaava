@@ -5,7 +5,6 @@ import { APPS } from "./content";
 import { Music, News, Story, Video } from "./apps";
 import { Icon } from "./art";
 import How from "./How";
-import { WORLDS, worldVars } from "../scene/worlds";
 
 const SCREENS = { music: Music, story: Story, video: Video, news: News };
 const WAIT = 6, TICK = 0.25, LEAVE = 520;
@@ -131,8 +130,6 @@ export default function Demo({ fonts }) {
     setId(next); setShut(false); setTold((was) => ({ how: null, step: null, mood: undefined, run: was.run + 1 })); setPhase("before"); setWait(WAIT);
   };
 
-  // The page takes the ad's own world. The ad names it with each step; until it does, the mood in its reply is used.
-  const said = told.mood === undefined ? told.how?.mood : told.mood, world = Object.hasOwn(WORLDS, said ?? "") ? said : "opening";
 
   const action = inAd ? "Close the ad" : phase === "after" ? "Replay the ad break" : "Skip to the ad break";
   const act = inAd ? end : start;
@@ -156,7 +153,7 @@ export default function Demo({ fonts }) {
   );
 
   return (
-    <main className={`demo world ${fonts}`} data-app={id} data-phase={phase} data-world={world} style={worldVars(world)}>
+    <main className={`demo ${fonts}`} data-app={id} data-phase={phase}>
       <div className="intro">
         <h1>Ads guess who you are. Ours asks how you are.</h1>
         <p className="lead">It asks how your day is, then answers with something that fits, from a shop near you, in your language. No tracking.</p>

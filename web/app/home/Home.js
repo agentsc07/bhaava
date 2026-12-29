@@ -1,6 +1,4 @@
 import { connection } from "next/server";
-import AskedWall from "../AskedWall";
-import { partOf, worldVars } from "../scene/worlds";
 import Corner, { Stall } from "./Corner";
 import { BrandDoor, ShopDoor } from "./Doors";
 import "../scene/scene.css";
@@ -14,37 +12,42 @@ const STREET = [
   { look: "tea", keeper: "apron", street: "platform", scene: "comfort", signText: "Chai Adda", size: "One tea stall" },
 ];
 const PAYS = [["The seller", "pays only when someone says yes."], ["The shop", "joins free."], ["The website", "gets a share. That is a plan, not working payments."]];
+const SAY = ["I’m a bit hungry", "Going to a wedding", "I got the job!", "Long day, can’t cook"];
 
 const indiaHour = () => new Date(Date.now() + 330 * 60_000).getUTCHours();
 
-// Drawn for each visit, not once at build, so the first screen already has the sky of this hour when it arrives.
+// The page itself is always warm paper. Time, weather and mood colour only the stalls, so the ad is the brightest thing here at any hour.
 export default async function Home() {
   await connection();
-  const hour = indiaHour(), time = partOf(hour);
   return (
     <main className="home">
-      <section className="front" data-time={time} style={worldVars("opening", time)}>
+      <header className="bar">
+        <a className="mark" href="/" aria-label="Bhaava, home">Bhaava<i lang="sa" aria-hidden="true">भाव</i></a>
+        <nav aria-label="Pages"><a href="/try/shop">For shops</a><a href="/try/console">For brands</a><a href="/demo">How it chose</a></nav>
+      </header>
+
+      <section className="front">
         <div className="name">
-          <h1><b>Bhaava<i lang="sa" aria-hidden="true">भाव</i></b> <span>The feeling behind the words.</span></h1>
-          <p>Ads guess who you are.<br />Ours asks how you are.</p>
-          <p className="what">A voice ad that asks how your day is, then offers one thing that fits, from an open shop near you. In five languages.</p>
+          <h1>Ads guess who you are. <em>Ours asks how you are.</em></h1>
+          <p>A voice ad that asks how your day is, then offers one thing that fits, from an open shop near you. In five languages.</p>
+          <div className="lines"><b>Tap the stall and say</b><ul>{SAY.map((line) => <li key={line}>{line}</li>)}</ul></div>
         </div>
-        <Corner hour={hour} />
-        <nav className="doors" aria-label="Two ways in">
-          <a href="/try/shop"><ShopDoor /><span><b>I run a shop</b>Try a sample shop</span></a>
-          <a href="/try/console"><BrandDoor /><span><b>I run a brand or an app</b>Try the console</span></a>
-        </nav>
+        <Corner hour={indiaHour()} />
       </section>
 
+      <nav className="ways" aria-label="Two ways in">
+        <a className="shop" href="/try/shop"><span><b>I run a shop</b><span>Say what is new today, and your ad changes. No forms, no designer.</span><i>Try a sample shop</i></span><ShopDoor /></a>
+        <a className="brand" href="/try/console"><span><b>I run a brand or an app</b><span>Pick a goal, set your limits, and launch in every place at once.</span><i>Try the console</i></span><BrandDoor /></a>
+      </nav>
+
       <section className="street">
-        <h2>It fits any size, from an app with a million products to one tea stall on a street.</h2>
+        <h2>From an app with a million products to one tea stall on a street.</h2>
         <div className="sizes">{STREET.map(({ size, ...stall }) => <figure key={size}><div className="pane"><Stall {...stall} lang="en" shape="card" doing="waiting" product={null} /></div><figcaption>{size}</figcaption></figure>)}</div>
       </section>
 
       <section className="pays">
-        <AskedWall />
         <dl>{PAYS.map(([who, how]) => <div key={who}><dt>{who}</dt><dd>{how}</dd></div>)}</dl>
-        <nav aria-label="See it work"><a href="/wall">One ad break, four people</a><a href="/demo">See how it chose</a></nav>
+        <a href="/wall">See one ad break heard by four people</a>
       </section>
 
       <footer>

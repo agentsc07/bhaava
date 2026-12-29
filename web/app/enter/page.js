@@ -1,11 +1,9 @@
-import AskedWall from "../AskedWall";
 import "./enter.css";
 
 export default async function Enter({ searchParams }) {
   const { wrong, wait, to } = await searchParams;
   return (
     <main className="enter">
-      <AskedWall />
       <form method="post" action="/api/enter">
         <h1>The stall isn’t open to everyone yet.</h1>
         <label htmlFor="password">Password</label>

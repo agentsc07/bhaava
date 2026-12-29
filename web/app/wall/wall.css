@@ -1,16 +1,15 @@
-/* /wall only: one sky, dusk going to night, over four phones. Behind each phone hangs that person's own light, and it changes with their mood. Each phone is drawn at 390 x 760 and scaled to its column, so the picture is the same at every size. */
-body:has(> .four) { background:var(--midnight); }
-.four { --cream:#fff1d8; --lamp:#ffc774; --night:#17151c; --out:cubic-bezier(.16,1,.3,1); height:100svh; min-height:640px; display:flex; flex-direction:column; color:var(--cream); position:relative; isolation:isolate; overflow-x:clip; background:var(--grain),linear-gradient(in oklab,var(--midnight),#35305a 60%,var(--dusk)); font:400 17px/1.4 var(--font-text),var(--font-telugu-text),sans-serif; }
+/* /wall only: four phones on the brand's own paper. Time and mood colour the stall inside each phone, never the page. Each phone is drawn at 390 x 760 and scaled to its column, so the picture is the same at every size. */
+body:has(> .four) { background:#fff3dc; }
+.four { --cream:#fff1d8; --lamp:#8c1f2f; --page-ink:#2a1420; --page-soft:#6b4a4a; --night:#17151c; --out:cubic-bezier(.16,1,.3,1); height:100svh; min-height:640px; display:flex; flex-direction:column; color:var(--page-ink); position:relative; isolation:isolate; overflow-x:clip; background:var(--grain),#fff3dc; font:400 17px/1.4 var(--font-text),var(--font-telugu-text),sans-serif; }
 .four :is(h1,p) { margin:0; }
 .four > header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:clamp(14px,2.2vh,26px) clamp(20px,3.4vw,72px) clamp(10px,1.6vh,20px); }
 .four > header div { display:flex; align-items:baseline; gap:clamp(16px,2vw,36px); } .four > header a { font:400 clamp(22px,1.7vw,30px)/1 var(--font-display),serif; color:var(--lamp); text-decoration:none; }
-.four h1 { font:400 clamp(28px,2.9vw,54px)/1.1 var(--font-display),serif; text-wrap:balance; }
-.four > header button { flex:none; min-height:56px; padding:10px 26px; border:0; border-radius:12px; background:var(--lamp); color:var(--night); font:600 clamp(17px,1.25vw,22px)/1.2 var(--font-text),sans-serif; cursor:pointer; transition:background-color .2s; } .four > header button:hover { background:#ffd798; }
-.four :is(button,a):focus-visible { outline:3px solid var(--cream); outline-offset:3px; }
+.four h1 { font:600 clamp(28px,2.7vw,50px)/1.08 var(--font-text),sans-serif; letter-spacing:-.025em; text-wrap:balance; }
+.four > header button { flex:none; min-height:56px; padding:10px 26px; border:0; border-radius:12px; background:var(--lamp); color:#fff8ea; font:600 clamp(17px,1.25vw,22px)/1.2 var(--font-text),sans-serif; cursor:pointer; transition:background-color .2s; } .four > header button:hover { background:#6d1524; }
+.four :is(button,a):focus-visible { outline:3px solid #f4b63f; outline-offset:3px; }
 
 .four .row { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.6vw,34px); padding:0 clamp(20px,3.4vw,72px); outline:none; }
 .four section { min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; position:relative; }
-.four section::before { content:""; position:absolute; z-index:-1; inset:-12% -38% 178px; background:radial-gradient(closest-side,var(--sky-3),color-mix(in srgb,var(--sky-2) 82%,#0000) 48%,#0000); opacity:.92; pointer-events:none; } .four section[data-world=opening]::before { opacity:.4; } .four section::before { transition:opacity .9s ease-in-out; }
 .four .phone { flex:1 1 0; min-height:0; aspect-ratio:390/760; max-width:100%; border-radius:clamp(20px,2.2vw,38px); outline:clamp(5px,.5vw,9px) solid #0b0a0e; overflow:hidden; background:var(--night); container-type:size; transition:outline-color .2s; }
 .four .canvas { position:relative; width:390px; height:760px; transform:scale(tan(atan2(100cqw,390px))); transform-origin:0 0; }
 /* The one being answered has a lit frame */
@@ -28,11 +27,11 @@ body:has(> .four) { background:var(--midnight); }
 /* Room for the longest result: two lines said, the product, and three lines of why, with one line to spare before the foot. */
 .four { --words:clamp(16px,1.2vw,20px); --deal:clamp(20px,1.6vw,28px); }
 .four .told { flex:none; width:100%; height:calc(var(--words)*8.04 + var(--deal)*1.25 + clamp(12px,1.6vh,20px) + 14px); padding:clamp(12px,1.6vh,20px) 4px 0; }
-.four .said { font-size:var(--words); line-height:1.32; text-wrap:pretty; } .four .said small { margin-left:8px; font-size:.9em; color:#dcd3e0; white-space:nowrap; }
-.four .got { margin-top:4px; font-weight:600; font-size:var(--deal); line-height:1.25; color:var(--lamp); } .four .got s { margin-left:.4em; font-size:.8em; color:#dcd3e0; } .four .got[data-sold=false] { color:#ffb3a3; }
-.four .because { margin-top:5px; font-size:var(--words); line-height:1.35; color:var(--cream); text-wrap:pretty; }
+.four .said { font-size:var(--words); line-height:1.32; text-wrap:pretty; } .four .said small { margin-left:8px; font-size:.9em; color:var(--page-soft); white-space:nowrap; }
+.four .got { margin-top:4px; font-weight:600; font-size:var(--deal); line-height:1.25; color:var(--lamp); } .four .got s { margin-left:.4em; font-size:.8em; color:var(--page-soft); } .four .got[data-sold=false] { color:#6b4a4a; }
+.four .because { margin-top:5px; font-size:var(--words); line-height:1.35; color:var(--page-ink); text-wrap:pretty; }
 .four .where { text-align:center; } .four .where b { display:block; font-weight:600; font-size:clamp(20px,1.6vw,28px); line-height:1.25; }
-.four > footer { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px 32px; padding:6px clamp(20px,3.4vw,72px) max(8px,env(safe-area-inset-bottom)); font-size:16px; } .four > footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--cream); text-underline-offset:4px; white-space:nowrap; }
+.four > footer { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px 32px; padding:6px clamp(20px,3.4vw,72px) max(8px,env(safe-area-inset-bottom)); font-size:16px; } .four > footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--lamp); font-weight:600; text-underline-offset:4px; white-space:nowrap; }
 
 /* On a phone: one at a time, the next one peeking in */
 @media (max-width:900px) {

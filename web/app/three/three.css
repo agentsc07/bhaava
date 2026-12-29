@@ -1,19 +1,19 @@
 /* /three only. The stalls and lettering come from scene.css; here each one sits in a panel instead of filling the screen. */
-body:has(> .three) { background:var(--midnight); }
-.three { --cream:#fff1d8; --lamp:#ffc774; --night:#17151c; height:100svh; background:var(--grain),linear-gradient(in oklab,var(--midnight),#35305a 60%,var(--dusk)); max-width:none; margin:0; padding:max(14px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px;
-  color:var(--cream); font:400 17px/1.45 var(--font-text),sans-serif; }
+body:has(> .three) { background:#fff3dc; }
+.three { --cream:#fff1d8; --lamp:#f4b63f; --night:#17151c; height:100svh; background:var(--grain),#fff3dc; max-width:none; margin:0; padding:max(14px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px;
+  color:#2a1420; font:400 17px/1.45 var(--font-text),sans-serif; }
 .three :is(h1,h2,p,ul) { margin:0; padding:0; list-style:none; }
 .three header, .three footer { flex:none; padding:0 clamp(16px,3vw,44px); }
 .three header { display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.three h1 { font:400 clamp(26px,3.2vw,46px)/1.1 var(--font-display),serif; } .three h2 { font-weight:600; font-size:22px; line-height:1.2; }
-.three button { flex:none; font:600 16px/1.2 var(--font-text),sans-serif; min-height:44px; min-width:76px; padding:8px 16px; border:0; border-radius:10px; background:#3b3862; color:var(--cream); cursor:pointer; }
-.three button:hover { background:#4a4678; } .three .main { min-height:52px; background:var(--lamp); color:var(--night); } .three .main:hover { background:#ffd696; }
-.three button:focus-visible { outline:3px solid var(--cream); outline-offset:3px; }
+.three h1 { font:600 clamp(26px,2.9vw,42px)/1.1 var(--font-text),sans-serif; letter-spacing:-.02em; } .three h2 { font-weight:600; font-size:22px; line-height:1.2; }
+.three button { flex:none; font:600 16px/1.2 var(--font-text),sans-serif; min-height:44px; min-width:76px; padding:8px 16px; border:0; border-radius:10px; background:#fffaf0; box-shadow:inset 0 0 0 2px #e3cda4; color:#2a1420; cursor:pointer; }
+.three button:hover { background:#fde9c3; } .three .main { min-height:52px; box-shadow:none; background:#8c1f2f; color:#fff8ea; } .three .main:hover { background:#6d1524; }
+.three button:focus-visible { outline:3px solid #f4b63f; outline-offset:3px; }
 
 .three .row { flex:1; min-height:0; display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(10px,1.4vw,24px); padding:0 clamp(16px,3vw,44px); }
 .three section { min-width:0; display:flex; flex-direction:column; }
 .three .who { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 2px; }
-.three .reply { min-height:46px; padding:8px 2px; } .three q { display:inline-block; padding:4px 12px; border-radius:10px; background:var(--cream); color:var(--night); font-weight:600; }
+.three .reply { min-height:46px; padding:8px 2px; } .three q { display:inline-block; padding:4px 12px; border-radius:10px; background:#fff; color:var(--night); font-weight:600; }
 .three .stage { border-radius:20px; color:var(--ink); position:relative; inset:auto; flex:1; min-height:0; }
 .three .layer { transform:none; }
 .three .words { left:18px; right:18px; top:12px; width:auto; } .three .label { margin:0 0 6px; color:inherit; } .three .word { animation:none; }
@@ -23,7 +23,7 @@ body:has(> .three) { background:var(--midnight); }
 .three .say[data-done=true] span { opacity:.6; }
 
 .three footer { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; } .three footer ul { display:flex; flex-wrap:wrap; gap:8px; }
-.three li { padding:4px 14px; border-radius:8px; font-weight:600; font-size:18px; background:#3b3862; transition:background-color .2s,color .2s; } .three footer[data-heard=true] li { background:var(--lamp); color:var(--night); }
+.three li { padding:4px 14px; border-radius:8px; font-weight:600; font-size:18px; background:#ecd9b3; transition:background-color .2s,color .2s; } .three footer[data-heard=true] li { background:var(--lamp); color:var(--night); }
 .three footer small { margin-left:auto; font-size:16px; }
 
 /* On a phone: one person fills the screen, the next peeks in */

@@ -1,7 +1,7 @@
 /* A working desk on warm paper. Green is only for the main button. What is switched on is dark ink, amber waits for a person, red stops.
    One family in every script, three sizes (14, 16, 24) and two weights (400, 600). The colour and the painted lettering belong to the stall. */
 @property --strip-1 { syntax:"<color>"; inherits:true; initial-value:#16263a; } @property --strip-2 { syntax:"<color>"; inherits:true; initial-value:#5a3a66; } @property --strip-3 { syntax:"<color>"; inherits:true; initial-value:#d9607a; }
-.console { --ui:var(--font-text),sans-serif; --ink:#28211a; --soft:#665b4d; --page:#fbf7ef; --band:#f3ecde; --line:#e6dcc9; --edge:#8f8371; --tint:#f4e7c9; --main:#0d3b38; --main-2:#17524d; --on:#33291f; --on-2:#4a3c2d; --bar:#c17a1d; --red:#a52f27; --good:#4a3c2d; --good-bg:#efe5d0; --act:#6f4600; --act-bg:#fbe6b8; --busy:#3f4a63; --busy-bg:#e4e6ea; --bad-bg:#f8ddd7;
+.console { --ui:var(--font-text),sans-serif; --ink:#28211a; --soft:#665b4d; --page:#fbf7ef; --band:#f3ecde; --line:#e6dcc9; --edge:#8f8371; --tint:#f4e7c9; --main:#8c1f2f; --main-2:#6d1524; --on:#33291f; --on-2:#4a3c2d; --bar:#c17a1d; --red:#a52f27; --good:#4a3c2d; --good-bg:#efe5d0; --act:#6f4600; --act-bg:#fbe6b8; --busy:#3f4a63; --busy-bg:#e4e6ea; --bad-bg:#f8ddd7;
   min-height:100svh; display:grid; grid-template:auto auto 1fr / 188px minmax(0,1fr); color:var(--ink); background:var(--page); font:400 16px/1.5 var(--ui); accent-color:var(--on); }
 .console ::selection { background:#ffc774; color:#241d18; }
 .console :is(h1,h2,p,ul,ol,dl,dd,fieldset) { margin:0; padding:0; border:0; } .console :is(ul,ol) { list-style:none; } .console fieldset { min-width:0; }
@@ -9,7 +9,7 @@
 .console b, .console strong { font-weight:600; } .console small, .console .hint { font-size:14px; line-height:1.4; color:var(--soft); } .console small { display:block; }
 .console .lead { max-width:70ch; color:var(--soft); } .console .num { font-variant-numeric:tabular-nums; }
 .console :lang(te) { line-height:1.55; }
-.console a { color:var(--on-2); text-underline-offset:3px; }
+.console a { color:#8c1f2f; text-underline-offset:3px; }
 .console :focus-visible { outline:2px solid var(--on-2); outline-offset:2px; border-radius:4px; }
 .console .unseen { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .console .skip { position:absolute; left:-999px; } .console .skip:focus { left:8px; top:8px; z-index:9; padding:12px; background:#fff; }

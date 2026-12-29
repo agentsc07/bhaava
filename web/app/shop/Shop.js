@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { describe } from "../../lib/plain";
 import { Goods } from "../scene/Goods";
+import Stall from "../scene/Stall";
 import { Icon } from "./parts";
 import { PLAIN } from "./plainwords";
 import { Add, Bring, Hours, Languages, Limit, Neighbours, Offers, Sell } from "./Screens";
@@ -144,6 +145,12 @@ export default function Shop({ secret, first, sample = false }) {
       <div className="act">{last.state === "done" && last.kind !== "product" && <button disabled={busy} onClick={undo}><Icon id="undo" />{t.undo}</button>}{making?.failed > 0 && left < 1 && <button disabled={busy} onClick={() => api("/make", { retry: true }).then(() => poll.current?.()).catch(setWrong)}>{t.retry}</button>}</div>
     </div>
   );
+  // The shop itself stands on its own page. Its board shows what changed last, so a shopkeeper sees the change where a customer will.
+  const offer = board?.offers.find((o) => o.mine) ?? null, shown = board && (board.items.find((x) => offer && x.icon === offer.icon && x.here) ?? board.items.find((x) => x.here)), cut = offer && shown && offer.icon === shown.icon ? /\d+/.exec(offer.text.slice(offer.text.indexOf(",")))?.[0] : null;
+  const Window = first.face && (
+    <aside className="window" aria-hidden="true"><Stall shape="card" scene={board && !shown ? "closed" : cut ? "cheerful" : "opening"} time="noon" look={first.face.look} keeper={first.face.keeper} street={first.face.street} lang={lang} signText={first.name[lang] ?? first.name.en}
+      product={shown ? { icon: shown.icon, name: shown.name[lang] ?? shown.name.en, price: cut ? Number(cut) : shown.price, ...(cut && { was: shown.price }), lines: [first.name[lang] ?? first.name.en] } : null} /></aside>
+  );
   const parts = { sample, t, lang, board, busy, change, api, go, setWrong }, Part = { sell: Sell, offers: Offers, hours: Hours, neighbours: Neighbours, limit: Limit, languages: Languages, bring: Bring, add: Add }[screen];
   const title = screen === "today" ? null : screen === "voice" ? null : screen === "add" ? t.add_.title : t[screen].title;
 
@@ -153,6 +160,7 @@ export default function Shop({ secret, first, sample = false }) {
         <p className="sign">{first.name[lang] ?? first.name.en}</p>
         <div className="langs" role="group" aria-label={t.page}>{Object.entries(LANGUAGES).map(([id, name]) => <button key={id} lang={id} aria-pressed={id === lang} onClick={() => setLang(id)}>{name}</button>)}</div>
       </header>
+      {Window}
       {screen !== "today" && <button className="back home" onClick={() => go("today")}><Icon id="back" />{t.back}</button>}
 
       {screen === "voice" ? <Voice secret={secret} first={me.current} keep={(s) => { me.current = s; }} lang={lang} /> : (

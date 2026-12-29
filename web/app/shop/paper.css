@@ -1,0 +1,52 @@
+/* The shop page in the brand's own colours: warm paper, maroon paint, white cards. It comes after shop.css and only changes colour and the place of things. */
+html:has(.keeper) { background:var(--grain),#fff3dc; } html:has(.keeper) .stall { color-scheme:light; }
+.keeper { --cream:#2a1420; --lamp:#8c1f2f; --ink:#fff8ea; --soft:#6b4a4a; --raised:#fffaf0; --line:#e3cda4; color-scheme:light; max-width:560px; }
+.keeper ::selection { background:#f4b63f; color:#2a1420; }
+.keeper button { box-shadow:inset 0 0 0 2px var(--line); } .keeper button:hover:not(:disabled) { background:#fde9c3; } .keeper button:disabled, .keeper .main:disabled { color:#8d7468; background:#f3e3c2; }
+.keeper .main { box-shadow:none; } .keeper .main:hover:not(:disabled) { background:#6d1524; } .keeper .main:focus-visible { outline-color:#f4b63f; }
+.keeper h1 { font:600 34px/1.15 var(--font-text),var(--font-telugu-text),sans-serif; letter-spacing:-.02em; } .keeper .calm { font-size:30px; } .keeper:is([lang=hi],[lang=te]) h1 { letter-spacing:0; font-size:28px; line-height:1.35; }
+.keeper .quiet, .keeper .back, .keeper .hearing { box-shadow:none; } .keeper .hearing { box-shadow:inset 0 0 0 2px var(--lamp); }
+
+/* The name is on the stall's own board, so the header only carries the brand's line and the languages. */
+.keeper header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:calc(12px + env(safe-area-inset-top)) 0 12px; }
+.keeper .sign { padding:0; border:0; background:none; color:var(--lamp); font-size:26px; line-height:1.3; text-align:left; } .keeper .langs { padding:0; gap:2px; } .keeper .langs button { flex:none; padding:4px 11px; box-shadow:none; } .keeper .langs button:hover { background:#fde9c3; } .keeper .langs button[aria-pressed=true] { background:#2a1420; color:#fff3dc; }
+.keeper .window { position:relative; overflow:hidden; aspect-ratio:16/11; border-radius:26px; background:#b9e0ec; } .keeper .window .stall { position:absolute; inset:0; }
+
+.keeper .menu button { background:#fffaf0; } .keeper .menu .icon { color:#0f4a42; } .keeper .menu button:hover:not(:disabled) { background:#fde9c3; }
+.keeper .taps button { background:#fffaf0; border-radius:20px 20px 20px 6px; }
+.keeper .change, .keeper .have { background:#f4b63f; color:#2a1420; } .keeper .change .act button, .keeper .have button { background:#fff3dc; box-shadow:none; } .keeper .have .icon { color:#0f4a42; }
+.keeper .orders li { color:#2a1420; background:#fff; box-shadow:0 0 0 2px var(--line); } .keeper .orders button { box-shadow:none; }
+.keeper .wish { color:#2a1420; } .keeper .wish button { color:#2a1420; box-shadow:none; } .keeper .wish .main { background:#2a1420; color:#fff3dc; }
+.keeper .bar { background:#ecd9b3; } .keeper .bars i { background:linear-gradient(to right,var(--lamp) calc(var(--full) * 100%),#ecd9b3 0); } .keeper .switch i { background:#cdb792; } .keeper .switch i::after { background:#fff; } .keeper .switch[aria-checked=true] i { background:#0f4a42; } .keeper .switch[aria-checked=true] i::after { background:#fff; }
+.keeper .switch.small { box-shadow:none; }
+.keeper input:not([type=checkbox]) { background:#fff; } .keeper input::placeholder { color:#8d7468; }
+.keeper .drop { color:#a32c23; box-shadow:inset 0 0 0 2px #a32c23; } .keeper .drop:hover:not(:disabled) { background:#fde0d5; }
+.keeper dialog { color:#2a1420; background:#fff3dc; } .keeper dialog button { color:#2a1420; background:#fffaf0; } .keeper dialog .main { color:#fff8ea; background:#8c1f2f; }
+.keeper .ask { max-width:560px; background:linear-gradient(#fff3dc00,#fff3dc 26px); } .keeper .ask button { min-height:68px; font-size:22px; } .keeper .ask > a { color:var(--lamp); }
+
+@media (max-width:520px) { .keeper .sign { font-size:21px; white-space:nowrap; } .keeper .langs button { padding:4px 8px; font-size:15px; } }
+
+/* The conversation: bottle green, like the other door. */
+.keeper dialog.tell { --cream:#fff3dc; --lamp:#f4b63f; --ink:#2a1420; --soft:#c9dcd2; --raised:#1d6257; --line:#2f7468; max-width:560px; color:var(--cream); background:#0f4a42; } .keeper .tell button { color:var(--cream); background:var(--raised); box-shadow:none; } .keeper .tell button:hover:not(:disabled) { background:#28766a; } .keeper .tell .main { color:#2a1420; background:#f4b63f; } .keeper .tell .main:hover:not(:disabled) { background:#ffcb63; } .keeper .tell :is(.shut,.quiet) { background:none; } .keeper .tell .change { background:#1d6257; color:var(--cream); }
+.keeper dialog.tell input:not([type=checkbox]) { color:#2a1420; background:#fff; }
+
+/* scene.css, which draws the stall, also has names for the ad's own words and buttons. Here they mean the conversation, so they start again from nothing. */
+.keeper .tell .words { position:static; inset:auto; left:auto; top:auto; width:100%; max-width:none; margin:0; padding:0; text-align:center; justify-items:center; transform:none; text-shadow:none; font:inherit; color:inherit; } .keeper .tell .words > * { position:static; max-width:100%; }
+.keeper .tell .answers { position:static; inset:auto; width:100%; max-width:none; margin:0; padding:14px 0 0; } .keeper .tell .answers p { background:none; padding:4px 0; }
+.keeper .tell .talk { padding-top:44px; }
+
+/* On a computer the shop stands on the left and stays there; everything to do is on the right. */
+@media (min-width:980px) {
+  .keeper { max-width:1240px; padding-inline:clamp(28px,4vw,64px); display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); grid-template-rows:auto auto 1fr auto; column-gap:clamp(36px,5vw,84px); align-items:start; }
+  .keeper header { grid-column:1/-1; padding-block:18px 14px; } .keeper .sign { font-size:36px; }
+  .keeper .window { grid-area:2/1/5/2; position:sticky; top:20px; aspect-ratio:auto; height:min(calc(100svh - 124px),720px); border-radius:32px; }
+  .keeper .step { grid-column:2; padding:0 0 20px; } .keeper .back { grid-column:2; margin-top:0; } .keeper footer { grid-column:2; }
+  .keeper[data-screen]:not([data-screen=voice],[data-screen=add]) { padding-bottom:28px; }
+  .keeper .ask { position:static; grid-column:2; grid-row:2; max-width:none; margin:0; padding:0 0 26px; background:none; } .keeper .ask > a { justify-self:start; display:inline-grid; }
+  .keeper .step { grid-row:3; } .keeper .back { grid-row:2; } .keeper:has(.back) .ask { display:none; }
+  .keeper .menu > div { grid-template-columns:repeat(3,1fr); } .keeper dialog.tell { height:min(720px,92svh); margin:auto; border-radius:28px; }
+}
+
+/* A link that opens nothing: one narrow column at every size. */
+.keeper.nokey h2 { font:600 25px/1.35 var(--font-text),var(--font-telugu-text),sans-serif; }
+@media (min-width:980px) { .keeper.nokey { display:flex; max-width:560px; padding-inline:20px; } }

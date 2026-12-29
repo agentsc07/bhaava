@@ -142,11 +142,11 @@ export default function Wall({ fonts }) {
         {PEOPLE.map(({ site }, i) => {
           const p = panels[i], { how, reply, stall } = p, world = [p.beside?.scene, stall.scene].find((s) => Object.hasOwn(WORLDS, s ?? "")) ?? "opening";
           return (
-            <section key={site} className="world" style={worldVars(world, stall.time)} data-world={world} data-state={p.state} aria-label={APPS[site].name}>
+            <section key={site} data-state={p.state} aria-label={APPS[site].name}>
               <div className="phone"><div className="canvas">
                 <Under site={site} />
                 {p.ad && (
-                  <div className="stage" lang={stall.lang} data-lang={stall.lang}>
+                  <div className="stage world" style={worldVars(world, stall.time)} data-world={world} lang={stall.lang} data-lang={stall.lang}>
                     <Street from={stall} to={p.beside ? { ...stall, ...p.beside } : undefined} sliding={p.sliding} />
                     <Words line={p.line} live={p.state === "now"} style={stall.scene === "closed" ? "comfort" : MOODS[stall.scene] ? stall.scene : ""} />
                     {reply && <p className="reply" lang={reply.lang}>{reply.said}</p>}

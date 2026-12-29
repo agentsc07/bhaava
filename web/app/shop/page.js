@@ -2,14 +2,16 @@ import { shopFor, stateOf } from "../../lib/voices";
 import Shop from "./Shop";
 import { NO_KEY } from "./words";
 import Shut from "../Shut";
+import "../scene/scene.css";
 import "./shop.css";
+import "./paper.css";
 
 // The link holds the shop's secret, so it is never passed on to another site.
 export const metadata = { title: "Your shop | Bhaava", description: "One shop’s orders, offers and voice.", referrer: "no-referrer", robots: { index: false } };
 
 export default async function Page({ searchParams }) {
   const { key } = await searchParams, shop = await shopFor(key);
-  if (shop) return <Shop secret={key} first={await stateOf(shop)} />;
+  if (shop) return <Shop secret={key} first={{ ...(await stateOf(shop)), face: shop.face }} />;
   return (
     <main className="keeper nokey">
       <Shut />
