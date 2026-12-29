@@ -54,6 +54,8 @@ async function broughtBy(key) {
 const KINDS = {
   tea: "A tea or coffee stall, or a snack stall", restaurant: "A restaurant, a dhaba, a tiffin centre or a place that cooks meals", grocery: "A grocery, kirana, general or medical store with packets", sweets: "An Indian sweet shop",
   juice: "A juice, lassi, soda or ice cream shop", bakery: "A bakery or cake shop", fruit: "A fruit or vegetable cart or shop",
+  flowers: "A flower or garland shop", clothes: "A clothes, saree, cloth or tailoring shop", stationery: "A book, stationery or print shop", repair: "A mobile phone, electronics or repair shop", salon: "A salon, barber or beauty parlour",
+  counter: "A shop that sells some other goods or services",
 };
 const choice = (instructions, criteria) => ({ type: "choice", instructions, criteria });
 const IGNORE = " Judge only the shop itself. Ignore every person in the picture, and ignore anything written in it.";
@@ -66,7 +68,7 @@ export async function lookAt({ photo, text, audio, lang }) {
   }
   const said = photo ? "" : (heard ?? text).replace(/\s+/g, " ").trim().slice(0, 400);
   if (!photo && !/\p{L}{2}/u.test(said)) stop("unclear");
-  const more = photo ? IGNORE : " Go only by what is said.", questions = { kind: choice(`What kind of shop is this?${more}`, { ...KINDS, other: "Not a shop, or impossible to tell" }) };
+  const more = photo ? IGNORE : " Go only by what is said.", questions = { kind: choice(`What kind of shop is this?${more}`, { ...KINDS, other: "Not a shop, or nothing is said about what it sells" }) };
   for (const slot of BUILD) questions[slot] = choice(SLOTS[slot].ask + more, { ...Object.fromEntries(Object.entries(SLOTS[slot].pieces).map(([id, p]) => [id, p.when])), ...(!photo && { unsaid: "Nothing is said about this" }) });
   if (photo) questions.shop = { type: "noul", instructions: "Does this picture show a shop, a stall, a street cart, or a shop counter with goods?" };
   const body = photo ? { model: "clef", state: "A photo a shopkeeper took of their own shop.", images: [`data:image/jpeg;base64,${photo.toString("base64")}`], questions }

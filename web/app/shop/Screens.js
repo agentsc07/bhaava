@@ -1,3 +1,4 @@
+import { TRY_SHOP } from "./sample";
 import { useEffect, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
 import { Goods } from "../scene/Goods";
@@ -130,7 +131,7 @@ export function Add({ t, lang, topic, api, setWrong, done }) {
     try { setSent(await api("/new", { name: f.name, price: Number(f.price), facts: f.fact ? [f.fact] : [], topic, lang })); } catch (error) { setWrong(error); }
     setPhase("");
   }
-  if (sent) return <><p className="have"><Icon id="tick" />{sent.own ? t.add_.own : t.add_.asked(sent.brand)}</p><button className="main big" onClick={done}>{t.back}</button></>;
+  if (sent) return <><p className="have"><Icon id="tick" />{sent.sample ? TRY_SHOP[lang].added : sent.own ? t.add_.own : t.add_.asked(sent.brand)}</p><button className="main big" onClick={done}>{t.back}</button></>;
   return (
     <div className="adding" ref={box}>
       {!f && <><p className="scene">{t.add_.how}</p><Lamp lit={phase === "listening"} /></>}

@@ -456,6 +456,7 @@ export async function newProduct(id, sent, lang) {
   if (!brand || !/[a-z]{2}/i.test(name.en)) stop("newName");
   if (!Number.isInteger(price) || price < 1 || price > 99_999) stop("newPrice");
   for (const words of [...Object.values(name).filter(Boolean), ...facts]) if (lineProblems("fact", words.replace(/\d/g, ""), { brand: view.data.brands.find((b) => b.id === brand) }).length) stop("newWords");
+  if (visiting()) return { own: false, sample: true, brand: brandName(view.data, brand) }; // checked the same way, and kept nowhere
   const what = { do: "product", brand, name, price, facts, lang, topic: Object.hasOwn(WISHES, sent.topic ?? "") ? sent.topic : "" }, own = brand === view.shop.id;
   if (own) { const made = await makeDraft(id, what); if (made.wrong.length) stop("newWords"); }
   await batch([keep(id, what, {}, own ? "drafted" : "asked")]);

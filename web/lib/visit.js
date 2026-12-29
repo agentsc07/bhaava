@@ -9,7 +9,7 @@ import { clipsFor, snapshot } from "./recorder.js";
 import { results } from "./results.js";
 import { NOTHING_SAVED, changed, draftOf, rulesOf } from "./sample.js";
 import { AREAS, BRANDS, CAMPAIGNS, PRODUCTS, SHOPS } from "./seed.js";
-import { aloud, board, confirm, tapped, tell, today, undo, untouched } from "./spoken.js";
+import { aloud, board, confirm, hearProduct, newProduct, tapped, tell, today, undo, untouched } from "./spoken.js";
 
 // Everything a visitor may call, with no password, link or account. Whatever is not on this list is refused, and every call on it
 // runs as a visitor, so the database itself turns down anything that would change it. See asVisitor in db.js.
@@ -104,11 +104,12 @@ export const CALLS = {
   "POST shop/change": { do: shop(({ token, change, lang }) => (token ? confirm(SHOP, token, spoken(lang)) : tapped(SHOP, change, page(lang)))) },
   "POST shop/undo": { do: shop(({ lang, id }) => undo(SHOP, page(lang), id)) },
   "POST shop/tell": { costs: true, do: shop(async (sent) => tell(SHOP, { audio: await audioOf(sent.audio), text: text(sent.text, 240), lang: page(sent.lang), before: text(sent.before, 400), token: sent.token || undefined })) },
+  "POST shop/new": { costs: true, do: shop(async (sent) => (sent.name ? newProduct(SHOP, sent, page(sent.lang)) : hearProduct({ audio: await audioOf(sent.audio), text: text(sent.text, 300) }))) },
   "POST shop/say": { costs: true, do: shop(note) },
   "POST join/look": { costs: true, do: async (request) => json(await look(request)) },
   "POST join/names": { costs: true, do: async (request) => json(await names(request)) },
 };
-const SAY = { agree: 400, photo: 415, notShop: 422, unclear: 422, name: 422, silent: 422, failed: 400, sample: 403, busy: 429 };
+const SAY = { agree: 400, photo: 415, notShop: 422, unclear: 422, name: 422, silent: 422, failed: 400, newName: 422, newPrice: 422, newWords: 422, sample: 403, busy: 429 };
 export async function visit(request, path) {
   const call = CALLS[`${request.method} ${path.slice(0, 2).join("/")}`];
   if (!call || path.length !== (call.one ? 3 : path[1] === undefined ? 1 : 2)) return json({ error: NOTHING_SAVED, code: "sample" }, 403);
