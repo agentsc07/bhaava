@@ -6,7 +6,7 @@
 
 Bhaava is a new kind of advertisement. It appears in the ad break of a music app, a news site or a video feed. Instead of playing the same message to everyone, it asks how you are, listens, and changes to suit your answer. It works in English, Hindi, Telugu, Tamil, Kannada and Bengali.
 
-**[Try the live demo](https://askbhaava.vercel.app)** · Film: coming today · [Features](#features) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself)
+**[Try the live demo](https://askbhaava.vercel.app)** · **[Watch the film](https://youtu.be/11zVxFVn1gc)** · [Features](#features) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself)
 
 <img src="docs/ad.gif" width="270" alt="A stall asks how the evening is going. After good news in Telugu, the sign turns to గులాబ్ మిఠాయి ఘర్, the street goes bright pink, and the price board shows a box of kaju katli at 230 rupees, down from 260."> &nbsp; <img src="docs/ad.png" width="270" alt="The same ad after a tired reply in English: a grocery stall at night, Lakshmi Stores, offering dal makhani for 89 rupees.">
 
