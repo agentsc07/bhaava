@@ -1,3 +1,4 @@
 * { box-sizing:border-box; } body { margin:0; background:#17151c; }
+::selection { background:#ffc774; color:#17151c; }
 /* Every page names the Telugu fonts after the main ones. Tamil stands behind them, so those pages show Tamil too. */
 html { --font-telugu:var(--font-telugu-face),var(--font-tamil); --font-telugu-text:var(--font-telugu-text-face),var(--font-tamil-text); }

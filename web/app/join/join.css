@@ -22,7 +22,7 @@ html:has(.join), body:has(> .join) { background:#0d3b38; }
 .join .where { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; min-height:52px; gap:8px; }
 .join .back { min-height:48px; margin-left:-8px; padding:4px 10px 4px 2px; gap:2px; font-size:16px; background:none; }
 .join .langs { display:flex; flex-wrap:wrap; gap:2px; margin-right:-8px; } .join .langs button { min-height:48px; min-width:48px; padding:4px 9px; font-size:15px; font-weight:400; background:none; } .join .langs button:hover { background:#125049; } .join .langs button[aria-pressed=true] { background:var(--raised); font-weight:600; }
-.join .langs [lang=te] { font-family:var(--font-telugu-text),sans-serif; }
+.join .langs [lang=te] { padding-top:8px; font-family:var(--font-telugu-text),sans-serif; }
 .join .along { display:grid; gap:4px; padding-bottom:10px; font-size:15px; line-height:1.4; color:var(--soft); } .join .bars { display:flex; gap:4px; } .join .bars i { flex:1; height:5px; border-radius:3px; background:#2c5a55; transition:background-color .4s; } .join .bars i[data-full=true] { background:var(--lamp); }
 .join .board-name { margin:0 calc(var(--edge) * -1); text-align:center; } .join .board-name p:first-child { padding:7px 16px 4px; font:400 23px/1.4 var(--font-display),var(--font-telugu),serif; color:#7c1d17; background:#e2a53c; overflow-wrap:anywhere; } .join .board-name p + p { padding:2px 16px 3px; font-size:15px; font-weight:600; color:#fff1d8; background:#a32c23; }
 

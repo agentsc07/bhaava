@@ -1,4 +1,5 @@
 "use client";
+import { UI_FONTS } from "./fonts";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -61,7 +62,7 @@ export default function Desk({ children }) {
   const pick = (id) => { choose(id); try { localStorage.setItem("andaaz-brand", id); } catch { /* private window */ } };
   const added = async (id) => { await load(); pick(id); setAdding(false); router.push("/console"); };
   return (
-    <div className="console" data-paused={data?.paused || undefined}>
+    <div className={`console ${UI_FONTS}`} data-paused={data?.paused || undefined}>
       <a className="skip" href="#work">Skip to the page</a>
       <header className="bar">
         <p className="mark">Bhaava <span>console</span></p>

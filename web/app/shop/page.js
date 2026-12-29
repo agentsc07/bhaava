@@ -1,6 +1,7 @@
 import { shopFor, stateOf } from "../../lib/voices";
 import Shop from "./Shop";
 import { NO_KEY } from "./words";
+import Shut from "../Shut";
 import "./shop.css";
 
 // The link holds the shop's secret, so it is never passed on to another site.
@@ -11,8 +12,10 @@ export default async function Page({ searchParams }) {
   if (shop) return <Shop secret={key} first={await stateOf(shop)} />;
   return (
     <main className="keeper nokey">
+      <Shut />
       <h1 className="unseen">{NO_KEY.en[0]}</h1>
       {Object.entries(NO_KEY).map(([lang, [title, text]]) => <section key={lang} lang={lang}><h2>{title}</h2><p>{text}</p></section>)}
+      <a className="home" href="/">Home</a>
     </main>
   );
 }

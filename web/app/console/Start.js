@@ -10,10 +10,14 @@ import { Icon, Pick, Stage, Wrong, useDoing, useShow, useVoice } from "./parts";
 import { GOALS, LOOK_NAMES, MOODS, OWN_NAMES } from "./patterns";
 import { campaignState } from "./state";
 
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// One stall shows whatever is picked beside it, in the same place it stands on the next page.
 export default function Start() {
   const { data, brand, act } = useDesk(), router = useRouter(), voice = useVoice(), { busy, wrong, run } = useDoing();
-  const [mood, setMood] = useState("cheerful"), [lang, setLang] = useState("en"), [look, setLook] = useState(null);
-  const begin = async (goal) => {
+  const [mood, setMood] = useState("cheerful"), [lang, setLang] = useState("en"), [look, setLook] = useState(null), [goal, setGoal] = useState(GOALS[0].id);
+  const g = GOALS.find((x) => x.id === goal), change = (set) => (value) => { voice.halt(); set(value); };
+  const begin = async () => {
     voice.halt();
     const made = await run(goal, () => act("start", { goal }));
     if (made?.id) router.push(`/console/create?id=${made.id}`);
@@ -21,20 +25,29 @@ export default function Start() {
   const mine = data.campaigns.filter((c) => c.brand === brand.id).sort((a, b) => a.launched - b.launched || b.starts.localeCompare(a.starts));
   return (
     <div className="start">
-      <div className="ask"><h1>What do you want?</h1>
-        <div className="switches"><Pick label="Mood" options={Object.entries(MOODS)} value={mood} onChange={(m) => { voice.halt(); setMood(m); }} /><Pick label="Language" options={Object.entries(OWN_NAMES)} value={lang} onChange={(l) => { voice.halt(); setLang(l); }} /></div></div>
+      <h1>What do you want?</h1>
       <Wrong list={[...wrong, voice.trouble].filter(Boolean)} />
-      <ul className="goals">{GOALS.map((g, n) => <Goal key={g.id} {...{ g, n, mood, lang, look, voice, busy }} onPick={() => begin(g.id)} />)}</ul>
+      <div className="floor">
+        <div className="front">
+          <Shown key={goal} {...{ g, mood, lang, look, voice }} />
+          <div className="switches"><Pick label="Mood" options={Object.entries(MOODS)} value={mood} onChange={change(setMood)} /><Pick label="Language" options={Object.entries(OWN_NAMES)} value={lang} onChange={change(setLang)} /></div>
+        </div>
+        <div className="side">
+          <fieldset className="goals"><legend className="unseen">What do you want?</legend>{GOALS.map((x) => (
+            <label key={x.id} className="goal"><input type="radio" name="goal" checked={goal === x.id} onChange={() => change(setGoal)(x.id)} /><span className="name"><b>{x.name}</b><small>{x.about}</small></span></label>))}</fieldset>
+          <section className="looks"><div className="row spread"><h2>Every kind of shop</h2>{look && <button className="quiet" onClick={() => setLook(null)}>Back to their own look</button>}</div>
+            <ul>{Object.keys(PRESETS).map((id) => <Look key={id} id={id} mood={mood} lang={lang} on={look === id} onPick={() => { setLook(look === id ? null : id); if (innerWidth < 901) scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); }} />)}</ul></section>
+          <div className="onward"><button className="go" onClick={begin} disabled={Boolean(busy)}>{busy ? "Setting it up" : "Continue"}<Icon id="next" /></button></div>
+        </div>
+      </div>
       {mine.length > 0 && <section className="yours"><h2>Your campaigns</h2><ul>{mine.map((c) => <Row key={c.id} c={c} />)}</ul></section>}
-      <section className="looks"><div className="row spread"><h2>Every kind of shop</h2>{look && <button className="quiet" onClick={() => setLook(null)}>Back to their own look</button>}</div>
-        <ul>{Object.keys(PRESETS).map((id) => <Look key={id} id={id} mood={mood} lang={lang} on={look === id} onPick={() => { setLook(look === id ? null : id); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />)}</ul></section>
     </div>
   );
 }
-function Goal({ g, n, mood, lang, look, voice, busy, onPick }) {
+function Shown({ g, mood, lang, look, voice }) {
   const { data } = useDesk(), inside = useRef(null), shop = data.shops.find((s) => s.id === g.show.shop) ?? data.shops[0], playing = voice.now?.name === g.id;
   // On a hard day a shop is only ever kind, and offers its usual thing.
-  const product = data.products.find((p) => p.id === (mood === "comfort" ? shop.regular : g.show.product)) ?? data.products[0], doing = useShow(inside, n, !playing);
+  const product = data.products.find((p) => p.id === (mood === "comfort" ? shop.regular : g.show.product)) ?? data.products[0], doing = useShow(inside, 2, !playing);
   const price = Math.ceil(product.price * (1 - g.offer.percent / 100)), off = `₹${product.price - price}`, deal = mood !== "comfort";
   const board = { icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang]] };
   const hear = () => {
@@ -43,14 +56,12 @@ function Goal({ g, n, mood, lang, look, voice, busy, onPick }) {
     voice.say(g.id, [...(soft ? [soft] : []), async () => (await ask("/hear", { product: product.id, shop: shop.id, lang, mood })).id], inside);
   };
   return (
-    <li className="goal" data-busy={busy === g.id || undefined}>
-      <button className="choose" onClick={onPick} disabled={Boolean(busy)} aria-label={g.name}>
-        <Stage inside={inside} shop={shop} look={look ?? g.show.look} lang={lang} mood={mood} goal={g.id} doing={playing ? "" : doing}
-          product={playing ? board : doing !== "offering" ? null : deal ? { ...board, price, was: product.price, reason: KINDS[g.offer.kind].say[lang].replace("{off}", off) } : board} />
-        <span className="name"><b>{g.name}</b><span>{busy === g.id ? "Setting it up" : g.about}</span><Icon id="next" /></span>
-      </button>
-      <button className="hearit" onClick={hear} aria-label={`${playing ? "Stop" : "Hear"}: ${g.name}`}><Icon id={playing ? "stop" : "play"} />{playing ? (voice.now.step < 0 ? "One moment" : "Stop") : "Hear it"}</button>
-    </li>
+    <>
+      <Stage inside={inside} shop={shop} look={look ?? g.show.look} lang={lang} mood={mood} goal={g.id} doing={playing ? "" : doing}
+        product={playing ? board : doing !== "offering" ? null : deal ? { ...board, price, was: product.price, reason: KINDS[g.offer.kind].say[lang].replace("{off}", off) } : board} />
+      <div className="play"><button className="hearit" onClick={hear} aria-label={`${playing ? "Stop" : "Hear"}: ${g.name}`}><Icon id={playing ? "stop" : "play"} />{playing ? (voice.now.step < 0 ? "One moment" : "Stop") : "Hear it"}</button>
+        <p className="caption" lang={lang}>{product.name[lang]}, {shop.name[lang]}</p></div>
+    </>
   );
 }
 function Look({ id, mood, lang, on, onPick }) {

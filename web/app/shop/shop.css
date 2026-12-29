@@ -23,7 +23,7 @@ html:has(.keeper), body:has(> .keeper) { background:#0d3b38; }
 .keeper header { margin:0 -20px; padding-top:env(safe-area-inset-top); }
 .keeper .sign { padding:12px 20px 10px; text-align:center; font:400 29px/1.4 var(--font-display),var(--font-telugu),serif; color:#7c1d17; background:#e2a53c; border-bottom:5px solid #b5382f; }
 .keeper .langs { display:flex; gap:4px; padding:8px 16px 0; } .keeper .langs button { flex:1; min-height:44px; padding:4px 8px; font-size:16px; font-weight:400; background:none; } .keeper .langs button:hover { background:#125049; } .keeper .langs button[aria-pressed=true] { background:var(--raised); font-weight:600; }
-.keeper .langs [lang=te] { font-family:var(--font-telugu-text),sans-serif; }
+.keeper .langs [lang=te] { padding-top:10px; font-family:var(--font-telugu-text),sans-serif; }
 
 .keeper .where { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-height:44px; margin-top:10px; font-size:15px; line-height:1.4; color:var(--soft); }
 .keeper .where span { display:none; } .keeper .where p { flex:1; } .keeper .where button + p { text-align:right; }
@@ -73,7 +73,7 @@ html:has(.keeper), body:has(> .keeper) { background:#0d3b38; }
 .keeper dialog { width:min(440px,calc(100vw - 32px)); max-height:calc(100svh - 32px); padding:24px 20px 20px; border:0; border-radius:16px; color:var(--ink); background:var(--cream); color-scheme:light; } .keeper dialog::backdrop { background:#061c1bd9; }
 .keeper dialog h2 { font:400 26px/1.4 var(--font-display),var(--font-telugu),serif; } .keeper dialog p { margin:8px 0 20px; } .keeper dialog button { background:#e9d5ae; color:var(--ink); } .keeper dialog button:hover:not(:disabled) { background:#dfc793; } .keeper dialog button:focus-visible { outline-color:#125049; } .keeper dialog .danger { background:#a32c23; color:#fff; } .keeper dialog .danger:hover:not(:disabled) { background:#84201a; } .keeper dialog button:disabled { color:#5d5342; } .keeper dialog .danger:disabled { color:#ffe0d2; }
 
-.keeper.nokey { justify-content:center; gap:28px; padding-block:32px; } .keeper.nokey h2 { font:400 26px/1.4 var(--font-display),var(--font-telugu),serif; } .keeper.nokey p { margin-top:4px; }
+.keeper.nokey { justify-content:center; gap:28px; padding-block:32px; } .keeper.nokey h2 { font:400 26px/1.4 var(--font-display),var(--font-telugu),serif; } .keeper.nokey p { margin-top:4px; } .keeper.nokey .home { color:var(--lamp); margin:0; }
 
 @media (max-width:359px) { .keeper { font-size:17px; } .keeper h1 { font-size:28px; } .keeper .scene { font-size:19px; } .keeper .lamp { height:104px; } .keeper .step { padding-top:16px; } .keeper .moods li > div { gap:8px; } .keeper .moods button { padding:8px; font-size:16px; gap:6px; } }
 @media (max-height:640px) { .keeper .sign { padding:6px 20px 4px; font-size:25px; } .keeper .where { margin-top:4px; } .keeper .step { gap:10px; } .keeper .mic { gap:10px; } .keeper .lamp { height:80px; } .keeper .scene { font-size:18px; } }

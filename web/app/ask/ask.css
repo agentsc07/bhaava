@@ -7,14 +7,16 @@
 .start span { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); padding:12px 20px; border-radius:99px; background:#17151cd9; font-size:17px; white-space:nowrap; }
 .ask .answers { bottom:max(10px,env(safe-area-inset-bottom)); }
 .ask .links { flex:1 1 100%; display:flex; align-items:center; justify-content:flex-end; gap:6px 18px; flex-wrap:wrap; min-height:46px; padding:0 14px; column-gap:14px; border-radius:12px; background:#17151cd9; color:var(--cream); font-size:15px; }
-.ask .links span { flex:1; font-weight:600; color:var(--lamp); } .ask .links button { flex:none; min-height:46px; padding:4px 0; background:none; color:var(--cream); font-size:15px; font-weight:500; text-decoration:underline; text-underline-offset:3px; } .ask .links button:hover { background:none; color:#fff; }
+/* With nothing to report, the bar is only as wide as its links */
+.ask .links:has(> span:empty) { flex:0 1 auto; margin-left:auto; } .ask .links span:empty { flex:0 0 0; margin-right:-14px; }
+.ask .links span:not(:empty) { flex:1; font-weight:600; color:var(--lamp); } .ask .links button { flex:none; min-height:46px; padding:4px 0; background:none; color:var(--cream); font-size:15px; font-weight:500; text-decoration:underline; text-underline-offset:3px; } .ask .links button:hover { background:none; color:#fff; }
 .yesno { flex:1 1 100%; display:flex; gap:8px; } .yesno button:first-child { background:var(--lamp); }
 .choices { flex:1 1 100%; display:grid; gap:8px; }
 .ask .place { display:flex; gap:8px; } .ask .place select { flex:1 1 60%; min-width:0; min-height:52px; padding:0 14px; border:0; border-radius:12px; background:var(--cream); color:var(--ink); font:inherit; font-size:16px; } .ask .answers .place button { flex:0 1 40%; font-size:15px; }
 .ask .tongues { display:flex; gap:4px; padding:4px; border-radius:14px; background:#17151c; } .ask .answers .tongues button { flex:1; min-height:44px; padding:0 4px; border-radius:10px; background:none; color:var(--cream); font-size:15px; } .ask .answers .tongues button[aria-pressed=true] { background:var(--cream); color:var(--ink); }
 .ask .small { margin:0; padding:8px 12px; border-radius:10px; background:#17151c; color:var(--cream); font-size:14px; line-height:1.4; }
 .ask button:disabled { opacity:.6; cursor:default; } .ask select:focus-visible { outline:3px solid #fff; outline-offset:3px; }
-.stage[data-lang=ta] .say { --script:.8; letter-spacing:0; line-height:1.5; }
+.stage[data-lang=ta] .say { --script:.88; letter-spacing:0; line-height:1.5; }
 
 /* Smaller shapes keep one layout however wide they are */
 .ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) :is(.words,.answers) { width:auto; max-width:none; transform:none; }
@@ -28,7 +30,9 @@
 .pulse { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 55%,#4a2a24,#17151c 62%); } .pulse i { grid-area:1/1; width:120px; height:120px; border-radius:50%; background:var(--lamp); opacity:calc(.9 * var(--level) + .7 * var(--heard,0) + .25); transform:scale(calc(.5 + .6 * var(--level) + .5 * var(--heard,0))); transition:transform .12s linear,opacity .12s linear; } .pulse i+i { opacity:.16; transform:scale(calc(.9 + 1 * var(--level) + .9 * var(--heard,0))); } .pulse i+i+i { opacity:.08; transform:scale(calc(1.300 + 1.500 * var(--level) + 1.300 * var(--heard,0))); }
 
 .ask[data-shape=sound] .words { inset:0 0 auto; padding:14px 64px 0 18px; } .ask[data-shape=sound] .say { max-width:none; font-size:18px; line-height:1.35; } .ask[data-shape=sound] .answers { inset:auto 10px 8px; } .ask[data-shape=sound] .start span { display:none; } .ask[data-shape=sound] .links { background:none; min-height:40px; }
-@media (min-aspect-ratio:1/1) { .ask[data-shape=full] .links { justify-content:flex-start; } .ask[data-shape=full] .links span:empty { display:none; } }
+@media (min-aspect-ratio:1/1) { .ask[data-shape=full] .links { justify-content:flex-start; } .ask[data-shape=full] .links:has(> span:empty) { margin-left:0; } }
 .ask:is([lang=te],[lang=ta]) .links button { font-size:14px; }
 /* Rain on the stall means rain at the shop. A tired or sad evening stays dry when the weather there is. */
 .ask[data-dry] .stall:is([data-scene=gentle],[data-scene=comfort]):not([data-turn=rain],[data-turn=look],[data-turn=flip]) .rain { visibility:hidden; }
+/* Vowel signs above and below the line need the room in every shape, not only the full one. */
+.ask:is([data-shape=card],[data-shape=sound])[data-lang=hi] .say { line-height:1.36; } .ask:is([data-shape=card],[data-shape=sound]):is([data-lang=te],[data-lang=ta]) .say { line-height:1.5; }

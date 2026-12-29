@@ -1,0 +1,7 @@
+.shut { position:relative; flex:none; width:min(100%,300px); height:clamp(180px,30svh,280px); overflow:hidden; border-radius:16px; }
+.nokey .home { display:inline-flex; align-self:flex-start; align-items:center; min-height:44px; color:#ffc774; text-underline-offset:5px; }
+.lost { min-height:100svh; display:grid; place-content:center; justify-items:center; gap:20px; padding:24px; text-align:center; color:#fff1d8; background:#0d3b38; font:400 18px/1.5 var(--font-text),sans-serif; }
+.lost .shut { width:min(84vw,340px); height:min(44svh,340px); }
+.lost h1 { margin:0; font:400 34px/1.2 var(--font-display),serif; text-wrap:balance; }
+.lost a { display:grid; place-items:center; min-height:52px; padding:0 28px; border-radius:12px; background:#ffc774; color:#17151c; font-weight:600; text-decoration:none; } .lost a:hover { background:#ffd99c; } .lost a:focus-visible, .nokey .home:focus-visible { outline:3px solid #fff1d8; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { .shut * { animation:none !important; transition:none !important; } }
