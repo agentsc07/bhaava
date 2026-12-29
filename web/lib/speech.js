@@ -1,8 +1,9 @@
 import { one } from "./db.js";
+import { trim } from "./trim.js";
 import { PRICE } from "./words.js";
 
 const API = "https://api.sarvam.ai";
-export const CODES = { en: "en-IN", hi: "hi-IN", te: "te-IN" };
+export const CODES = { en: "en-IN", hi: "hi-IN", te: "te-IN", ta: "ta-IN" };
 export const HOST = "roopa_hi_narration";
 // Chosen by ear for the Chai Adda ad and shared by every shop.
 const DELIVERY = {
@@ -18,9 +19,22 @@ export async function sarvam(path, init, signal) {
 }
 const json = (body) => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-function speech({ text, lang, mood, sigh, voice }) {
-  const { tag = "", ...settings } = DELIVERY[sigh ? "sigh" : mood];
-  return json({ text: tag + plain(text), language_code: CODES[lang], model: process.env.SARVAM_TTS_MODEL, speaker: voice, output_audio_codec: "mp3", ...settings });
+// How loudly and how fast the viewer spoke may only nudge the volume and the pace of the answer.
+const ENERGY = { soft: { loudness: 0.8, pace: 0.96 }, quick: { loudness: 1, pace: 1.1 } };
+function speech({ text, lang, mood, sigh, voice, energy, settings: own }, model = process.env.SARVAM_TTS_MODEL) {
+  const { tag = "", ...settings } = { ...DELIVERY[sigh ? "sigh" : mood], ...own }, by = ENERGY[energy];
+  if (by) { settings.loudness = (settings.loudness ?? 1) * by.loudness; settings.pace *= by.pace; }
+  return json({ text: tag + plain(text), language_code: CODES[lang], model, speaker: voice, output_audio_codec: "mp3", ...settings });
+}
+// If the usual voice model is not available, a second one named in the settings may take over.
+async function say(path, line, signal) {
+  try { return await sarvam(path, speech(line), signal); }
+  catch (error) {
+    const spare = process.env.SARVAM_TTS_FALLBACK_MODEL;
+    if (!spare || ![400, 401, 403, 404, 410, 422].includes(error.status)) throw error;
+    const { tag, ...plainer } = DELIVERY[line.mood] ?? {}; // tags belong to the usual model
+    return sarvam(path, json({ text: plain(line.text), language_code: CODES[line.lang], model: spare, ...(process.env.SARVAM_TTS_FALLBACK_VOICE && { speaker: process.env.SARVAM_TTS_FALLBACK_VOICE }), output_audio_codec: "mp3", pace: plainer.pace ?? 1 }), signal);
+  }
 }
 function cloned({ text, lang, voiceId }) {
   const body = new FormData();
@@ -28,11 +42,11 @@ function cloned({ text, lang, voiceId }) {
   return { method: "POST", body };
 }
 export async function speak(line, signal = AbortSignal.timeout(20_000)) {
-  if (line.voiceId) return Buffer.from((await (await sarvam("/voices/clone", cloned(line), signal)).json()).audio_b64, "base64");
-  return Buffer.from((await (await sarvam("/text-to-speech", speech(line), signal)).json()).audios[0], "base64");
+  if (line.voiceId) return trim(Buffer.from((await (await sarvam("/voices/clone", cloned(line), signal)).json()).audio_b64, "base64"));
+  return trim(Buffer.from((await (await say("/text-to-speech", line, signal)).json()).audios[0], "base64"));
 }
 // The body of a streaming reply, for a live line that must start at once.
-export const stream = (line, signal) => (line.voiceId ? sarvam("/voices/clone/stream", cloned(line), signal) : sarvam("/text-to-speech/stream", speech(line), signal));
+export const stream = (line, signal) => (line.voiceId ? sarvam("/voices/clone/stream", cloned(line), signal) : say("/text-to-speech/stream", line, signal));
 
 export async function hear(audio, lang, type = "audio/mpeg", signal = AbortSignal.timeout(20_000)) {
   const form = new FormData();
@@ -46,7 +60,7 @@ export const seconds = (bytes) => (bytes * 8) / 128_000; // our clips are 128 kb
 const ONES = " one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "  twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 const inWords = (n) => (n < 20 ? ONES[n] : n < 100 ? `${TENS[Math.floor(n / 10)]} ${ONES[n % 10]}` : `${ONES[Math.floor(n / 100)]} hundred ${n % 100 ? inWords(n % 100) : ""}`).trim();
-export const flat = (text) => ` ${text.normalize("NFC").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[\u093c\u200c\u200d]/g, "").toLowerCase().replace(/(\d),(?=\d)/g, "$1").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `;
+export const flat = (text) => ` ${text.normalize("NFC").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[௦-௯]/g, (d) => d.charCodeAt(0) - 0xbe6).replace(/[\u093c\u200c\u200d]/g, "").toLowerCase().replace(/(\d),(?=\d)/g, "$1").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()} `;
 
 // How much of `want` is found in `heard`, by pairs of letters: forgiving of spelling, not of missing words.
 export function likeness(want, heard) {

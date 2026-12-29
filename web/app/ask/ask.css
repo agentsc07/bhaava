@@ -1,19 +1,31 @@
-/* The ad that asks: only what the chai ad's own styles do not cover. */
-.ask .place { flex:1 1 100%; display:flex; gap:8px; }
-.ask .place select { flex:1 1 60%; min-width:0; min-height:52px; padding:0 14px; border:0; border-radius:12px; background:var(--cream); color:var(--ink); font:inherit; font-size:16px; }
-.ask .answers .place button { flex:0 1 40%; font-size:15px; }
-.ask .tongues { flex:1 1 100%; display:flex; gap:4px; padding:4px; border-radius:14px; background:#17151c; }
-.ask .answers .tongues button { flex:1; min-height:44px; padding:0 6px; border-radius:10px; background:none; color:var(--cream); font-size:15px; }
-.ask .answers .tongues button[aria-pressed=true] { background:var(--cream); color:var(--ink); }
-.ask .small { flex:1 1 100%; margin:0; padding:8px 12px; border-radius:10px; background:#17151c; color:var(--cream); font-size:14px; line-height:1.4; }
-.ask .answers button:disabled { opacity:.55; cursor:default; }
-.ask .open { flex:1 1 55%; display:grid; place-items:center; min-height:52px; border-radius:12px; background:var(--lamp); color:var(--ink); font-size:17px; font-weight:600; text-decoration:none; }
-.ask .open:hover { background:#ffd798; }
-.ask .open:focus-visible, .ask select:focus-visible { outline:3px solid #fff; outline-offset:3px; }
-.ask details.why { flex:1 1 30%; padding:0; font-size:15px; } .ask details.why[open] { flex-basis:100%; order:-1; padding:0 14px 12px; }
-.ask .why summary { display:grid; place-items:center; min-height:52px; padding:4px 10px; list-style:none; text-align:center; cursor:pointer; font-weight:600; line-height:1.25; } .ask .why summary::-webkit-details-marker { display:none; } .ask details.why[open] summary { min-height:44px; justify-items:start; padding-left:0; }
-.ask .why summary:focus-visible { outline:3px solid var(--lamp); outline-offset:3px; border-radius:12px; }
-
-/* One tap starts it. Everything else is a small link under the button */
-.links { display:flex; justify-content:space-between; gap:8px; } .ask .small p { margin:0 0 4px; } .stage .answers .links button { flex:0 1 auto; min-height:44px; padding:4px 0; background:none; color:var(--cream); font-weight:500; text-align:start; } .stage .answers .links button:hover { background:none; color:#fff; } .links u { text-underline-offset:3px; }
+/* The ad that asks. The voice leads, the stall answers, and almost nothing sits over the picture. */
+.ask .words { right:64px; }
+.ask .label button { min-height:0; padding:12px 2px; margin:-12px 0; background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:3px; } .ask .label button:hover { background:none; color:#fff; }
+.stage .out { position:absolute; z-index:3; top:max(8px,env(safe-area-inset-top)); right:10px; width:44px; min-height:44px; padding:0; display:grid; place-items:center; border-radius:50%; background:#17151c99; color:var(--cream); } .stage .out:hover { background:#17151c; }
+/* The whole stall is the start button */
+.stage .start { position:absolute; inset:0; z-index:1; width:100%; border-radius:0; background:none; color:var(--cream); } .stage .start:hover { background:none; } .stage .start:focus-visible { outline-offset:-6px; }
+.start span { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); padding:12px 20px; border-radius:99px; background:#17151cd9; font-size:17px; white-space:nowrap; }
+.ask .answers { bottom:max(10px,env(safe-area-inset-bottom)); }
+.ask .links { flex:1 1 100%; display:flex; align-items:center; justify-content:flex-end; gap:6px 18px; flex-wrap:wrap; min-height:46px; padding:0 14px; border-radius:12px; background:#17151cd9; color:var(--cream); font-size:15px; }
+.ask .links span { flex:1; font-weight:600; color:var(--lamp); } .ask .links button { flex:none; min-height:46px; padding:4px 0; background:none; color:var(--cream); font-size:15px; font-weight:500; text-decoration:underline; text-underline-offset:3px; } .ask .links button:hover { background:none; color:#fff; }
+.yesno { flex:1 1 100%; display:flex; gap:8px; } .yesno button:first-child { background:var(--lamp); }
 .choices { flex:1 1 100%; display:grid; gap:8px; }
+.ask .place { display:flex; gap:8px; } .ask .place select { flex:1 1 60%; min-width:0; min-height:52px; padding:0 14px; border:0; border-radius:12px; background:var(--cream); color:var(--ink); font:inherit; font-size:16px; } .ask .answers .place button { flex:0 1 40%; font-size:15px; }
+.ask .tongues { display:flex; gap:4px; padding:4px; border-radius:14px; background:#17151c; } .ask .answers .tongues button { flex:1; min-height:44px; padding:0 4px; border-radius:10px; background:none; color:var(--cream); font-size:15px; } .ask .answers .tongues button[aria-pressed=true] { background:var(--cream); color:var(--ink); }
+.ask .small { margin:0; padding:8px 12px; border-radius:10px; background:#17151c; color:var(--cream); font-size:14px; line-height:1.4; }
+.ask button:disabled { opacity:.6; cursor:default; } .ask select:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.stage[data-lang=ta] .say { --script:.8; letter-spacing:0; line-height:1.5; }
+
+/* Smaller shapes keep one layout however wide they are */
+.ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) :is(.words,.answers) { width:auto; max-width:none; transform:none; }
+.ask[data-shape=card] .words { inset:0 0 auto; padding:12px 60px 28px 16px; background:linear-gradient(#17151cf2 64%,#17151c00); } .ask[data-shape=card] .say { max-width:none; font-size:calc(20px * var(--size)); line-height:1.25; } .ask[data-shape=card] .label { margin-bottom:4px; }
+.ask[data-shape=card] .answers { inset:auto 10px 10px; } .ask[data-shape=card] .start span { bottom:70px; } .ask[data-shape=card] .yesno~.links,.ask[data-shape=card] .type~.links { min-height:40px; } .ask[data-shape=card] .type:has(~.yesno) { display:none; }
+/* A strip: the shopkeeper's face and one line. A tap opens it into the card */
+.ask[data-shape=strip] .words { inset:0 52px 0 calc(140vh + 12px); padding:0; display:flex; flex-direction:column; justify-content:center; } .ask[data-shape=strip] .label { margin:0; font-size:12px; line-height:1.4; } .ask[data-shape=strip] .say { font-size:clamp(14px,20vh,22px); line-height:1.25; max-width:none; margin:0; } .ask[data-shape=strip]:is([lang=hi],[lang=te],[lang=ta]) .say { font-size:clamp(12px,16vh,19px); line-height:1.35; }
+.ask[data-shape=strip] .start span { left:auto; right:60px; bottom:50%; transform:translateY(50%); font-size:14px; padding:8px 12px; background:var(--lamp); color:var(--ink); } @media (min-width:561px) { .ask[data-shape=strip] .words { right:230px; } } @media (max-width:560px) { .ask[data-shape=strip] .start span { display:none; } }
+.ask[data-shape=strip] .out { top:calc(50% - 22px); right:4px; }
+/* Sound only: no picture, just a lamp that follows the voice */
+.pulse { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(circle at 50% 55%,#4a2a24,#17151c 62%); } .pulse i { grid-area:1/1; width:120px; height:120px; border-radius:50%; background:var(--lamp); opacity:calc(.9 * var(--level) + .7 * var(--heard,0) + .25); transform:scale(calc(.5 + .6 * var(--level) + .5 * var(--heard,0))); transition:transform .12s linear,opacity .12s linear; } .pulse i+i { opacity:.16; transform:scale(calc(.9 + 1 * var(--level) + .9 * var(--heard,0))); } .pulse i+i+i { opacity:.08; transform:scale(calc(1.300 + 1.500 * var(--level) + 1.300 * var(--heard,0))); }
+
+.ask[data-shape=sound] .words { inset:0 0 auto; padding:14px 64px 0 18px; } .ask[data-shape=sound] .say { max-width:none; font-size:18px; line-height:1.35; } .ask[data-shape=sound] .answers { inset:auto 10px 8px; } .ask[data-shape=sound] .start span { display:none; } .ask[data-shape=sound] .links { background:none; min-height:40px; }
+@media (min-aspect-ratio:1/1) { .ask[data-shape=full] .links { justify-content:flex-start; } .ask[data-shape=full] .links span:empty { display:none; } }

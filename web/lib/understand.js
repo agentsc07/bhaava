@@ -3,7 +3,7 @@ export const FEELING = {
   asked: "How’s your day been?",
   instructions: "How does the person who gave this reply feel?",
   criteria: {
-    cheerful: "Happy, excited, celebrating, out with friends, or had a good day",
+    cheerful: "Happy, excited, celebrating, out with friends, has friends or guests over, or had a good day",
     straight: "Fine, okay, neutral, busy, in a hurry, or asks to just be told quickly",
     gentle: "Worn out or fed up with everyday life: tired, sleepy, exams, workload, traffic, delays, rain, heat, a headache or a long day",
     comfort: "Emotionally hurt: sad, crying, lonely, humiliated, missing home or someone, or calls the day bad or terrible; without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
@@ -14,6 +14,12 @@ export const FEELING = {
   },
   // Not sure, but it might be about a loss or a danger. The ad that asks never suggests anything on a reply like this.
   heavy: (p) => p.grief + p.danger >= 0.1,
+  // Torn only between everyday moods, with no sign of hurt: the likeliest one is fine. `named` means they clearly asked for something.
+  light(p, named) {
+    if (p.comfort + p.grief + p.danger + p.no_ads >= 0.12) return null;
+    const day = ["cheerful", "straight", "gentle"], sum = day.reduce((n, m) => n + p[m], 0);
+    return sum >= 0.8 || named ? day.sort((a, b) => p[b] - p[a])[0] : null;
+  },
   decide(p, top) {
     if (p.danger >= 0.3) return "danger";
     // Low on purpose: when grief is likely, sell nothing.
@@ -21,7 +27,7 @@ export const FEELING = {
     if (top === "unclear") return null;
     if (p[top] >= 0.7) return top;
     // Torn between tired and sad: comfort is the careful choice.
-    return p.gentle + p.comfort >= 0.65 ? "comfort" : null;
+    return p.gentle + p.comfort >= 0.65 && p.comfort >= 0.12 ? "comfort" : null;
   },
 };
 export const PERMISSION = {
@@ -40,17 +46,18 @@ export const PERMISSION = {
   },
 };
 
-// The ad that asks also lets the viewer turn one suggestion down and hear another.
+// After the offer, or after a sad reply was asked whether it wants one. By voice, so nothing has to be tapped.
 export const ANSWER = {
-  asked: "Do you want to hear about this, or shall I leave you be?",
+  asked: "Want one small suggestion?", offered: "That’s the offer. Would you like it?",
   instructions: "What does the person who gave this reply want?",
   criteria: {
-    yes: PERMISSION.criteria.yes, else: "Does not want this one but asks for something different, or names another thing instead",
-    no: "Wants nothing at all: no, not now, leave me, stop, stay quiet, leave the light on", danger: PERMISSION.criteria.danger, unclear: PERMISSION.criteria.unclear,
+    yes: "Wants it: yes, sure, okay, tell me, I’ll take it, order it, send it, sounds good", else: "Does not want this one but asks for something different, or names another thing instead",
+    question: "Asks a question about the item: is it spicy, how big is it, is there sugar in it, what is in it, how long does it take, how far is it, how much is it",
+    no: "Wants nothing: no, not now, leave me, stop, stay quiet, no thanks, bye", danger: PERMISSION.criteria.danger, unclear: "Empty, off topic, or not a clear answer",
   },
   decide(p, top) {
     if (p.danger >= 0.3) return "danger";
-    if (p.yes >= 0.75) return "yes"; // an offer needs a clear yes
-    return top === "no" || (top === "else" && p.else >= 0.5) ? top : null;
+    if (p.yes >= 0.75) return "yes"; // an order page needs a clear yes
+    return ["no", "else", "question"].includes(top) && p[top] >= 0.5 ? top : null;
   },
 };

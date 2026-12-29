@@ -6,7 +6,7 @@ import { sarvam } from "./speech.js";
 // the reader can return nothing but names, details and amounts, and a person confirms each one before it is saved.
 const FIELDS = {
   type: "object",
-  properties: { items: { type: "array", description: "Every food or drink sold on this price list, one per priced row, in order. Notes and notices are not items.", items: { type: "object", properties: {
+  properties: { items: { type: "array", description: "Every thing or service sold on this price list, one per priced row, in order. Notes and notices are not items.", items: { type: "object", properties: {
     name: { type: "string", description: "Product name exactly as printed" },
     detail: { type: "string", description: "Size, quantity or short description printed beside the name, if any" },
     price: { type: "string", description: "Price exactly as printed in that row, including both amounts if two are given" },
@@ -19,9 +19,9 @@ const short = (value, most) => String(value ?? "").replace(/[\p{Cc}\p{Cf}<>{}]/g
 
 // One clear whole price, or null so that a person has to type it.
 export function amount(printed) {
-  const numbers = String(printed ?? "").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/(\d),(?=\d)/g, "$1").match(/\d+(\.\d+)?/g) ?? [];
+  const numbers = String(printed ?? "").replace(/[०-९]/g, (d) => d.charCodeAt(0) - 0x966).replace(/[౦-౯]/g, (d) => d.charCodeAt(0) - 0xc66).replace(/[௦-௯]/g, (d) => d.charCodeAt(0) - 0xbe6).replace(/(\d),(?=\d)/g, "$1").match(/\d+(\.\d+)?/g) ?? [];
   const price = numbers.length === 1 ? Number(numbers[0]) : NaN;
-  return Number.isInteger(price) && price >= 1 && price <= 999 ? price : null;
+  return Number.isInteger(price) && price >= 1 && price <= 99_999 ? price : null;
 }
 export function tidy(found) {
   const items = [], refused = [], seen = new Set();

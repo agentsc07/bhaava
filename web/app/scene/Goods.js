@@ -1,4 +1,4 @@
-// The twelve products, drawn flat and lit from the left like the stall. Each sits in about 80 x 80 units
+// The products, drawn flat and lit from the left like the stall. Each sits in about 80 x 80 units
 // centred on 0,0 with its base at y = 36. No words or marks on any pack.
 
 const HOT = new Set(["chai-bun", "ginger-tea", "pakoda", "dal-makhani", "biryani", "khichdi", "gulab-jamun"]);
@@ -159,10 +159,64 @@ const DRAW = {
       </g>
     </>
   ),
+  // Beyond food: one general drawing for each kind of shop.
+  flowers: () => (
+    <>
+      <Shade w={30} />
+      <path d="M-26 2c-10-8-10-20-5-27 9 4 13 12 16 24zM26 2c10-8 10-20 5-27-9 4-13 12-16 24zM-7-22c-5-10 1-18 7-21 6 3 12 11 7 21z" fill="#3f7f42" />
+      {[[-16, -17, "#d13a52"], [0, -24, "#fbf3dc"], [16, -17, "#f2a62c"], [-24, -4, "#fbf3dc"], [-8, -6, "#f2a62c"], [8, -6, "#d13a52"], [24, -4, "#ee8fa6"]].map(([x, y, fill]) => <g key={x} transform={`translate(${x} ${y})`}><circle r="10" fill={fill} /><path d="M-5 1a5 5 0 1 1 7 4" stroke="#5a1f1a" strokeWidth="1.800" strokeLinecap="round" fill="none" opacity=".4" /><circle cx="-3.500" cy="-4.500" r="2.200" fill="#fff" opacity=".5" /></g>)}
+      <path d="M-31 2c12 6 50 6 62 0L12 34c-1 1.500-2 2-4 2H-8c-2 0-3-.5-4-2z" fill="#fbe6d2" /><path d="M20 5l11-3L12 34c-1 1.500-2 2-4 2H1c8-9 15-20 19-31z" fill="#e2bfa0" /><path d="M-17 19h34l-4 7h-26z" fill="#d13a52" /><path d="M0 22c-4-8-14-7-13-2 1 4 8 5 13 2zM0 22c4-8 14-7 13-2-1 4-8 5-13 2z" fill="#ee6d84" />
+    </>
+  ),
+  shirt: () => (
+    <>
+      <Shade w={36} />
+      <path d="M-33-14c0-4 2-6 6-7l15-5h24l15 5c4 1 6 3 6 7v46c0 3-1 4-4 4h-58c-3 0-4-1-4-4z" fill="#4f8fb0" /><path d="M12-26l15 5c4 1 6 3 6 7v46c0 3-1 4-4 4H15c7-18 8-42-3-62z" fill="#35708f" />
+      <path d="M-13-27l13-4 13 4-13 15z" fill="#23475c" /><path d="M-14-28c-4 4-4 9-2 14l16-3zM14-28c4 4 4 9 2 14L0-17z" fill="#8fc3dc" /><path d="M0-15v48" stroke="#23475c" strokeWidth="1.500" /><Dot at={[[0, -6], [0, 8], [0, 22]]} r={2} fill="#fff6e0" />
+      <path d="M10-3h15v12c0 3-15 3-15 0z" fill="#8fc3dc" opacity=".75" /><path d="M-27-10v36" stroke="#a9d6ea" strokeWidth="2.800" strokeLinecap="round" /><path d="M-32 28h64" stroke="#23475c" strokeWidth="1.500" opacity=".5" />
+    </>
+  ),
+  notebook: () => (
+    <>
+      <Shade w={34} />
+      <g transform="rotate(-5)"><rect x="-22" y="-35" width="52" height="68" rx="4" fill="#f7ecd2" /><rect x="-28" y="-38" width="54" height="70" rx="4" fill="#c2453b" /><path d="M-28-34c0-3 1-4 4-4h7v70h-7c-3 0-4-1-4-4z" fill="#8a2a26" /><rect x="-10" y="-25" width="28" height="20" rx="2" fill="#fff6e0" /><path d="M-5-18h18M-5-12h11" stroke="#8c7a63" strokeWidth="2" strokeLinecap="round" /><path d="M-10 24h30" stroke="#e8877a" strokeWidth="2" strokeLinecap="round" /></g>
+      <g transform="rotate(24 26 10)"><path d="M22-24h9v48h-9z" fill="#ffd061" /><path d="M28-24h3v48h-3z" fill="#d99a22" /><path d="M22 24h9l-4.500 11z" fill="#f3dcb2" /><path d="M25 31h3l-1.500 4z" fill="#2a2228" /><path d="M22-30h9v6h-9z" fill="#ee8fa6" /></g>
+    </>
+  ),
+  phone: () => (
+    <>
+      <Shade w={26} />
+      <rect x="-20" y="-41" width="42" height="77" rx="7" fill="#17151c" /><rect x="-22" y="-42" width="42" height="77" rx="7" fill="#3a3844" /><rect x="-18" y="-37" width="34" height="67" rx="3.500" fill="#2f6f8c" />
+      <path d="M-18 6c12-14 22-3 34-16v36c0 2-1.500 4-3.500 4h-27c-2 0-3.500-2-3.500-4z" fill="#f2a65a" /><path d="M-18 17c12-9 22 0 34-8v17c0 2-1.500 4-3.500 4h-27c-2 0-3.500-2-3.500-4z" fill="#d9694f" /><circle cx="5" cy="-14" r="6" fill="#fff0c4" /><path d="M-13-8l14-23" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".4" /><path d="M-5 26h9" stroke="#fff1d8" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  comb: () => (
+    <>
+      <Shade w={34} />
+      <g transform="rotate(-8)"><path d="M-36 8h54c5 0 5 11 0 11h-54c-4 0-4-11 0-11z" fill="#2f7f78" /><path d={Array.from({ length: 12 }, (_, i) => `M${-34 + i * 4.4} 18v14`).join("")} stroke="#2f7f78" strokeWidth="2.400" strokeLinecap="round" /><path d="M-34 11h48" stroke="#8fd0c4" strokeWidth="2" strokeLinecap="round" /></g>
+      <path d="M-26-37L14 4l-5 4-37-39z" fill="#dfe5e6" /><path d="M22-39L-6 5l6 3 25-41z" fill="#b9c4c8" /><circle cx="3" cy="-6" r="2.600" fill="#5f676c" />
+      <circle cx="19" cy="13" r="8" stroke="#c2453b" strokeWidth="5" fill="none" /><circle cx="-11" cy="13" r="8" stroke="#c2453b" strokeWidth="5" fill="none" /><path d="M13 9c1-2 3-3 5-3M-17 9c1-2 3-3 5-3" stroke="#f08a7c" strokeWidth="2" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  parcel: () => (
+    <>
+      <Shade w={36} />
+      <path d="M-33-14l10-13h42l14 13z" fill="#e6b87c" /><path d="M-6-27H6l3 13H-8z" fill="#f5dcae" /><path d="M-34-14h68v46c0 3-1 4-4 4h-60c-3 0-4-1-4-4z" fill="#c99355" /><path d="M22-14h12v46c0 3-1 4-4 4h-8z" fill="#a56f39" /><path d="M-8-14H9V2L4.500-1 .5 2-3.500-1-8 2z" fill="#f5dcae" />
+      <rect x="-27" y="10" width="24" height="17" rx="1.500" fill="#fff6e6" /><path d="M-23 15h15M-23 20h9" stroke="#8c7a63" strokeWidth="2" strokeLinecap="round" /><path d="M11 28v-9M16 28v-9M8 22l3-4 3 4M13 22l3-4 3 4" stroke="#6d4420" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
 };
+// Anything we have not drawn yet: a paper bag, tied and tagged.
+const Wrapped = () => (
+  <>
+    <Shade w={30} />
+    <path d="M-20-20c-6-8-9-14-8-19l9 4 9-5 10 5 10-5 9 5 8-3c0 6-3 11-8 18z" fill="#e8c892" /><path d="M-20-16c-8 14-11 28-9 46 .4 4 2 6 6 6h46c4 0 5.600-2 6-6 2-18-1-32-9-46z" fill="#d8ae74" /><path d="M20-16c8 14 11 28 9 46-.4 4-2 6-6 6H11c8-16 9-36 2-52z" fill="#b98c52" />
+    <rect x="-23" y="-22" width="46" height="7" rx="3.500" fill="#c2453b" /><path d="M-14-11c-5 10-7 19-7 30" stroke="#f0d3a0" strokeWidth="2.800" strokeLinecap="round" fill="none" /><path d="M8-17l5 13" stroke="#fff1d8" strokeWidth="1.600" /><path d="M5-3l13-4 9 6v18l-17 4-7-6z" fill="#fff6e0" /><circle cx="14" cy="0" r="2" fill="#b98c52" />
+  </>
+);
 
 export function GoodsShape({ id }) {
-  return <g className="goods-shape">{DRAW[id]?.()}</g>;
+  return <g className="goods-shape">{Object.hasOwn(DRAW, id) ? DRAW[id]() : <Wrapped />}</g>;
 }
 export function Goods({ id, size = 80 }) {
   return <svg className="goods" viewBox="-44 -44 88 88" width={size} height={size} aria-hidden="true"><GoodsShape id={id} /></svg>;

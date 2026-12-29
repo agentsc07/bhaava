@@ -1,0 +1,104 @@
+import { besides, stockOf } from "./recorder.js";
+import { candidates, clipIn, dealReady, nearest, offersIn } from "./catalogue.js";
+import { fromBulk } from "./bulk.js";
+import { priceFor } from "./rules.js";
+import { FEELING } from "./understand.js";
+import { NEEDS, REASONS, WISHES } from "./words.js";
+import { straight } from "./metres.js";
+import { spend } from "./meter.js";
+import { THINGS } from "../app/scene/things.js";
+import { TYPED, fromLetters, fromTyped } from "../app/api/language.js";
+import { call, json } from "../app/api/sarvam.js";
+
+// How one reply becomes one offer, or none. The live ad, the console's “Try a customer” and the “How it chose” panel all use this.
+export const FINAL = 8; // the most products Prism ever chooses between
+const options = (instructions, group, other) => ({ type: "choice", instructions, criteria: { ...Object.fromEntries(Object.entries(group).map(([key, v]) => [key, v.when ?? v])), none: other } });
+const REASON = options("Which of these did the person actually say?", REASONS, "None of these was said");
+const WISH = options("Does the person ask for one of these things?", WISHES, "Asks for nothing in particular, or for something not listed");
+const THING = options("Which one of these does the person clearly mention or describe?", THINGS, "None of these is clearly mentioned");
+const NEED = options("What would suit this person right now, judging only by what they said?", NEEDS, "Nothing they said points to any of these");
+const HEALTH = { type: "choice", instructions: "Does the person mention an allergy, a diet they must follow, or a health condition?", criteria: { yes: "Mentions an allergy, diabetes, a medical condition, or a food they must avoid", no: "Mentions none of these" } };
+export const suits = (products, weather) => ({
+  type: "choice",
+  instructions: `A neighbourhood shop may suggest one item to this person. Which one best suits what they said about their day? Judge only by their words, never by guessing who they are, and never by their health or religion. Never pick an item that contains something they say they are allergic to or cannot have.${weather?.rain ? " It is raining there." : weather?.hot ? " It is a hot day there." : weather?.cold ? " It is cold there." : ""}`,
+  criteria: { ...Object.fromEntries(products.map((p) => [p.id, `${p.name.en}, ${p.detail.en.toLowerCase()}. Suits: ${p.fits}`])), none: "They want one particular thing that is not on this list, such as ice cream or medicine, or say they do not want anything" },
+});
+// A product clearly fits only when one, or two alike, stand out from the rest. On vague replies the weight spreads over everything.
+// Our own tap lines already say how someone feels, so there the best fit only has to lead.
+export const best = ({ probabilities: p }, tapped) => {
+  const [first, second] = Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a]);
+  return first && p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.7) ? first : null;
+};
+// They must also have said something particular. “Good” or “busy” alone is no reason to suggest anything.
+const particular = ({ probabilities: p }) => p.none < 0.1 && Object.entries(p).filter(([key]) => key !== "none").map(([, n]) => n).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0) >= 0.8;
+export const sure = (answer, least) => (answer && answer.choice !== "none" && answer.probabilities[answer.choice] >= least ? answer.choice : null);
+
+export async function prism(state, questions, signal, job = "ad") {
+  const reply = await (await call("/v2/systemone", json({ model: "sarvam-prism", state, questions }), signal)).json();
+  spend(job, "prism", reply.usage?.prompt_tokens ?? reply.usage?.input_tokens ?? 0).catch(() => {});
+  return reply.answers;
+}
+const unique = (list) => list.filter((c, i) => list.findIndex((d) => d.product.id === c.product.id) === i).map((c) => c.product);
+const top = (answer, products, names = 3) => (answer ? Object.entries(answer.probabilities).filter(([id]) => id !== "none").sort(([, a], [, b]) => b - a).slice(0, names).map(([id, score]) => ({ id, name: products.find((p) => p.id === id)?.name.en ?? id, score: Math.round(score * 100) / 100 })) : []);
+
+// The price is worked out here and nowhere else, and it is never told how anyone feels.
+export function priced(data, { shop, product, campaign }, { now, weather, visitor }) {
+  return priceFor({ product, stock: stockOf(data, shop, product), campaign, rules: data.rules, shop, now, weather, visitor, ready: (rule) => dealReady(data, shop, product, rule) });
+}
+
+// `said` is everything the person said so far. Returns what to do and a plain account of why.
+//   result: danger, leave, unsure, comfort, offer
+export async function choose({ said, latest = said, lang = null, tap = null, again = false, area, site, campaign, entry, order = [], now, weather = {}, visitor = {}, signal, job = "ad", data: given }) {
+  const { data, list } = await candidates({ area, site, campaign, now, data: given }), few = unique(list), bulk = await fromBulk.any(area, { data, site, campaign, entry, order, now });
+  const direct = few.length <= FINAL && !bulk;
+  const answers = await prism({ question: FEELING.asked, reply: said }, {
+    feeling: { type: "choice", instructions: FEELING.instructions, criteria: FEELING.criteria }, reason: REASON, wish: WISH, thing: THING, health: HEALTH,
+    ...(direct && few.length && { product: suits(few, weather) }), ...(!direct && { need: NEED }), ...(!lang && { language: TYPED }),
+  }, signal, job);
+  lang ??= fromTyped(answers.language);
+  const moods = answers.feeling.probabilities, read = FEELING.decide(moods, answers.feeling.choice), stops = read === "danger" || read === "leave";
+  const wish = sure(answers.wish, 0.6), reason = sure(answers.reason, 0.6), named = ["asked", "people"].includes(reason) || (wish && wish !== "none");
+  const mood = tap && !(again && stops) ? tap.mood : !stops && FEELING.heavy(moods) ? null : read ?? FEELING.light(moods, named), clear = Boolean(tap && !again);
+  const how = { mood: mood ?? "unclear", sure: Math.round((moods[answers.feeling.choice] ?? 0) * 100) / 100, reason, lang, weather, need: null, top: [], shop: null, metres: null, rule: null, price: null, was: null, voice: null, why: null };
+  const base = { data, lang, mood, reason, wish, thing: sure(answers.thing, 0.7), label: answers.health.probabilities.yes >= 0.4, how, said, latest };
+  if (mood === "danger" || mood === "leave") return { ...base, result: mood, how: { ...how, why: mood === "danger" ? "They may not be safe, so nothing is sold and help is shown." : "It sounded like a loss, or they asked to be left alone. Nothing is sold." } };
+  if (mood === "comfort") {
+    // A sad reply never chooses what to sell. The nearest shop is simply kind, and asks before offering its regular item.
+    const calm = offersIn(data, list, lang, "comfort").filter((c) => c.shop.regular === c.product.id), tie = order.find((group) => calm.some((c) => group.includes(c.shop.id)));
+    const pick = calm.find((c) => c.shop.id === entry) ?? (tie ? calm.find((c) => tie.includes(c.shop.id)) : calm[0]);
+    return pick ? { ...base, result: "comfort", pick, how: { ...how, shop: pick.shop.name.en, why: "A sad reply never chooses a product. The shopkeeper is kind first and asks." } } : { ...base, result: "leave", how: { ...how, why: "A sad reply, and no shop to be kind. Nothing is sold." } };
+  }
+  let fit = null, open = mood ? offersIn(data, list, lang, mood) : [], final = answers.product;
+  if (mood && !direct) {
+    // A big catalogue is narrowed in steps: what they need, then what is near, open and ready, then the best few.
+    const needs = Object.entries(answers.need.probabilities).filter(([key, n]) => key !== "none" && n >= 0.12).sort(([, a], [, b]) => b - a).slice(0, 3).map(([key]) => key);
+    how.need = needs[0] ?? null; base.needs = needs;
+    const small = open.filter((c) => c.product.needs.some((n) => needs.includes(n))), large = needs.length && bulk ? await fromBulk.pick({ data, needs, area, lang, mood, order, now, site, campaign, entry }) : [];
+    const rank = (c) => (c.product.push ?? 0) * 10 - order.findIndex((g) => g.includes(c.shop.id));
+    open = [...small, ...large].sort((a, b) => rank(b) - rank(a));
+    const eight = unique(open).slice(0, FINAL);
+    open = open.filter((c) => eight.some((p) => p.id === c.product.id));
+    final = eight.length ? (await prism({ question: FEELING.asked, reply: said }, { product: suits(eight, weather) }, signal, job)).product : null;
+  }
+  const names = unique([...list, ...open]);
+  if (final) { how.top = top(final, names); fit = best(final, clear); }
+  if (fit && !open.some((c) => c.product.id === fit)) fit = null; // it fits, but is not recorded in this language or not for this mood
+  const pick = mood && fit && (clear || particular(answers.reason)) ? nearest(open, fit, order) : null;
+  if (!pick) return { ...base, result: "unsure", noFit: Boolean(mood), how: { ...how, why: !mood ? "Their feeling was not clear enough to act on." : "Nothing on sale clearly fits what they said, so nothing is pushed." } };
+  // The shop they are already at, or the nearest one when they named a thing. If it has nothing that fits, it may send them next door, once.
+  const first = data.shops.find((s) => s.id === (entry ?? (reason === "asked" ? order.flat().find((id) => list.some((c) => c.shop.id === id)) : null)));
+  let from = null, chosen = pick;
+  if (first && !open.some((c) => c.shop.id === first.id && c.product.id === fit)) {
+    const beside = open.filter((c) => c.product.id === fit && besides(data, first).some((s) => s.id === c.shop.id))[0];
+    const line = beside && clipIn(data, first, "pair", beside.shop.id, null, lang);
+    if (line?.clip) { from = { shop: first, line }; chosen = beside; }
+    else if (entry) return { ...base, result: "unsure", noFit: true, how: { ...how, why: `${first.name.en} has nothing that fits, and nor does a shop beside it.` } };
+  } else if (first) chosen = open.find((c) => c.shop.id === first.id && c.product.id === fit);
+  const area_ = data.areas.find((a) => a.id === area), kind = { ...visitor, more: visitor.more === true || answers.reason.probabilities.people >= 0.6 };
+  const price = priced(data, chosen, { now, weather, visitor: kind });
+  return {
+    ...base, result: "offer", pick: chosen, from, ...price, visitor: kind,
+    how: { ...how, shop: chosen.shop.name.en, metres: chosen.shop.lat === null ? null : Math.round(straight(area_, chosen.shop)), rule: price.rule?.kind ?? null, price: price.price, was: price.was, voice: chosen.shop.own ? "the shopkeeper’s own" : "ready-made", from: from?.shop.name.en ?? null, why: `${chosen.product.name.en} fits best, and ${chosen.shop.name.en} is the ${from ? "shop next door" : "nearest open shop"} that has it.` },
+  };
+}
+export { fromLetters };

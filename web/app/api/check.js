@@ -16,8 +16,15 @@ const RULES = {
     selling: start("మద్యం|బీర్|మందు|చాయ్|చాయి|టీ |కాఫీ|బన్|మస్కా|తిండి|తిన|తాగ|కప్|ఆఫర్|తగ్గింపు|ఉచిత|ఫ్రీ|ధర|రూపాయ|కొనం|కొను|కొనా|కొనే|కొంటా|అమ్ముత|అమ్మక|షాపు|షాప్|దుకాణ|కొట్టు|స్టాల్|అడ్డా|చవక|మందు|డాక్టర్|హామీ|దేవుడ|చచ్చ|చావు|చంప|పిచ్చి|వెధవ"),
     pity: start("పాపం|బాధపడ|చింతించ|విశ్రాంతి|పడుకో|వద్దు|కూడదు|సిగ్గు|మీ తప్పు|కంగారు|శాంతించ|ఇంటికి వెళ్ళండి|ఇంటికి వెళ్లండి|వెళ్ళు|వెళ్లు|చెయ్యి|నువ్వు|నీకు|నీ "),
   },
+  ta: {
+    letters: /^[\u0b80-\u0be5\u200c\u200d\s.,!?…—’-]+$/,
+    selling: start("மது|பீர்|சாராய|சாய்|டீ |காபி|பன் |மஸ்கா|சாப்பா|சாப்பி|குடி|கப் |ஆஃபர்|தள்ளுபடி|இலவச|விலை|ரூபா|வாங்க |வாங்கு|வாங்கி|விற்ப|விக்கி|கடை|ஸ்டால்|அட்டா|மருந்|டாக்டர்|கேரண்டி|கடவுள்|சாவு|செத்து|கொல்லு|முட்டாள்|பைத்திய"),
+    pity: start("பாவம்|கவலப்பட|கவலைப்பட|ஓய்வு எடு|தூங்கு|வேண்டாம்|கூடாது|வெட்கம்|உங்க தப்பு|அமைதியா இரு|வீட்டுக்கு போங்க|நீ |உன் |உனக்கு"),
+  },
 };
-export function allowedLine(text, lang) {
-  const { letters, selling, pity } = RULES[lang], plain = text.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length;
-  return count >= 2 && count <= 16 && text.length <= 120 && letters.test(text) && !selling.test(plain) && !pity.test(plain);
+const MIXED = /^[\x20-\x7e’…—\u0900-\u0965\u0970-\u097f\u0b80-\u0be5\u0c00-\u0c65\u200c\u200d]+$/;
+// A line that mixes in English has to pass the English rules as well.
+export function allowedLine(text, lang, mix = false) {
+  const { letters, selling, pity } = RULES[lang], plain = text.normalize("NFC").replace(/\u093c/g, ""), count = text.split(/\s+/).length, both = mix && lang !== "en" ? [RULES[lang], RULES.en] : [{ selling, pity }];
+  return count >= 2 && count <= 16 && text.length <= 120 && (mix ? MIXED : letters).test(text) && both.every((r) => !r.selling.test(plain) && !r.pity.test(plain));
 }

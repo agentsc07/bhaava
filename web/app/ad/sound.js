@@ -37,7 +37,7 @@ export function createPlayer(getStall) {
     wake: () => context.resume(),
     stop,
     // Resolves true when the clip ends, false if it was stopped or could not play. The words are on screen either way.
-    play(source) {
+    play(source, { rate = 1, volume = 1 } = {}) {
       stop();
       return new Promise((resolve) => {
         finish = resolve;
@@ -47,7 +47,7 @@ export function createPlayer(getStall) {
         limit = setTimeout(giveUp, live ? LIVE_START_MS : LONGEST_MS);
         const begin = (src) => {
           if (finish !== resolve) return;
-          voice.src = src;
+          voice.src = src; voice.playbackRate = rate; voice.volume = volume;
           voice.play().then(() => { if (finish === resolve) { clearTimeout(limit); limit = setTimeout(giveUp, LONGEST_MS); bed.speak(true); cancelAnimationFrame(frame); glow(); } }, () => finish === resolve && stop());
         };
         if (!WHOLE || !live) return begin(source);

@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cleanName } from "../app/ad/name.js";
 import { SLOTS, PRESETS, BUILD, piecesOf } from "../app/scene/pieces.js";
 import { lineProblems, mayApprove } from "./catalogue.js";
@@ -6,9 +6,10 @@ import { parseReply } from "./draft.js";
 import { all, batch, one, run } from "./db.js";
 import { spend, take } from "./meter.js";
 import { metres } from "./metres.js";
-import { LANGS, refresh, shopClips, snapshot } from "./recorder.js";
+import { refresh, shopClips, snapshot } from "./recorder.js";
 import { hear, sarvam } from "./speech.js";
 
+const LANGS = ["en", "hi", "te"]; // a shop writes its name in three; Tamil shows the English one until someone adds it
 const stop = (code, more) => { throw Object.assign(new Error(code), { code, ...more }); };
 const VOICES = { woman: "simran_hi_conversation", man: "mohit_hi_conversational" }, MOST_WAITING = 30, NEAR_M = 15_000;
 
@@ -21,10 +22,30 @@ export async function newInvite(brand) {
 export const invites = async () => Object.fromEntries((await all("select key, brand from invites where ended=0")).map((r) => [r.brand, `/join?invite=${r.key}`]));
 export async function inviteFor(key) {
   if (typeof key !== "string" || key.length < 12) return null;
-  const row = await one("select b.id, b.name from invites i join brands b on b.id=i.brand where i.key=? and i.ended=0", [key]);
+  const by = await broughtBy(key), row = by ? await one("select id, name from brands where id=?", [by.brand]) : await one("select b.id, b.name from invites i join brands b on b.id=i.brand where i.key=? and i.ended=0", [key]);
   if (!row) return null;
   const data = await snapshot();
-  return { brand: { id: row.id, name: row.name }, areas: data.areas.map(({ id, name }) => ({ id, name })), products: data.products.filter((p) => p.brand === row.id && mayApprove(data, p)).map(({ id, icon, name, detail, price }) => ({ id, icon, name, detail, price })) };
+  return { ...(by && { by: by.shop }), brand: { id: row.id, name: row.name }, areas: data.areas.map(({ id, name }) => ({ id, name })), products: data.products.filter((p) => p.brand === row.id && mayApprove(data, p)).map(({ id, icon, name, detail, price }) => ({ id, icon, name, detail, price })) };
+}
+
+// ---- A shop brings a neighbour ----
+// The brand a shop answers to: the one it joined, itself, or the one most of its goods come from.
+export function brandFor({ data, shop, items }) {
+  if (shop.brand) return shop.brand;
+  if (data.brands.some((b) => b.id === shop.id)) return shop.id;
+  const n = {};
+  for (const p of items) n[p.brand] = (n[p.brand] ?? 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] ?? null;
+}
+// The shop's own key into that brand's form. It is signed, not stored: the brand's link lives on beside it, and this one stops working when the shop does.
+const sign = (shop) => createHmac("sha256", `bhaava neighbour ${process.env.SARVAM_API_KEY ?? "local"}`).update(shop).digest("base64url").slice(0, 22);
+export const neighbourLink = (shop) => `/join?invite=n.${shop}.${sign(shop)}`;
+async function broughtBy(key) {
+  const [, id, given] = /^n\.([a-z0-9-]+)\.([\w-]{22})$/.exec(key) ?? [];
+  if (!id || !timingSafeEqual(Buffer.from(sign(id)), Buffer.from(given))) return null;
+  const data = await snapshot(), shop = data.shops.find((s) => s.id === id && s.state === "live");
+  const brand = shop && brandFor({ data, shop, items: data.stock.filter((s) => s.shop === id).map((s) => data.products.find((p) => p.id === s.product)).filter(Boolean) });
+  return brand ? { shop: { id, name: shop.name }, brand } : null;
 }
 
 // ---- From a photo or a description to our own drawn pieces ----
@@ -122,8 +143,8 @@ export async function apply(invite, sent) {
   const key = randomBytes(9).toString("base64url"), id = `${names.en.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "shop"}-${randomBytes(3).toString("hex")}`;
   // It arrives switched off. Only the brand's approval can switch it on.
   const row = { id, name: JSON.stringify(names), area: area.id, lat: place?.lat ?? null, lng: place?.lng ?? null, open, close, look: JSON.stringify(piecesOf(sent.pieces && typeof sent.pieces === "object" ? sent.pieces : {})), keeper: sent.keeper,
-    lang: LANGS.includes(sent.lang) ? sent.lang : "en", voice: VOICES[sent.keeper], regular: products[0], manner: "Friendly and brief, a neighbour behind a counter", words: "[]", key, off: 1, brand: brand.id, state: "waiting", made: Date.now() };
-  await batch([[`insert into shops(${Object.keys(row)}) values(${Object.keys(row).map(() => "?")})`, Object.values(row)], ...products.map((p) => ["insert into stock values(?, ?, 1)", [id, p]])]);
+    lang: LANGS.includes(sent.lang) ? sent.lang : "en", voice: VOICES[sent.keeper], regular: products[0], manner: "Friendly and brief, a neighbour behind a counter", words: "[]", key, off: 1, brand: brand.id, state: "waiting", made: Date.now(), brought_by: invite.by?.id ?? "" };
+  await batch([[`insert into shops(${Object.keys(row)}) values(${Object.keys(row).map(() => "?")})`, Object.values(row)], ...products.map((p) => ["insert into stock(shop, product, available) values(?, ?, 1)", [id, p]])]);
   return { key, state: "waiting" };
 }
 

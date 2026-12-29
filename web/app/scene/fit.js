@@ -1,10 +1,13 @@
 import { useLayoutEffect, useState } from "react";
 
 // Letters as a reader sees them: a vowel sign or joined consonant stays with its letter.
+// The Tamil dot (pulli) closes a letter instead of joining it to the next, except in the two pairs drawn as one: க்ஷ and ஸ்ரீ.
+const TAMIL_PAIR = /^(க்ஷ|[ஸஶ]்ர)/;
 export function letters(text, lang) {
   const parts = [...new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(text)].map((s) => s.segment);
   return parts.reduce((all, part) => {
-    if (/[\u094d\u0c4d]$/.test(all.at(-1) ?? "") && part.trim()) all[all.length - 1] += part;
+    const last = all.at(-1) ?? "";
+    if ((/[\u094d\u0c4d]$/.test(last) && part.trim()) || (/^[கஸஶ]்$/.test(last) && TAMIL_PAIR.test(last + part))) all[all.length - 1] += part;
     else all.push(part);
     return all;
   }, []);
@@ -29,7 +32,8 @@ export function useRuler(ref, text) {
     const ready = () => here && setMeasure(() => ruler(fontFamily));
     ready();
     document.fonts.load(`20px ${fontFamily}`, text).then(ready, () => {});
-    return () => { here = false; };
+    document.fonts.addEventListener("loadingdone", ready); // Safari can answer the line above before the letters are there
+    return () => { here = false; document.fonts.removeEventListener("loadingdone", ready); };
   }, [text]);
   return measure;
 }

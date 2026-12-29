@@ -57,8 +57,8 @@ test("a shop that joins stays silent until the brand approves it and every line 
   assert.deepEqual((await act({ do: "shop", brand: "chai-adda", shop: shop.id, yes: true })).joined, ["Winter evenings"]);
   assert.equal((await stateFor(made.key)).state, "recording");
   await run("update shops set open='00:00', close='24:00' where id=?", [shop.id]);
-  const list = async () => (await candidates({ area: "madhapur", site: "music", now: Date.parse("2026-12-26T12:00:00Z") })).list.filter((c) => c.shop.id === shop.id).length;
-  await run("update recordings set status='ready' where shop=? and kind in ('ask', 'offer')", [shop.id]);
+  const list = async () => (await candidates({ area: "madhapur", site: "music", now: { day: "2026-12-26", time: "17:30" } })).list.filter((c) => c.shop.id === shop.id).length;
+  await run("update recordings set status='ready' where shop=? and kind = 'offer'", [shop.id]);
   assert.equal(await list(), 0, "small talk still being recorded");
   await run("update recordings set status='ready' where shop=?", [shop.id]);
   assert.equal(await list(), 1);

@@ -1,58 +1,71 @@
 import { createHash } from "node:crypto";
-import { all, batch, one, run } from "./db.js";
+import { all, batch, india, one, run, setting } from "./db.js";
 import { spend, take } from "./meter.js";
 import { HOST, hear, problems, seconds, speak } from "./speech.js";
-import { metres } from "./metres.js";
-import { DISTANCE, HOUSE, OPENINGS, PRICE } from "./words.js";
+import { KINDS, basePrice } from "./rules.js";
+import { straight } from "./metres.js";
+import { HOUSE, NEXT_DOOR, OPENINGS, PRICE } from "./words.js";
 
-export const LANGS = ["en", "hi", "te"], ASKS = ["gentle", "cheerful", "straight"], MOODS = [...ASKS, "comfort"];
+export const LANGS = ["en", "hi", "te", "ta"], MOODS = ["gentle", "cheerful", "straight", "comfort"], NEXT_M = 250;
 export const fill = (text, { price, shop, lang }) => text.replaceAll("{price}", PRICE[lang](price)).replaceAll("{shop}", shop.name[lang]);
+const everyLang = (names) => ({ ...names, ...Object.fromEntries(LANGS.filter((l) => !names[l]).map((l) => [l, names.en])) }); // a name nobody has written in a language yet stays in English letters
 const parse = (row, ...keys) => { for (const key of keys) row[key] = JSON.parse(row[key]); return row; };
 
 // A recording is named after exactly what it says and who says it. Change a word, a price or a voice and the old clip simply no longer matches.
-function recording(kind, ref, shop, mood, lang, text, { facts, own = null, sigh = false } = {}) {
+function recording(kind, ref, shop, mood, lang, text, { facts, own = null, sigh = false, set = "" } = {}) {
   const voice = own ?? shop?.voice ?? HOST;
-  const id = createHash("sha256").update([voice, shop?.id ?? "", mood, sigh, lang, text].join("|")).digest("hex").slice(0, 24);
+  const id = createHash("sha256").update([voice, shop?.id ?? "", mood, sigh, lang, text, ...(set ? [set] : [])].join("|")).digest("hex").slice(0, 24);
   return { id, kind, ref, shop: shop?.id ?? "", mood: sigh ? "sigh" : mood, lang, text, facts: JSON.stringify(facts ?? {}), own: own ? 1 : 0 };
 }
 
-export async function snapshot() {
-  const [areas, brands, shops, products, stock, lines, campaigns, voices, done] = await Promise.all([
-    all("select * from areas"), all("select * from brands"), all("select * from shops"), all("select * from products"), all("select * from stock"), all("select * from lines"),
-    all("select * from campaigns"), all("select * from voices"), all("select id, status from recordings where live=1"),
+// `drafts` also brings the discounts of campaigns not launched yet, for trying them out. They are never recorded or played before Launch.
+export async function snapshot({ drafts = false } = {}) {
+  const day = india().day;
+  const [areas, brands, shops, products, stock, lines, campaigns, voices, done, rules, days, pace] = await Promise.all([
+    all("select * from areas"), all("select * from brands"), all("select * from shops"), all("select * from products where bulk=0"), all("select stock.* from stock join products on products.id = stock.product where bulk=0"), all("select * from lines"),
+    all("select * from campaigns"), all("select * from voices"), all("select id, status from recordings where live=1 and kind != 'bulk'"), all("select * from rules"), all("select * from days where day=?", [day]), setting("pace"),
   ]);
   return {
-    areas: areas.map((r) => parse(r, "name")), brands: brands.map((r) => parse(r, "never", "must")), shops: shops.map((r) => parse(r, "name", "words", ...(r.look.startsWith("{") ? ["look"] : []))),
-    products: products.map((r) => parse(r, "name", "detail")), stock, lines, campaigns: campaigns.map((r) => parse(r, "areas", "shops", "sites")), voices,
+    pace: pace ?? "", rules: rules.filter((r) => drafts || !r.campaign || campaigns.some((c) => c.id === r.campaign && c.launched)), stock, lines, voices, areas: areas.map((r) => ({ ...r, name: everyLang(JSON.parse(r.name)) })), brands: brands.map((r) => parse(r, "never", "must")),
+    shops: shops.map((r) => { const s = parse(r, "name", "words", "blocked", ...(r.look.startsWith("{") ? ["look"] : [])); return { ...s, name: everyLang(s.name) }; }),
+    products: products.map((r) => { const p = parse(r, "name", "detail", "facts", "needs"); return { ...p, name: everyLang(p.name), detail: everyLang(p.detail) }; }),
+    campaigns: campaigns.map((r) => ({ ...parse(r, "areas", "shops", "sites", "hours", "langs", "moods", "products"), today: days.find((d) => d.campaign === r.id)?.spent ?? 0 })),
     status: new Map(done.map((r) => [r.id, r.status])),
   };
 }
-const lineOf = (all, product, kind, lang) => all.lines.find((l) => l.product === product && l.kind === kind && l.lang === lang);
+const lineOf = (all, product, lang) => all.lines.find((l) => l.product === product && l.kind === "offer" && l.lang === lang && l.status === "approved");
+export const stockOf = (data, shop, product) => data.stock.find((s) => s.shop === shop.id && s.product === product.id);
+// The set of deliveries a clip was recorded with. Changing it asks for every clip again.
+const paceOf = (data) => data.pace;
+export const dealText = (rule, base, lang) => KINDS[rule.kind].say[lang].replace("{off}", PRICE[lang](base - rule.price));
 
-// Every clip one shop needs for one product, in the default voice or its own.
+// Every clip one shop needs for one product, in the default voice or its own: the offer, one more for each discount, and the facts it may state.
 export function clipsFor(data, shop, product, own = {}) {
-  const out = [];
+  const out = [], base = basePrice(product, stockOf(data, shop, product)), rules = data.rules.filter((r) => r.product === product.id && r.on_ && r.price < base && (!r.shop || r.shop === shop.id)), set = paceOf(data);
   for (const lang of LANGS) {
-    const facts = { price: product.price, shop: shop.name[lang], product: product.name[lang] }, offer = lineOf(data, product.id, "offer", lang);
+    const facts = { price: base, shop: shop.name[lang], product: product.name[lang] }, offer = lineOf(data, product.id, lang);
+    if (!offer) continue;
     for (const mood of MOODS) {
       if (mood === "comfort" && shop.regular !== product.id) continue;
-      if (own && Object.keys(own).length && !own[mood]) continue;
-      const ask = mood !== "comfort" && lineOf(data, product.id, mood, lang);
-      if (ask) out.push(recording("ask", product.id, shop, mood, lang, ask.text, { facts: { product: "" }, own: own[mood] }));
-      if (offer) out.push(recording("offer", product.id, shop, mood, lang, fill(offer.text, { price: product.price, shop, lang }), { facts, own: own[mood] }));
+      if (Object.keys(own).length && !own[mood]) continue;
+      out.push(recording("offer", product.id, shop, mood, lang, fill(offer.text, { price: base, shop, lang }), { facts, own: own[mood], set }));
+      for (const r of rules) out.push(recording("deal", `${product.id}:${r.id}`, shop, mood, lang, `${fill(offer.text, { price: r.price, shop, lang })} ${dealText(r, base, lang)}`, { facts: { ...facts, price: r.price }, own: own[mood], set }));
     }
+    if (!Object.keys(own).length || own.straight) for (const f of product.facts) if (f.text[lang]) out.push(recording("fact", `${product.id}:${f.id}`, shop, "straight", lang, f.text[lang], { own: own.straight, set }));
   }
   return out;
 }
-export const mayRecord = (data, product) => product.active && product.priced && data.lines.filter((l) => l.product === product.id && l.status === "approved").length === LANGS.length * (ASKS.length + 1);
+export const mayRecord = (data, product) => Boolean(product.active && product.priced && data.lines.some((l) => l.product === product.id && l.kind === "offer" && l.status === "approved"));
 export const ownVoices = (data, shop) => (shop.own ? Object.fromEntries(data.voices.filter((v) => v.shop === shop.id).map((v) => [v.mood, v.voice_id])) : {});
+// The shops this one may send people to: beside it, not blocked by either owner.
+export const besides = (data, shop) => (shop.lat === null ? [] : data.shops.filter((s) => s.id !== shop.id && s.area === shop.area && s.lat !== null && !s.off && s.state === "live" && !shop.blocked.includes(s.id) && !s.blocked.includes(shop.id) && straight(shop, s) <= NEXT_M));
 
 export function houseClips(data, shop, own = {}) {
-  const out = [], area = data.areas.find((a) => a.id === shop?.area);
+  const out = [], some = Object.keys(own).length > 0, set = paceOf(data);
   for (const lang of LANGS) {
-    for (const [key, line] of Object.entries(HOUSE)) if ((line.who === "shop") === Boolean(shop) && (!Object.keys(own).length || own[line.mood])) out.push(recording("house", key, shop, line.mood, lang, line[lang], { sigh: line.opening && !own[line.mood], own: own[line.mood] }));
-    if (shop && shop.lat !== null && (!Object.keys(own).length || own.gentle)) out.push(recording("distance", String(metres(area, shop)), shop, "gentle", lang, DISTANCE[lang](metres(area, shop)), { own: own.gentle }));
-    if (!shop) for (const [site, slots] of Object.entries(OPENINGS)) for (const [slot, line] of Object.entries(slots)) out.push(recording("opening", `${site}-${slot}`, null, site === "news" || slot === "day" ? "straight" : "gentle", lang, line[lang]));
+    for (const [key, line] of Object.entries(HOUSE)) if ((line.who === "shop") === Boolean(shop) && (!some || own[line.mood])) out.push(recording("house", key, shop, line.mood, lang, line[lang], { sigh: line.opening && !own[line.mood], own: own[line.mood], set }));
+    if (shop && (!some || own.straight)) for (const next of besides(data, shop)) out.push(recording("pair", next.id, shop, "straight", lang, NEXT_DOOR[lang].replace("{next}", next.name[lang]), { facts: { shop: next.name[lang] }, own: own.straight, set }));
+    if (!shop) for (const [site, slots] of Object.entries(OPENINGS)) for (const [slot, line] of Object.entries(slots)) out.push(recording("opening", `${site}-${slot}`, null, site === "news" || slot === "day" ? "straight" : "gentle", lang, line[lang], { set }));
   }
   return out;
 }
@@ -73,7 +86,8 @@ export async function refresh() {
   }
   const pick = ["id", "kind", "ref", "shop", "mood", "lang", "text", "facts", "own"];
   await batch([
-    ["update recordings set live=0 where live=1"],
+    // Clips of the big catalogue are asked for one by one when a product is first about to be chosen, so they are left alone here.
+    ["update recordings set live=0 where live=1 and kind != 'bulk'"],
     [`insert into recordings(${pick}, live, status, updated) select ${pick.map((k) => `json_extract(value, '$.${k}')`)}, 1, 'queued', ?2 from json_each(?1) where true
       on conflict(id) do update set live=1, ref=excluded.ref, kind=excluded.kind`, [JSON.stringify(need), Date.now()]],
     ["delete from recordings where live=0 and updated < ?", [Date.now() - 7 * 86_400_000]],
@@ -98,13 +112,13 @@ async function make(row) {
 }
 
 // Records queued clips, three at a time, for up to `ms`. Safe to call from several places at once: each clip is claimed first.
-export async function work(ms = 20_000, { product, shop } = {}) {
-  const until = Date.now() + ms, only = product ? "and ref=?2" : shop ? "and shop=?2 and own=0" : "", about = product ?? shop;
+export async function work(ms = 20_000, { product, shop, bulk } = {}) {
+  const until = Date.now() + ms, only = product ? "and (ref=?2 or ref like ?2 || ':%')" : shop ? "and shop=?2 and own=0" : bulk ? "and kind='bulk'" : "", about = product ?? shop;
   let stopped = null;
   await run("update recordings set status='queued' where status in ('recording', 'checking') and updated < ?", [Date.now() - 90_000]);
   async function worker() {
     while (Date.now() < until && !stopped) {
-      const row = await one(`update recordings set status='recording', updated=?1 where id = (select id from recordings where live=1 and status='queued' ${only} order by kind='house' desc, updated limit 1) returning id, ref, shop, mood, lang, text, facts, own`, about ? [Date.now(), about] : [Date.now()]);
+      const row = await one(`update recordings set status='recording', updated=?1 where id = (select id from recordings where live=1 and status='queued' ${only} order by kind='deal' and updated > ?1 - 600000 desc, kind in ('house', 'offer') desc, updated limit 1) returning id, ref, shop, mood, lang, text, facts, own`, about ? [Date.now(), about] : [Date.now()]);
       if (!row) return;
       try { await make(row); }
       catch (error) {
@@ -119,7 +133,7 @@ export async function work(ms = 20_000, { product, shop } = {}) {
   return { ...(await progress(product)), stopped };
 }
 export async function progress(product) {
-  const rows = await all(`select status, count(*) n from recordings where live=1 ${product ? "and ref=?" : ""} group by status`, product ? [product] : []);
+  const rows = await all(`select status, count(*) n from recordings where live=1 ${product ? "and (ref=?1 or ref like ?1 || ':%')" : ""} group by status`, product ? [product] : []);
   const n = Object.fromEntries(rows.map((r) => [r.status, r.n]));
   return { total: rows.reduce((s, r) => s + r.n, 0), ready: n.ready ?? 0, waiting: n.queued ?? 0, busy: (n.recording ?? 0) + (n.checking ?? 0), failed: n.failed ?? 0 };
 }

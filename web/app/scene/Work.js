@@ -1,4 +1,5 @@
 // MAKING is what the keeper is busy with: `tool` is in the hand and moves with the arm, `set` stands on the counter.
+// `move` names what the hands do while the stall thinks (scene.css), and `busy` is drawn in front only then.
 // SERVING lands along the counter when it is cheerful. Each is 18 wide and stands on 0,563.
 
 const Laddu = ({ x, y }) => <g><circle cx={x} cy={y} r="7.200" fill="#e9962e" /><circle cx={x - 2} cy={y - 2.500} r="2.200" fill="#ffd07a" /></g>;
@@ -6,32 +7,32 @@ const Bun = ({ x, y }) => <g transform={`translate(${x} ${y})`}><path d="M-8 0c-
 const JUICE = ["#ef8a2c", "#9cc13f", "#e0587c", "#f2c23a"];
 
 export const MAKING = {
-  kettle: { tool: (
+  kettle: { move: "pour", tool: (
     <g className="kettle signature">
       <path d="M136 558c-4-26 6-38 21-38s25 12 21 38z" /><path d="M174 545c8-2 9-14 15-20l5 4c-6 8-7 20-19 24z" />
       <path className="kettle-lid" d="M146 522c2-7 20-7 22 0zM154 516a3 3 0 0 1 6 0z" /><path className="handle" d="M141 526c-2-28 34-28 32 0" />
     </g>
-  ) },
-  pot: { tool: <g className="signature"><path d="M160 506l-7 34" stroke="#cfd6d8" strokeWidth="3.500" strokeLinecap="round" /></g>, set: (
+  ), busy: <><path className="stream" d="M183 522c2 6 1 14 1 30" stroke="#d98a4a" strokeWidth="3.500" strokeLinecap="round" fill="none" /><g transform="translate(175 0)"><path d="M0 536h18l-2.500 27h-13z" fill="#e8f0ec" opacity=".8" /><path className="tea" d="M1.500 549h15l-1.300 13H2.800z" /></g></> },
+  pot: { move: "stir", tool: <g className="signature"><path d="M160 506l-7 34" stroke="#cfd6d8" strokeWidth="3.500" strokeLinecap="round" /></g>, set: (
     <>
       <path d="M126 531h56c1 15-6 27-17 27h-22c-11 0-18-12-17-27z" fill="#c07a45" /><path d="M172 531h10c1 15-6 27-17 27h-8c10-4 15-14 15-27z" fill="#96582d" />
       <rect x="122" y="527" width="64" height="6" rx="3" fill="#e0a06a" /><path d="M118 534h7v5h-7zM183 534h7v5h-7z" fill="#5d3a26" /><path d="M133 537c0 7 2 12 6 16" stroke="#f0bf8d" strokeWidth="2.500" strokeLinecap="round" fill="none" />
     </>
   ) },
-  scales: { tool: <g className="signature"><path d="M157 508h13v3h-13z" fill="#d9dee0" /><path d="M167 502h18c3 0 3 13-2 15h-10c-5-2-7-8-6-15z" fill="#aab3b7" /><path d="M169 503c4-5 11-5 15 0z" fill="#d98a2f" /></g>, set: (
+  scales: { move: "weigh", tool: <g className="signature"><path d="M157 508h13v3h-13z" fill="#d9dee0" /><path d="M167 502h18c3 0 3 13-2 15h-10c-5-2-7-8-6-15z" fill="#aab3b7" /><path d="M169 503c4-5 11-5 15 0z" fill="#d98a2f" /></g>, set: (
     <>
-      <path d="M137 552h36l4 6h-44z" fill="#8a3f2c" /><path d="M153 528h4v25h-4z" fill="#d3a044" /><path d="M126 531c18-7 40-7 58 0" stroke="#e5b659" strokeWidth="3.500" strokeLinecap="round" fill="none" />
+      <path d="M137 552h36l4 6h-44z" fill="#8a3f2c" /><path d="M153 528h4v25h-4z" fill="#d3a044" /><g className="beam"><path d="M126 531c18-7 40-7 58 0" stroke="#e5b659" strokeWidth="3.500" strokeLinecap="round" fill="none" />
       <path d="M126 531l-5 13h14l-7-13M184 531l-5 13h14l-7-13" stroke="#8d6a2c" strokeWidth="1.200" fill="none" /><path d="M118 544h20c-1 5-5 7-10 7s-9-2-10-7zM175 544h20c-1 5-5 7-10 7s-9-2-10-7z" fill="#e5b659" />
-      <path d="M121 544c2-6 12-6 14 0z" fill="#f7ecd2" /><path d="M180 544v-8h10v8z" fill="#5f676c" />
+      <path d="M121 544c2-6 12-6 14 0z" fill="#f7ecd2" /><path d="M180 544v-8h10v8z" fill="#5f676c" /></g>
     </>
   ) },
-  laddus: { tool: <g className="signature"><circle cx="164" cy="501" r="7.500" fill="#e9962e" /><circle cx="161.500" cy="498.500" r="2.200" fill="#ffd07a" /></g>, set: (
+  laddus: { move: "roll", tool: <g className="signature"><circle cx="164" cy="501" r="7.500" fill="#e9962e" /><circle cx="161.500" cy="498.500" r="2.200" fill="#ffd07a" /></g>, set: (
     <>
       {[[134, 541], [147, 541], [160, 541], [173, 541], [140.500, 531], [153.500, 531], [166.500, 531], [147, 521], [160, 521]].map(([x, y]) => <Laddu key={`${x}${y}`} x={x} y={y} />)}
       <path d="M122 546h63l-5 7h-53z" fill="#d3a044" /><path d="M122 546h63l-1 2.500h-61z" fill="#f0cc74" /><path d="M143 553h21l3 5h-27z" fill="#a47526" />
     </>
   ) },
-  juicer: {
+  juicer: { move: "press",
     tool: <g className="signature"><circle cx="165" cy="501" r="7.500" fill="#f0922e" /><circle cx="165" cy="501" r="5.800" fill="#ffe0a0" /><circle cx="165" cy="501" r="4.900" fill="#f5a63c" /><path d="M165 496.500v9M161 498.800l8 4.400M161 503.200l8-4.400" stroke="#ffe0a0" strokeWidth="1" /></g>,
     set: (
       <>
@@ -42,7 +43,7 @@ export const MAKING = {
       </>
     ),
   },
-  tray: {
+  tray: { move: "lift",
     tool: <g className="signature"><path d="M160 509l13-5M160 511l14 1" stroke="#cfd6d8" strokeWidth="2.400" strokeLinecap="round" /><g transform="translate(1 0) rotate(8 174 508)"><Bun x={176} y={512} /></g></g>,
     set: (
       <>
@@ -52,7 +53,7 @@ export const MAKING = {
       </>
     ),
   },
-  cut_fruit: {
+  cut_fruit: { move: "chop",
     tool: <g className="signature"><path d="M163 507l19 4.500c-3 4-12 5-20 2z" fill="#dfe5e6" /><path d="M163 507l19 4.500" stroke="#8b959a" strokeWidth="1.200" /><path d="M154 507l9 2.800" stroke="#4a2a1c" strokeWidth="4.500" strokeLinecap="round" /></g>,
     set: (
       <>

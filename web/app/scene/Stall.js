@@ -1,6 +1,10 @@
 // One stall engine, one camera shot. `scene` picks the state; scene.css moves the lights, weather and objects.
 // `look` names the pieces (pieces.js, drawn in Looks.js), `keeper` who stands inside, `brand` the strip under the sign. With `product` the shop sells that one thing.
+// `doing` is what is going on in the talk: "waiting", "listening" (the lamp follows --heard), "thinking" (the hands work), "offering".
+// `goal` dresses the stall (Dressing.js), `rain` rains in any scene, `brandColours` and `logo` are a large seller's own.
 // Drawn on a 390 x 844 phone frame. The street runs past it, so wider and taller screens see more, never a cut.
+// `shape` moves the camera: "full" is that frame, "card" stands closer for a square, "strip" looks only at the shopkeeper's face.
+// Outside the talk nothing moves for show: a movement answers the talk, a voice or the weather. For two stalls side by side, see Street.js.
 
 import { useEffect, useRef, useState } from "react";
 import campaign from "../campaign.json";
@@ -11,7 +15,10 @@ import { GoodsShape, isHot } from "./Goods";
 import { LOOKS } from "./Looks";
 import { BUILD, SLOTS, piecesOf } from "./pieces";
 import { Thing, placeOf } from "./ThingShapes";
-import { letters, useLeaving, useRuler, wrapTo } from "./fit";
+import { Scooter } from "./Trades";
+import { DRESSING } from "./Dressing";
+import NameOn, { Logo } from "./NameOn";
+import { letters, useLeaving } from "./fit";
 
 // `line` is the approved cup line for what the viewer mentioned, if any.
 // A Hindi full stop after a name in English letters looks like an extra letter, so it is left out there.
@@ -21,8 +28,8 @@ export function cupLine(scene, name, line, cup) {
   return name ? cup[scene][0].replace("{name}", name) : cup[scene][1];
 }
 
-// Hindi and Telugu letters are wider than English ones.
-const WIDTH = { en: 1, hi: 1.12, te: 1.3 };
+// Hindi, Telugu and Tamil letters are wider than English ones.
+const WIDTH = { en: 1, hi: 1.12, te: 1.3, ta: 1.45 };
 const wide = (text, lang) => letters(text, lang).length * WIDTH[lang];
 function wrap(text, lang, max = 11) {
   const lines = [];
@@ -34,21 +41,17 @@ function wrap(text, lang, max = 11) {
   return lines;
 }
 
-// The shop's name on a bag, box or pot: as large as it can be on as few lines as that takes. Long words change to the narrower plain letters.
-const LEAD = { en: 1.06, hi: 1.26, te: 1.3 };
-function NameOn({ text, lang, room, plain = false }) {
-  const [x, y, w, h] = room, at = useRef(null), measure = useRuler(at, text), wide = plain ? w * 0.95 : w;
-  let size = 19, lines = [];
-  do lines = wrapTo(text, size -= 0.5, wide, measure); while (size > 6 && (lines.length * size * LEAD[lang] > h || lines.some((line) => measure(line, size) > wide)));
-  return (
-    <g ref={at} className={plain ? "plain" : undefined}>
-      {size < 11 && !plain ? <NameOn text={text} lang={lang} room={room} plain /> : (
-        <text key={text} className="cup-text" x={x} textAnchor="middle" fontSize={size}>
-          {lines.map((line, i) => <tspan key={i} x={x} y={y + (i - (lines.length - 1) / 2) * size * LEAD[lang] + size * 0.32}>{line}</tspan>)}
-        </text>
-      )}
-    </g>
-  );
+// Where the camera stands: the part of the drawing that fills the frame.
+const VIEW = { full: ["0 0 390 844", "xMidYMax meet"], card: ["-14 252 464 464", "xMidYMid meet"], strip: ["36 402 126 90", "xMinYMid meet"] };
+const LOGO_ON_FRONT = [149, 633, 150, 60];
+// A brand's own paint. Only plain hex colours get in, and letters on them turn dark or light to stay readable.
+const HEX = /^#[0-9a-f]{6}$/i;
+const light = (hex) => [1, 3, 5].reduce((sum, at, i) => sum + (parseInt(hex.slice(at, at + 2), 16) / 255) ** 2.2 * [0.2126, 0.7152, 0.0722][i], 0) > 0.3;
+function paints({ paint, cloth } = {}) {
+  const style = {};
+  if (HEX.test(paint)) Object.assign(style, { "--paint": paint, "--paint-dark": `color-mix(in srgb, ${paint} 72%, #17151c)`, "--on-paint": light(paint) ? "#2b1712" : "#fff1d8" });
+  if (HEX.test(cloth)) Object.assign(style, { "--cloth": cloth, "--blouse": `color-mix(in srgb, ${cloth} 80%, #17151c)`, "--on-cloth": light(cloth) ? "#2b1712" : "#ffe9bd", "--logo": light(cloth) ? "#2b1712" : cloth });
+  return style;
 }
 
 // While a shop is being made, a piece that joins or is swapped lands. Everywhere else it is simply there.
@@ -96,7 +99,7 @@ function Houses() {
   ));
 }
 
-// A product on the counter: it lands, and steams if it is served hot.
+// A product on the counter: it lands, and lets off one breath of steam if it is served hot.
 function Served({ icon, how = "" }) {
   return (
     <g className={`served ${how}`}><g transform="translate(143 526) scale(.97)">
@@ -106,8 +109,11 @@ function Served({ icon, how = "" }) {
   );
 }
 
-export default function Stall({ scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "", look = "tea", keeper = "woman", signText, product, thing = null, brand, built, onPick, picked, pickLabel }) {
-  const words = campaign.languages[lang], english = campaign.languages.en;
+export default function Stall({
+  scene = "opening", name = "", cup = "", offer = false, lang = "en", turning = "", look = "tea", keeper = "woman", signText, product, thing = null, brand, built, onPick, picked, pickLabel,
+  doing = "", rain = false, shape = "full", goal, brandColours, logo,
+}) {
+  const english = campaign.languages.en, words = campaign.languages[lang] ?? english;
   const pieces = piecesOf(look), making = Boolean(built || onPick), here = useRef(false);
   useEffect(() => { here.current = true; }, []);
   const part = (slot) => (!built || built.includes(slot) ? LOOKS[slot][pieces[slot]] : null);
@@ -120,16 +126,19 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
   const lines = wrap(shop ? cupLine(scene, name, cup, words.cup).replace(/(\d) /g, "$1\u00a0") : cupLine(scene, name, cup, words.cup), lang, selling ? 8 : 11);
   const longest = Math.max(1, ...lines.map((line) => wide(line, lang)));
   const size = Math.min(18, 148 / longest, 60 / Math.max(1, lines.length));
-  const shown = useLeaving(selling, selling ? `${selling.icon} ${selling.name} ${selling.price}` : "", 1300); // longer than the board takes to turn
+  const shown = useLeaving(selling, selling ? `${selling.icon} ${selling.name} ${selling.price} ${selling.was ?? ""}` : "", 1300); // longer than the board takes to turn
   const things = useLeaving(thing, thing ?? "", 420);
   const spot = placeOf(thing);
   const arriving = (at) => (
     <>{things.old && <Thing key={`old${things.turns}`} id={things.old} at={at} leaving />}{things.value && <Thing key={things.turns} id={things.value} at={at} />}</>
   );
 
+  const [viewBox, fit] = VIEW[shape] ?? VIEW.full, frame = { className: "layer", viewBox, preserveAspectRatio: fit, "aria-hidden": "true" };
+  const dress = Object.hasOwn(DRESSING, goal ?? "") ? DRESSING[goal] : {}, rides = pieces.front === "scooter" && !making;
+
   return (
-    <div className="stall" data-colours={built && !built.includes("colours") ? "bare" : pieces.colours} data-making={making || undefined} data-scene={scene} data-offer={offer && !shop} data-product={shop ? Boolean(selling) : undefined} data-spot={spot || undefined} data-turn={turning} data-lang={lang} aria-hidden={onPick ? undefined : "true"}>
-    <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <div className="stall" style={paints(brandColours)} data-shape={VIEW[shape] ? shape : "full"} data-goal={goal || undefined} data-doing={(scene !== "closed" && doing) || undefined} data-rain={rain || undefined} data-front={pieces.front} data-rides={rides || undefined} data-colours={built && !built.includes("colours") ? "bare" : pieces.colours} data-making={making || undefined} data-scene={scene} data-offer={offer && !shop} data-product={shop ? Boolean(selling) : undefined} data-spot={spot || undefined} data-turn={turning} data-lang={lang} aria-hidden={onPick ? undefined : "true"}>
+    <svg {...frame} className="layer skyview">
       <defs>
         <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#16263a" /><stop offset=".5" stopColor="#2f3f58" />
@@ -151,15 +160,19 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       <rect className="sky" x="-1000" y="-700" width="2400" height="1410" fill="url(#dusk)" />
       <rect className="sky sky-wet" x="-1000" y="-700" width="2400" height="1410" fill="url(#wetsky)" />
       <rect className="sky sky-glad" x="-1000" y="-700" width="2400" height="1410" fill="url(#glad)" />
+    </svg>
+    <svg {...frame}>
       <g className="houses"><Houses /></g>
       <path className="wire" d="M-1000 360Q-600 420-210 352T390 330T980 356T1400 330M-1000 380Q-600 446-210 372T390 352T980 380T1400 352" />
+      {dress.sky?.()}
       {arriving(["sky"])}
     </svg>
     <div className="rain far" />
-    <svg className="layer" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <svg {...frame}>
       <rect x="-1000" y="700" width="2400" height="900" fill="url(#ground)" />
       <ellipse className="pool" cx="150" cy="716" rx="230" ry="26" fill="url(#glow)" />
 
+      {dress.ground?.()}
       {arriving(["street"])}
 
       {/* Inside the stall */}
@@ -167,7 +180,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
       <g className="shelf">{place("shelf", shelf)}</g>
       <circle className="lampglow inside" cx="150" cy="450" r="170" fill="url(#glow)" clipPath="url(#opening)" />
 
-      <Keeper who={keeper} tool={place("making", work?.tool)} cap={<g className="head">{arriving(["head"])}</g>} />
+      <Keeper who={keeper} move={work?.move} tool={place("making", work?.tool)} cap={<g className="head">{arriving(["head"])}</g>} />
       {work?.set && place("making", <g className="signature">{work.set}</g>)}
       <rect className="dark" x="20" y="340" width="258" height="230" />
 
@@ -181,14 +194,16 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
 
       {/* Counter, posts and awning */}
       <path className="post" d={`M16 ${eaves}h9V704h-9zM273 ${eaves}h9V704h-9z`} />
-      {!(front && pieces.front === "cart") && <path className="counter" d="M10 574h278v128H10z" />}
+      {!(front && ["cart", "scooter"].includes(pieces.front)) && <path className="counter" d="M10 574h278v128H10z" />}
       {place("front", front)}
+      {front && pieces.front === "brand_front" && <><rect x="66" y="597" width="166" height="72" rx="10" fill="#fbf6ec" /><Logo logo={logo} sign={sign} lang={lang} room={LOGO_ON_FRONT} ink="var(--logo,#2f4858)" /></>}
       <path className="top" d="M4 558h290v17H4z" />
       {place("roof", roof)}
       <rect className="sign" x="12" y="262" width="272" height="64" rx="4" />
       <rect className="sign-line" x="18" y="268" width="260" height="52" rx="2" />
       <Sign lang={lang} text={sign} quiet={scene === "closed"} />
       {brand && <Strip text={brand} />}
+      {dress.over?.({ lang })}
 
       {/* The lamp that never goes out */}
       <path className="cord" d="M150 372v24" />
@@ -212,11 +227,12 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
           <path d="M214 464c-9-13 8-20 0-34s7-20 1-32" /><path d="M231 462c-10-15 9-24 0-40s8-22 1-38" /><path d="M248 464c-9-13 8-20 0-34s7-20 1-32" />
         </g>
       )}
+      {front && pieces.front === "scooter" && <Scooter />}
       <g className="cup">
         {place("vessel", vessel && (
           <g style={{ "--written": vessel.ink }}>
             {vessel.draw}
-            {vessel.room ? sign && <NameOn text={sign} lang={lang} room={vessel.room} /> : (
+            {vessel.logo ? <Logo logo={logo} sign={sign} lang={lang} room={vessel.logo} ink="var(--logo,#2f4858)" /> : vessel.room ? sign && <NameOn text={sign} lang={lang} room={vessel.room} /> : (
               <text key={lines.join()} className="cup-text" x="231" textAnchor="middle" fontSize={size}>
                 {lines.map((line, i) => <tspan key={i} x="231" y={526 + (i - (lines.length - 1) / 2) * size * 1.08 + size * 0.32}>{line.replace("\u00a0", " ")}</tspan>)}
               </text>
@@ -224,9 +240,10 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
           </g>
         ))}
       </g>
+      {work?.busy && <g className="busy">{work.busy}</g>}
 
       {/* Your place */}
-      <g className="stool"><path d="M292 662h50v9h-50z" /><path d="M297 671h7l-4 48h-7zM330 671h7l4 48h-7z" /><path d="M298 694h38v5h-38z" /></g>
+      <g className="stool">{goal === "back" && <g transform="translate(317 0)"><path d="M-27 655c0-5 3-7 8-7h38c5 0 8 2 8 7v7h-54z" className="cloth" /><path d="M-22 653h38" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".35" />{thing === null && serving && <g transform="translate(-10 84.500)">{typeof serving.draw === "function" ? serving.draw(0) : serving.draw}</g>}</g>}<path d="M292 662h50v9h-50z" /><path d="M297 671h7l-4 48h-7zM330 671h7l4 48h-7z" /><path d="M298 694h38v5h-38z" /></g>
       <g className="umbrella">
         <path className="stick" d="M352 474h4v240h-4z" />
         <g className="canopy">
@@ -242,7 +259,7 @@ export default function Stall({ scene = "opening", name = "", cup = "", offer = 
         {shown.value && <Served key={shown.key} icon={shown.value.icon} how={shown.old ? "next" : ""} />}
       </g>
       <path className="cord bracket" d="M282 352h98M300 352v14M368 352v14" />
-      {shop ? <PriceBoard shown={shown} lang={lang} /> : (
+      {shop ? <PriceBoard shown={shown} lang={lang} under={dress.board?.({ lang })} /> : (
         <g className="board">
           <rect className="board-frame" x="289" y="364" width="91" height="106" rx="3" /><rect className="board-face" x="294" y="369" width="81" height="96" rx="1" />
           <g className="price">

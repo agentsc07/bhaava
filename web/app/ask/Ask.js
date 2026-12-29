@@ -1,234 +1,278 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import campaign from "../campaign.json";
 import { metres, straight } from "../../lib/metres";
 import { Say, lineReader, pause, useFit, words } from "../ad/parts";
-import { createPlayer, record } from "../ad/sound";
-import Stall from "../scene/Stall";
+import { createPlayer } from "../ad/sound";
+import Street from "../scene/Street";
 import { useScene } from "../scene/useScene";
-import { SIGN, SITE_AREA, SITE_BACK, TAPS, UI } from "./words";
+import { listen } from "./listen";
+import { NAMES, SIGN, SITE_AREA, UI } from "./words";
 import "../scene/scene.css";
 import "./ask.css";
 
 const SILENCE_MS = 7000, FAR_M = 15_000, SAME_M = 100;
-const READ_MS_PER_WORD = { en: 330, hi: 330, te: 480 };
-const TURN = [["rain", 450], ["look", 400]], FLIP_MS = 900;
-const LANGS = ["en", "hi", "te"], NAMES = { en: "English", hi: "हिन्दी", te: "తెలుగు" };
-const START = { step: "start", mood: null, lang: "en", shop: null, product: null, thing: null, lines: [] };
-const clip = (line, wait) => line && { text: line.text, src: line.clip && `/api/clip/${line.clip}`, wait };
+const READ_MS_PER_WORD = { en: 330, hi: 330, te: 480, ta: 480 };
+const LANGS = ["en", "hi", "te", "ta"], SITES = ["music", "story", "video", "news"], PLACES = [...SITES, "web", "link", "poster", "sound"];
+const DARK_MS = 380, FLIP_MS = 700; // the stall goes dark for a moment, then the sign turns while the shopkeeper starts to speak
+const START = { step: "start", mood: null, lang: "en", shop: null, product: null, thing: null, line: null };
+const PLAY = { soft: { volume: 0.8 }, quick: { rate: 1.07 }, normal: {} };
+const clip = (line) => line && { text: line.text, src: line.clip && `/api/clip/${line.clip}` };
 const post = (what, more) => fetch("/api/count", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ what, ...more }) }).catch(() => {});
+const tell = (message) => { if (window.parent !== window) window.parent.postMessage(message, "*"); };
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Storage can be shut in a frame on someone else's site. Then the ad simply remembers nothing.
+const kept = { get: (key) => { try { return localStorage.getItem(key); } catch { return null; } }, set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* not allowed here */ } } };
+const remembered = () => { try { return JSON.parse(kept.get("andaaz:known")) ?? { shops: [] }; } catch { return { shops: [] }; } };
 
 export default function Ask() {
-  const [now, go] = useScene(START);
-  const [set, setSet] = useState(null); // areas, shops and the recorded opening
-  const [where, setWhere] = useState({ site: "music", slot: "day" });
-  const [area, setArea] = useState("");
-  const [here, setHere] = useState(null); // the viewer's own location, only after they ask for it, and only in this page
-  const [note, setNote] = useState("");
-  const [more, setMore] = useState(false); // area and language, behind one small link
-  const [talk, setTalk] = useState(false);
-  const [mic, setMic] = useState("idle"); // idle, listening, thinking, off
-  const [shown, setShown] = useState(1);
-  const [typed, setTyped] = useState("");
-  const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null);
-  const { step, mood, lang, shop, product } = now, L = campaign.languages[lang], ui = { ...L.ui, ...UI[lang] };
+  const [now, go] = useScene(START), at = useRef(START);
+  const [set, setSet] = useState(null); // areas, shops, weather and the recorded opening
+  const [where, setWhere] = useState({ site: "music", place: "music", slot: "day", shape: "full" });
+  const [area, setArea] = useState(""), [here, setHere] = useState(null); // the viewer's own location, only after they ask for it, and only in this page
+  const [note, setNote] = useState(""), [more, setMore] = useState(false);
+  const [talk, setTalk] = useState(true), [typing, setTyping] = useState(false), [mic, setMic] = useState("idle"); // idle, listening, thinking, off
+  const [typed, setTyped] = useState(""), [why, setWhy] = useState(false);
+  const stage = useRef(null), player = useRef(null), turn = useRef(0), timer = useRef(null), stopMic = useRef(null), mode = useRef({ talk: true, typing: false, off: false }), place = useRef({}), missedOnce = useRef(false);
+  const { step, mood, lang, shop, product } = now, ui = UI[lang], strip = where.shape === "strip", sound = where.shape === "sound";
+  const show = (next) => { at.current = next; go(next); if (place.current.how) tell({ type: "andaaz:step", step: next.step }); };
+  const mode_ = (more) => { Object.assign(mode.current, more); if ("talk" in more) setTalk(more.talk); if ("typing" in more) setTyping(more.typing); };
 
   useEffect(() => {
-    const q = new URLSearchParams(location.search), site = ["music", "story", "video", "news"].includes(q.get("site")) ? q.get("site") : "music";
-    const hour = new Date().getHours(), slot = ["day", "night"].includes(q.get("slot")) ? q.get("slot") : hour >= 20 || hour < 5 ? "night" : "day";
-    setWhere({ site, slot });
-    if (LANGS.includes(q.get("lang"))) go({ ...START, lang: q.get("lang") });
-    fetch(`/api/start?site=${site}&slot=${slot}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
+    const q = new URLSearchParams(location.search), from = PLACES.includes(q.get("site")) ? q.get("site") : q.get("c") ? "link" : "music", site = SITES.includes(from) ? from : "video";
+    const hour = new Date().getHours(), slot = ["day", "night"].includes(q.get("slot")) ? q.get("slot") : hour >= 20 || hour < 5 ? "night" : "day", shape = ["card", "strip", "sound"].includes(q.get("shape")) ? q.get("shape") : "full";
+    const about = { site, place: from, slot, shape, c: q.get("c") ?? "", shop: q.get("shop") ?? "", how: q.get("how") === "1" };
+    place.current = about; setWhere(about);
+    const first = LANGS.includes(q.get("lang")) ? { ...START, lang: q.get("lang") } : START;
+    show(first);
+    fetch(`/api/start?${new URLSearchParams({ site: from, slot, ...(about.c && { c: about.c }), ...(about.shop && { shop: about.shop }) })}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
       // The place this viewer chose before, or the usual one for this site. No open shop there means no ad.
-      const at = localStorage.getItem("andaaz:place") ?? SITE_AREA[site];
-      if (data.paused || !data.areas.some((a) => a.id === at)) throw new Error("nothing to show");
-      setSet(data); setArea(at);
-    }).catch(() => { go({ ...START, step: "off" }); if (window.parent !== window) window.parent.postMessage({ type: "andaaz:end" }, location.origin); });
+      const wanted = data.entry?.area ?? kept.get("andaaz:place") ?? SITE_AREA[from], spot = data.areas.some((a) => a.id === wanted) ? wanted : about.c ? data.areas[0]?.id : null;
+      if (data.paused || !spot) throw new Error("nothing to show");
+      setSet(data); setArea(spot); Object.assign(place.current, { set: data, area: spot });
+      // Start by itself where the browser lets sound play. Otherwise the first tap anywhere starts sound and microphone together.
+      if (shape === "full" && navigator.userActivation?.hasBeenActive) begin(true);
+    }).catch(() => { show({ ...first, step: "off" }); tell({ type: "andaaz:end" }); });
     return () => { interrupt(); player.current?.close(); player.current = null; };
   }, []);
 
+  const stall = () => stage.current?.querySelector(".stall");
   function interrupt() {
     clearTimeout(timer.current);
     const id = ++turn.current;
     stopMic.current?.(); stopMic.current = null;
     player.current?.stop();
+    stall()?.style.setProperty("--heard", "0");
     return id;
   }
-  function choose(id) { setArea(id); setHere(null); setNote(""); localStorage.setItem("andaaz:place", id); }
+  function choose(id) { setArea(id); place.current.area = id; setHere(null); place.current.here = null; setNote(""); kept.set("andaaz:place", id); }
   function locate() {
     setNote("locating");
-    navigator.geolocation?.getCurrentPosition(({ coords }) => {
-      const at = { lat: coords.latitude, lng: coords.longitude }, near = [...set.areas].sort((a, b) => straight(at, a) - straight(at, b))[0];
-      if (straight(at, near) > FAR_M) return setNote("far");
-      choose(near.id); setHere(at);
+    if (!navigator.geolocation) return setNote("denied");
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      const spot = { lat: coords.latitude, lng: coords.longitude }, near = [...set.areas].sort((a, b) => straight(spot, a) - straight(spot, b))[0];
+      if (straight(spot, near) > FAR_M) return setNote("far");
+      choose(near.id); setHere(spot); place.current.here = spot;
     }, () => setNote("denied"), { timeout: 8000 });
-    if (!navigator.geolocation) setNote("denied");
   }
   // Null when a shop has not said where it stands: then no distance is claimed, and it comes after the ones that have.
-  const away = (id) => { const at = set.shops.find((s) => s.id === id); return typeof at?.lat === "number" ? metres(here ?? set.areas.find((a) => a.id === area), at) : null; };
-  // Shop ids from nearest to farthest. Shops about as near as each other are tied, and the server picks the one shown least.
+  const away = (id) => { const { set: s, area: a, here: h } = place.current, spot = s.shops.find((x) => x.id === id); return typeof spot?.lat === "number" ? metres(h ?? s.areas.find((x) => x.id === a), spot) : null; };
+  // Shop ids from nearest to farthest, without the ones out of the owner's reach. Shops about as near as each other are tied, and the server picks the one shown least.
   function order() {
-    const groups = [];
-    for (const s of set.shops.filter((s) => s.area === area).map(({ id }) => ({ id, m: away(id) })).sort((a, b) => (a.m ?? Infinity) - (b.m ?? Infinity) || 0)) {
+    const groups = [], { set: s, area: a } = place.current;
+    for (const one of s.shops.filter((x) => x.area === a).map(({ id, reach }) => ({ id, reach, m: away(id) })).filter(({ m, reach }) => !reach || m === null || m <= reach).sort((x, y) => (x.m ?? Infinity) - (y.m ?? Infinity) || 0)) {
       const last = groups.at(-1);
-      if (last && (s.m === last.m || (s.m !== null && s.m - last.m < SAME_M))) last.ids.push(s.id); else groups.push({ m: s.m, ids: [s.id] });
+      if (last && (one.m === last.m || (one.m !== null && one.m - last.m < SAME_M))) last.ids.push(one.id); else groups.push({ m: one.m, ids: [one.id] });
     }
     return groups.map((g) => g.ids);
   }
 
-  // Shows a step, then speaks its lines one after another. `reaction` is a live first line that may still be on its way.
-  async function enter(next, { talking = talk, again = false, reaction = null, then = null } = {}) {
-    const id = interrupt();
-    setMic((was) => (was === "off" ? "off" : "idle"));
-    setShown(0);
-    const turned = next.shop && !again && (next.shop.id !== now.shop?.id || next.lang !== now.lang);
-    // The general stall becomes this shopkeeper's: only rain, the owner looks up, then the sign changes letter by letter.
-    if (turned && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      player.current?.place(talking ? "rain" : "none");
-      for (const [turning, ms] of TURN) { go({ ...now, step: "turning", lines: [], thing: null, product: null, turning }); await pause(ms); if (id !== turn.current) return; }
-      go({ ...next, step: "turning", lines: [], thing: null, product: null, turning: "flip" });
-      await pause(FLIP_MS);
-      if (id !== turn.current) return;
-    }
-    go(next);
-    player.current?.place(!talking || next.step === "care" ? "none" : next.step === "closed" ? "closed" : next.mood ?? "opening");
-    if (talking && next.thing && !again) player.current.thing(next.thing);
-    if (reaction) {
-      const live = await reaction;
-      if (id !== turn.current) return;
-      if (live) { next = { ...next, lines: [{ ...next.lines[0], text: live.text, src: `/api/say?t=${live.token}`, spare: next.lines[0] }, ...next.lines.slice(1)] }; go(next); }
-    }
-    const { lines } = next;
-    if (!talking) {
-      setShown(lines.length);
-      return waitFor(next, id, talking, lines.reduce((sum, line) => sum + words(line.text).length, 0) * READ_MS_PER_WORD[next.lang]);
-    }
-    for (const [i, line] of lines.entries()) {
-      await pause(again ? 0 : line.wait ?? 0);
-      if (id !== turn.current) return;
-      setShown(i + 1);
-      const heard = line.src ? await player.current.play(line.src) : await pause(words(line.text).length * READ_MS_PER_WORD[next.lang]);
-      if (id !== turn.current) return;
-      if (!heard && line.spare) return enter({ ...next, lines: [line.spare, ...lines.slice(1)] }, { talking, again: true }); // the live voice failed: say the approved line
-    }
-    then?.();
-    waitFor(next, id, talking, 0);
+  // Says one line. The words are on screen the moment it starts; without sound, they stay long enough to be read.
+  async function say(line, id, { energy = "normal", gap = 0 } = {}) {
+    if (!line || id !== turn.current) return true;
+    if (gap && mode.current.talk) await pause(gap);
+    if (id !== turn.current) return true;
+    show({ ...at.current, line: line.text });
+    const { lang: l } = at.current, read = words(line.text).length * READ_MS_PER_WORD[l];
+    if (!mode.current.talk) { await pause(read); return true; }
+    if (!line.src) { await pause(read); return true; }
+    return player.current.play(line.src, PLAY[energy]);
   }
-  // Silence never means yes: it closes the stall kindly.
-  function waitFor(at, id, talking, reading) {
+  function wait(id, what) {
     if (id !== turn.current) return;
-    if (at.step === "question" || at.step === "suggest") timer.current = setTimeout(() => close(at, talking), reading + SILENCE_MS);
-    if (at.step === "offer") timer.current = setTimeout(() => player.current?.place("none"), 8000);
+    if (mode.current.talk && !mode.current.typing && !mode.current.off) return hear(id);
+    // Silence never means yes: it closes the stall kindly.
+    timer.current = setTimeout(() => close(), what === "offer" ? SILENCE_MS * 2 : SILENCE_MS * 1.5);
   }
-  const close = (at = now, talking = talk, line = at.shut ?? set.bye[at.lang]) => enter({ ...at, step: "closed", mood: null, product: null, thing: null, lines: [clip(line, at.shop ? 900 : 2200)] }, { talking });
-  function missed(id, at = now) { if (id !== turn.current) return; setMic((was) => (was === "off" ? "off" : "idle")); waitFor(at, id, talk, talk ? 0 : SILENCE_MS); }
+  async function hear(id) {
+    let got;
+    try { got = await listen({ onOpen: (stop) => { if (id !== turn.current) return stop(); stopMic.current = stop; setMic("listening"); }, onLevel: (level) => stall()?.style.setProperty("--heard", level.toFixed(2)) }); }
+    catch { // no microphone, or it was refused: writing takes over, without an error message
+      if (id !== turn.current) return;
+      mode_({ typing: true, off: true }); setMic("off");
+      return wait(id, at.current.step);
+    }
+    if (id !== turn.current) return;
+    stopMic.current = null;
+    if (!got) return close(); // complete silence
+    setMic("thinking");
+    understand({ audio: got.audio, energy: got.energy }, id);
+  }
 
   async function ask(sent) {
-    const body = new FormData();
-    for (const [key, value] of Object.entries({ step: step === "suggest" || step === "offer" ? "answer" : "feeling", lang, area, site: where.site, order: JSON.stringify(order()), context: now.context ?? "", again: now.again ?? "", ...sent })) body.set(key, value);
-    const answer = await fetch("/api/ask", { method: "POST", body, signal: AbortSignal.timeout(6000) });
-    const line = lineReader(answer);
+    const body = new FormData(), { set: s, area: a, ...p } = place.current, { step: st, lang: l, context, again, heldYes } = at.current;
+    for (const [key, value] of Object.entries({ step: st === "question" ? "feeling" : "answer", lang: l, area: a, site: p.place, c: p.c, shop: p.shop, how: p.how ? "1" : "", order: JSON.stringify(order()), known: JSON.stringify(remembered()), context: context ?? "", again: again ?? "", ...sent })) body.set(key, value);
+    const answer = await fetch("/api/ask", { method: "POST", body, signal: AbortSignal.timeout(7000) }), line = lineReader(answer);
     return { ...(await line()), next: line };
   }
   // Every path a reply can take. Nothing is offered unless the reply was understood.
   async function understand(sent, id) {
     let got;
+    show({ ...at.current, line: at.current.line });
     try { got = await ask(sent); } catch { return missed(id); }
     if (id !== turn.current) return;
+    if (got.how) tell({ type: "andaaz:how", how: got.how });
     if (!got.result) return missed(id);
-    setTyped("");
-    const at = { ...now, lang: got.lang ?? lang };
-    if (got.result === "danger") return enter({ ...START, step: "care", lang: at.lang });
-    if (got.result === "leave" || got.result === "no") return close(at);
-    // Not understood, or nothing clearly fits: one more question, and after that a kind goodbye.
-    if (got.result === "again") return enter({ ...at, step: "question", again: got.again, lines: [clip(got.line, 300)] });
-    if (got.result === "none" || got.result === "last") return close(at, talk, got.line);
-    if (got.result === "yes") return offer();
-    if (got.result === "else") return another();
-    enter({ ...at, step: "suggest", again: null, mood: got.mood, shop: got.shop, product: null, thing: got.thing ?? null, context: got.context, shut: got.shut, label: got.label ?? now.label, twice: sent.step === "else", lines: [got.react && clip(got.react, 400), clip(got.ask, 300)].filter(Boolean) },
-      { reaction: got.mood !== "comfort" && got.react ? got.next().then((l) => l.live ?? null, () => null) : null });
+    setTyped(""); setMic(mode.current.off ? "off" : "idle"); setWhy(false); missedOnce.current = false;
+    const was = at.current, l = got.lang ?? was.lang, energy = sent.energy;
+    if (got.result === "danger") { interrupt(); return show({ ...START, step: "care", lang: l }); }
+    if (was.usual && ["no", "else"].includes(got.result)) return question({ ...START, lang: l });
+    if (got.result === "leave" || got.result === "no") return close(null, l);
+    if (got.result === "none" || got.result === "last") return close(got.line, l);
+    if (got.result === "again") { show({ ...was, step: "question", lang: l, again: got.again }); await say(clip(got.line), id); return wait(id, "question"); }
+    if (got.result === "told") {
+      show({ ...was, context: got.context });
+      await say(clip(got.line), id, { energy });
+      return id === turn.current && (got.last ? close() : wait(id, "offer"));
+    }
+    if (got.result === "yes") return accept(got, id);
+    if (got.result === "ask") {
+      await arrive({ ...was, step: "ask", again: null, mood: got.mood, lang: l, shop: got.shop, product: null, thing: null, shut: got.shut, context: got.context, usual: false }, id);
+      await say(clip(got.react), id, { energy }); await say(clip(got.line), id, { energy, gap: 250 });
+      return wait(id, "ask");
+    }
+    offer(got, id, energy);
   }
-  async function offer() {
-    const id = interrupt();
-    setMic("thinking");
-    try {
-      const answer = await fetch("/api/offer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ context: now.context }), signal: AbortSignal.timeout(6000) });
-      if (id !== turn.current) return;
-      if (!answer.ok) return close(now, talk, { text: ui.gone, clip: null });
-      const got = await answer.json(), m = away(now.shop.id);
-      if (id !== turn.current) return;
-      // The recorded distance is from the middle of the area, so it is only spoken when that is where we measured from.
-      enter({ ...now, step: "offer", product: got.product, metres: m, why: got.why, lines: [clip(got.offer, 700), !here && m !== null && got.distance?.metres === m && clip(got.distance, 250), clip(got.close, 500)].filter(Boolean) });
-    } catch { missed(id); }
+  // The general stall becomes this shopkeeper's: dark for a moment, then the sign turns letter by letter.
+  async function arrive(next, id) {
+    const changes = next.shop.id !== at.current.shop?.id || next.lang !== at.current.lang;
+    player.current?.place(mode.current.talk ? next.mood : "none");
+    if (changes && !still()) { show({ ...at.current, line: null, product: null, turning: "rain" }); await pause(DARK_MS); if (id !== turn.current) return; }
+    show({ ...next, line: null, turning: changes && !still() ? "flip" : "" });
+    if (changes) setTimeout(() => { if (id === turn.current && at.current.turning === "flip") show({ ...at.current, turning: "" }); }, FLIP_MS + 700);
   }
-  function another() { const id = interrupt(); setMic("thinking"); return understand({ step: "else" }, id); }
-
-  async function reply() {
-    const id = interrupt();
-    setShown(9);
-    let audio;
-    try { audio = await record((stop) => { if (id !== turn.current) return stop(); stopMic.current = stop; setMic("listening"); }); }
-    catch { if (id === turn.current) { setMic("off"); waitFor(now, id, talk, SILENCE_MS); } return; }
+  async function offer(got, id, energy) {
+    const was = at.current, base = { ...was, step: "offer", again: null, usual: false, mood: got.mood, lang: got.lang, context: got.context, shut: got.shut, why: got.why, label: got.label ?? was.label, from: got.from?.shop ?? null, line: null };
+    const live = got.react ? got.next().then((l) => l.live ?? null, () => null) : null;
+    if (got.from) {
+      // Not here, but next door: the first shopkeeper says so, and the street slides across.
+      await arrive({ ...base, step: "react", shop: got.from.shop, product: null, thing: null }, id);
+      if (id !== turn.current) return;
+      show({ ...at.current, beside: got.shop });
+      await say(clip(got.from.line), id, { energy });
+      if (id !== turn.current) return;
+      show({ ...at.current, line: null, sliding: true });
+      await pause(still() ? 450 : 950);
+      if (id !== turn.current) return;
+      show({ ...at.current, shop: got.shop, beside: null, sliding: false });
+    } else await arrive({ ...base, step: "react", shop: got.shop, product: null, thing: got.thing ?? null }, id);
     if (id !== turn.current) return;
-    stopMic.current = null;
-    setMic("thinking");
-    understand({ audio }, id);
+    if (mode.current.talk && got.thing) player.current.thing(got.thing);
+    if (got.react) {
+      const said = await live;
+      if (id !== turn.current) return;
+      const heard = said && (await say({ text: said.text, src: `/api/say?t=${said.token}` }, id));
+      if (id !== turn.current) return;
+      if (!heard) await say(clip(got.react), id, { energy }); // no live line, or its voice failed: the approved one
+    }
+    if (id !== turn.current) return;
+    show({ ...at.current, ...base, shop: got.shop, product: got.product, metres: away(got.shop.id) });
+    await say(clip(got.line), id, { energy, gap: 150 });
+    wait(id, "offer");
   }
-  function send(event) {
-    event.preventDefault();
-    if (!typed.trim()) return;
-    const id = interrupt();
-    setMic("thinking");
-    understand({ text: typed }, id);
+  async function accept(got, id) {
+    post("opened", { context: at.current.context });
+    show({ ...at.current, step: "yes" });
+    await say(clip(got.line), id);
+    if (id !== turn.current) return;
+    location.assign(`/market?o=${got.go}&site=${place.current.place}`); // the food app's page, with this product at this price
   }
-  function tap(key) { const id = interrupt(); setMic("thinking"); setShown(9); understand({ tap: key }, id); }
-
-  function wakeSound() { (player.current ??= createPlayer(() => stage.current?.querySelector(".stall"))).wake(); }
-  function begin(talking) {
-    if (talking) wakeSound();
-    setTalk(talking);
-    for (const part of [".say", ".label"]) document.fonts?.load(`20px ${getComputedStyle(stage.current.querySelector(part)).fontFamily}`, "चाअఅ").catch(() => {});
-    post("heard", { site: where.site, lang });
-    enter({ ...now, step: "question", lines: [clip(set.opening[lang])] }, { talking });
+  function missed(id) {
+    if (id !== turn.current) return;
+    // Not heard or not answered. Never a sale: once more, with writing beside it, and then a kind goodbye.
+    if (missedOnce.current) return close();
+    missedOnce.current = true;
+    setMic(mode.current.off ? "off" : "idle"); setTyping(true);
+    if (mode.current.talk && !mode.current.typing && !mode.current.off) hear(id); else timer.current = setTimeout(() => close(), SILENCE_MS * 1.5);
+  }
+  async function close(line, l = at.current.lang) {
+    const id = interrupt(), was = at.current, last = line ?? was.shut ?? place.current.set.bye[l];
+    setMic("idle"); setTyping(false);
+    player.current?.place(mode.current.talk ? "closed" : "none");
+    show({ ...was, lang: l, step: "closed", mood: null, product: null, thing: null, line: null });
+    await pause(was.shop ? 700 : 1500);
+    if (id !== turn.current) return;
+    await say(clip(last), id);
+  }
+  async function question(from, id = interrupt()) {
+    show({ ...from, step: "question" });
+    player.current?.place(mode.current.talk ? "opening" : "none");
+    await say(clip(place.current.set.opening[from.lang]), id);
+    wait(id, "question");
+  }
+  async function begin(talking) {
+    if (!place.current.set || at.current.step !== "start") return;
+    if (strip) tell({ type: "andaaz:open" });
+    if (where.shape === "strip" || place.current.shape === "strip") { place.current.shape = "card"; setWhere({ ...place.current }); }
+    if (talking) (player.current ??= createPlayer(stall)).wake();
+    mode_({ talk: talking, typing: !talking });
+    setMore(false);
+    for (const part of [".say", ".label"]) { const seen = stage.current?.querySelector(part); if (seen) document.fonts?.load(`20px ${getComputedStyle(seen).fontFamily}`, "चाअఅஅ").catch(() => {}); }
+    post("heard", { site: place.current.place, lang: at.current.lang });
+    const id = interrupt(), { usual } = remembered();
+    if (usual) {
+      // Someone who chose to be remembered here.
+      const got = await ask({ step: "usual" }).catch(() => ({}));
+      if (id !== turn.current) return;
+      if (got.result === "ask") {
+        await arrive({ ...at.current, step: "ask", mood: got.mood, shop: got.shop, shut: got.shut, context: got.context, usual: true }, id);
+        await say(clip(got.line), id);
+        return wait(id, "ask");
+      }
+    }
+    question(at.current, id);
   }
   function switchMode() {
-    if (!talk) wakeSound();
-    setTalk(!talk);
-    enter(now, { talking: !talk, again: true });
+    const next = !mode.current.talk, id = interrupt();
+    if (next) (player.current ??= createPlayer(stall)).wake();
+    mode_({ talk: next, typing: !next || mode.current.off }); setMic(mode.current.off ? "off" : "idle");
+    player.current?.place(next ? mood ?? "opening" : "none");
+    if (["question", "ask", "offer"].includes(step)) wait(id, step);
   }
-  function leave() {
-    interrupt();
-    player.current?.place("none");
-    if (window.parent !== window) window.parent.postMessage({ type: "andaaz:end" }, location.origin);
-    else go({ ...START, lang });
+  function write() { const id = interrupt(); mode_({ typing: true }); setMic("idle"); if (step === "start") return begin(true); wait(id, step); }
+  function send(event) {
+    event?.preventDefault();
+    if (!typed.trim()) return;
+    const id = interrupt(); setMic("thinking"); understand({ text: typed }, id);
   }
-  useFit(stage, [step, mood, lang, now.lines, set]);
+  function answer(text) { const id = interrupt(); setMic("thinking"); understand({ text }, id); }
+  function leave() { interrupt(); player.current?.place("none"); tell({ type: "andaaz:end" }); if (window.parent === window) show({ ...START, lang }); }
+  useFit(stage, [step, mood, lang, now.line, set, typing]);
 
-  const back = SITE_BACK[where.site]?.[lang] ?? ui.back[where.site], busy = mic === "thinking";
-  const style = step === "closed" ? "comfort" : mood ?? "";
-  const lines = step === "turning" ? [] : now.lines;
-  const talkButton = talk && mic !== "off" && (
-    <button className="wide talk" data-mic={mic} disabled={busy} onClick={mic === "listening" ? () => stopMic.current?.() : reply}>
-      {{ idle: step === "suggest" ? ui.answer : ui.talk, listening: ui.listening, thinking: ui.thinking }[mic]}
-      {step === "question" && mic === "idle" && <small>English, <span lang="hi">हिन्दी</span> or <span lang="te">తెలుగు</span></small>}
-    </button>
-  );
+  const back = ui.back[SITES.includes(where.place) ? where.place : "other"], busy = mic === "thinking", asking = ["question", "ask", "offer"].includes(step), here_ = set?.areas.find((a) => a.id === area);
+  const opening = set?.opening[lang]?.text, line = step === "start" ? opening : now.line, entry = set?.entry;
+  const doing = busy ? "thinking" : mic === "listening" ? "listening" : step === "start" ? "waiting" : step === "offer" && product && !now.line ? "offering" : "";
+  const base = { scene: step === "closed" ? "closed" : mood ?? "opening", lang, turning: now.turning ?? "", rain: Boolean(set?.weather?.[area]?.rain), goal: set?.goal, shape: strip ? "strip" : where.shape === "card" ? "card" : "full", doing };
+  const drawn = (s) => ({ ...base, id: s?.id ?? "host", look: s?.look ?? entry?.look ?? "tea", keeper: s?.keeper ?? entry?.keeper ?? "woman", signText: s ? s.name[lang] : SIGN[lang], brand: s?.brand });
+  const deal = product && { icon: product.icon, name: product.name[lang], price: product.price, was: product.was, reason: product.reason, lines: [product.detail[lang], shop.name[lang], now.metres !== null && ui.away(now.metres)].filter(Boolean) };
 
   return (
-    <main className="stage ask" ref={stage} lang={lang} data-lang={lang} data-step={step}>
-      {step !== "care" && (
-        <Stall scene={step === "closed" ? "closed" : mood ?? "opening"} lang={lang} turning={step === "turning" ? now.turning : ""}
-          look={shop?.look ?? "tea"} keeper={shop?.keeper ?? "woman"} signText={shop ? shop.name[lang] : SIGN[lang]} thing={now.thing}
-          product={product && { icon: product.icon, name: product.name[lang], price: product.price, lines: [product.detail[lang], shop.name[lang], now.metres !== null && ui.away(now.metres)].filter(Boolean) }} brand={shop?.brand} />
-      )}
+    <main className="stage ask" ref={stage} lang={lang} data-lang={lang} data-step={step} data-shape={where.shape} data-mic={mic} data-typing={typing || undefined}>
+      {step !== "care" && !sound && <Street from={{ ...drawn(shop), thing: now.thing, product: deal || null }} to={now.beside ? { ...drawn(now.beside), product: null } : undefined} sliding={Boolean(now.sliding)} />}
+      {sound && <div className="stall pulse" aria-hidden="true"><i /><i /><i /></div>}
+      {step === "start" && set && <button className="start" onClick={() => begin(true)}><span>{ui.tap}</span></button>}
       <div className="words" aria-live="polite">
-        <p className="label">{["closed", "care", "off"].includes(step) ? ui.label.ended : talk || step === "start" ? ui.label.voice : ui.label.silent}</p>
-        {step === "start" && <h1 className="say">{ui.invite}</h1>}
-        {lines.map(({ text }, i) => (
-          <div key={`${step}${product?.id ?? ""}${i}${i < shown}${text}`} aria-hidden={i >= shown} className={`${i ? "more" : step === "closed" && !talk ? "late" : ""} ${i < shown ? "" : "unsaid"}`}>
-            <Say text={text} style={style} as={i ? "p" : "h1"} start={i && !talk ? words(lines[0].text).length : 0} />
-          </div>
-        ))}
+        <p className="label">{["closed", "care", "off"].includes(step) ? ui.label.ended : talk ? ui.label.voice : ui.label.silent}{step === "start" && here_ && !strip && <> · {here_.name[lang].split(",")[0]}, <button aria-expanded={more} aria-controls="choices" onClick={() => setMore(!more)}>{ui.change}</button></>}</p>
+        {line && step !== "care" && <Say key={`${step}${line}`} text={line} style={step === "closed" ? "comfort" : mood ?? ""} as="h1" start={0} />}
         {step === "closed" && <div className="after"><button onClick={leave}>{back}</button></div>}
         {step === "care" && (
           <div className="care">
@@ -240,54 +284,36 @@ export default function Ask() {
         )}
         {step === "off" && <button onClick={leave}>{back}</button>}
       </div>
-      {["question", "suggest", "offer"].includes(step) && <button className="switch" onClick={switchMode}>{talk ? ui.silent : ui.hear}</button>}
+      {!["closed", "care", "off"].includes(step) && <button className="out" onClick={leave} aria-label={ui.close}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" /></svg></button>}
 
-      {step === "start" && set && (
-        <div className="answers" key="start">
-          {more && (
+      {!["closed", "care", "off", "yes"].includes(step) && set && !strip && (
+        <div className="answers">
+          {more && step === "start" && (
             <div className="choices" id="choices">
-              <div className="tongues" role="group" aria-label={ui.language}>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => go({ ...now, lang: l })}>{NAMES[l]}</button>)}</div>
+              <div className="tongues" role="group" aria-label={ui.language}>{LANGS.map((l) => <button key={l} lang={l} aria-pressed={l === lang} onClick={() => show({ ...now, lang: l })}>{NAMES[l]}</button>)}</div>
               <div className="place">
                 <select aria-label={ui.area} value={area} onChange={(e) => choose(e.target.value)}>{set.areas.map((a) => <option key={a.id} value={a.id}>{a.name[lang]}</option>)}</select>
                 <button className="soft" onClick={locate} disabled={note === "locating"}>{note === "locating" ? ui.locating : ui.locate}</button>
               </div>
+              <p className="small" role="status">{note === "far" || note === "denied" ? ui[note] : ui.promise}</p>
             </div>
           )}
-          <button className="wide talk" onClick={() => begin(true)}>{ui.start}</button>
-          <div className="small">
-            <div className="links"><button aria-expanded={more} aria-controls="choices" onClick={() => setMore(!more)}>{set.areas.find((a) => a.id === area).name[lang].split(",")[0]}, <u>{ui.change}</u></button>
-            <button onClick={() => begin(false)}><u>{ui.quiet}</u></button></div>
-            <p role="status">{note === "far" || note === "denied" ? ui[note] : ui.promise}</p>
+          {why && <p className="why">{now.why} {now.from ? ui.next : now.metres !== null && ui.nearest} {product?.reason} {ui.same}</p>}
+          {now.label && step === "offer" && <p className="why">{ui.ingredients}</p>}
+          {typing && asking && (
+            <form className="type" onSubmit={send}>
+              <input value={typed} maxLength={200} aria-label={ui.type} placeholder={step === "question" ? ui.type : ui.yesno} autoComplete="off" onFocus={() => clearTimeout(timer.current)} onChange={(e) => { clearTimeout(timer.current); setTyped(e.target.value); }} />
+              <button disabled={busy}>{ui.send}</button>
+            </form>
+          )}
+          {/* Without sound there is no voice to say yes with, so the two words stand here. */}
+          {!talk && (step === "ask" || step === "offer") && !typed && <div className="yesno"><button disabled={busy} onClick={() => answer(ui.yes)}>{ui.yes}</button><button className="soft" onClick={() => close()}>{ui.no}</button></div>}
+          <div className="links">
+            <span role="status">{busy ? ui.thinking : mic === "listening" ? ui.listening : ""}</span>
+            {step === "offer" && now.why && <button aria-expanded={why} onClick={() => setWhy(!why)}>{ui.why}</button>}
+            {!typing && step !== "react" && <button onClick={write}>{ui.typing}</button>}
+            <button onClick={step === "start" ? () => begin(false) : switchMode}>{talk ? ui.quiet : ui.hear}</button>
           </div>
-        </div>
-      )}
-      {step === "question" && (
-        <div className="answers" key="question">
-          {talkButton}
-          <form className="type" onSubmit={send}>
-            <input value={typed} maxLength={200} aria-label={ui.type} placeholder={ui.type} autoComplete="off" onFocus={() => clearTimeout(timer.current)} onChange={(e) => { clearTimeout(timer.current); setTyped(e.target.value); }} />
-            <button disabled={busy}>{busy && !talk ? ui.thinking : ui.send}</button>
-          </form>
-          {Object.entries(TAPS).map(([key, line]) => <button key={key} disabled={busy} onClick={() => tap(key)}>{line[lang]}</button>)}
-          <button className="wide soft" onClick={() => close()}>{L.leave}</button>
-        </div>
-      )}
-      {step === "suggest" && (
-        <div className="answers" key="suggest">
-          {now.label && <p className="why">{ui.ingredients}</p>}
-          {talkButton}
-          <button disabled={busy} onClick={offer}>{ui.yes}</button>
-          <button className="soft" onClick={() => close()}>{ui.no}</button>
-          {mood !== "comfort" && !now.twice && <button className="wide soft" disabled={busy} onClick={another}>{ui.else}</button>}
-        </div>
-      )}
-      {step === "offer" && (
-        <div className="answers" key="offer">
-          {now.label && <p className="why">{ui.ingredients}</p>}
-          <a className="open" target="_blank" rel="noreferrer" href={`/market?product=${product.id}&shop=${shop.id}&lang=${lang}${now.metres === null ? "" : `&m=${now.metres}`}`} onClick={() => post("opened", { context: now.context })}>{ui.open}</a>
-          <details className="why"><summary>{ui.why}</summary>{now.why} {now.metres !== null && ui.nearest} {ui.same}</details>
-          {mood !== "comfort" && !now.twice && <button className="soft" disabled={busy} onClick={another}>{ui.else}</button>}
-          <button className="soft" onClick={leave}>{back}</button>
         </div>
       )}
     </main>

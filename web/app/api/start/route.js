@@ -1,17 +1,22 @@
 import { candidates, clipIn } from "../../../lib/catalogue.js";
-import { snapshot } from "../../../lib/recorder.js";
+import { LANGS, snapshot } from "../../../lib/recorder.js";
 import { paused } from "../../../lib/meter.js";
+import { weatherAt } from "../../../lib/weather.js";
 import { OPENINGS } from "../../../lib/words.js";
 import { door } from "../../access";
 
-// What the ad needs before it can ask: areas with an open shop, where those shops are (so the browser can work out distances itself), and the recorded opening.
-// An area where nothing could be suggested right now is left out, and with no area left there is no ad.
+// What the ad needs before it can ask: areas with an open shop, where those shops are (so the browser can work out distances itself), the weather there, and the recorded opening.
+// An area where nothing could be suggested right now is left out, and with no area left there is no ad. `c` is one launch's own link, `shop` the shop whose poster was scanned.
 export async function GET(request) {
   if (door(request) !== "open") return Response.json({ error: "locked" }, { status: 401 });
-  const q = new URL(request.url).searchParams, site = OPENINGS[q.get("site")] ? q.get("site") : "music", slot = q.get("slot") === "night" ? "night" : "day";
-  const data = await snapshot(), open = new Set((await Promise.all(data.areas.map((a) => candidates({ area: a.id, site })))).flatMap(({ list }) => list.map((c) => c.shop.id))), each = (pick) => Object.fromEntries(["en", "hi", "te"].map((lang) => [lang, pick(lang)]));
+  const q = new URL(request.url).searchParams, kind = OPENINGS[q.get("site")] ? q.get("site") : "video", site = OPENINGS[q.get("site")] ? q.get("site") : null, slot = q.get("slot") === "night" ? "night" : "day", campaign = q.get("c") || undefined;
+  const data = await snapshot(), found = (await Promise.all(data.areas.map((a) => candidates({ area: a.id, site, campaign })))).flatMap(({ list }) => list), open = new Set(found.map((c) => c.shop.id)), each = (pick) => Object.fromEntries(LANGS.map((lang) => [lang, pick(lang)]));
+  const areas = data.areas.filter((a) => data.shops.some((s) => s.area === a.id && open.has(s.id))), plan = campaign && data.campaigns.find((c) => c.key === campaign), entry = data.shops.find((s) => s.id === q.get("shop") && open.has(s.id));
+  const reach = (id) => { const all = found.filter((c) => c.shop.id === id).map((c) => c.campaign.reach); return all.includes(null) ? null : Math.max(...all); };
   return Response.json({
-    paused: await paused(), areas: data.areas.filter((a) => data.shops.some((s) => s.area === a.id && open.has(s.id))), shops: data.shops.filter((s) => open.has(s.id)).map(({ id, area, lat, lng }) => ({ id, area, lat, lng })),
-    opening: each((lang) => clipIn(data, null, "opening", `${site}-${slot}`, null, lang)), bye: each((lang) => clipIn(data, null, "house", "bye", null, lang)),
+    paused: (await paused()) || Boolean(campaign && !plan), areas, shops: data.shops.filter((s) => open.has(s.id)).map(({ id, area, lat, lng }) => ({ id, area, lat, lng, reach: reach(id) })),
+    weather: Object.fromEntries(await Promise.all(areas.map(async (a) => [a.id, await weatherAt(a.id)]))),
+    ...(plan && { goal: plan.goal, brand: data.brands.find((b) => b.id === plan.brand)?.name }), ...(entry && { entry: { id: entry.id, area: entry.area, name: entry.name, look: entry.look, keeper: entry.keeper } }),
+    opening: each((lang) => clipIn(data, null, "opening", `${kind}-${slot}`, null, lang)), bye: each((lang) => clipIn(data, null, "house", "bye", null, lang)),
   }, { headers: { "cache-control": "no-store" } });
 }

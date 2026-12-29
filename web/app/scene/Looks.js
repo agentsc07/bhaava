@@ -5,5 +5,9 @@ import { SHELVES } from "./Shelves";
 import { FRONTS } from "./Fronts";
 import { MAKING, SERVING } from "./Work";
 import { VESSELS } from "./Vessels";
+import * as TRADES from "./Trades";
 
-export const LOOKS = { roof: ROOFS, shelf: SHELVES, front: FRONTS, making: MAKING, serving: SERVING, vessel: VESSELS };
+export const LOOKS = {
+  roof: { ...ROOFS, ...TRADES.roof }, shelf: { ...SHELVES, ...TRADES.shelf }, front: { ...FRONTS, ...TRADES.front },
+  making: { ...MAKING, ...TRADES.making }, serving: { ...SERVING, ...TRADES.serving }, vessel: { ...VESSELS, ...TRADES.vessel },
+};

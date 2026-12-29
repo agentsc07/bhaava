@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { AREAS, BRANDS, CAMPAIGNS, PRODUCTS, SHOPS, STOCK } from "./seed.js";
+import { MORE, OWNERS, PLACES, PLANS, RULES, TAMIL } from "./seed-more.js";
 import { randomBytes } from "node:crypto";
 
 // One small database holds everything, clips included: a file on this computer, or a hosted libsql database when DATABASE_URL is set.
@@ -23,10 +24,41 @@ const TABLES = [
   "create table if not exists wishes(topic text, sample integer default 0, n integer, primary key(topic, sample))",
   "create table if not exists costs(day text, job text, what text, units real, rupees real, primary key(day, job, what))",
   "create table if not exists caps(id text primary key, n real, until integer)",
+  // What an owner decides about price: one row per product, reason and known price. See rules.js.
+  "create table if not exists rules(id text primary key, campaign text, shop text default '', product text, kind text, price integer, starts text default '', ends text default '', units integer default 0, used integer default 0, day text default '', on_ integer default 1, made integer)",
+  // A sample order: never a name, a phone number, an address, a mood or anything that was said.
+  "create table if not exists orders(id text primary key, shop text, product text, price integer, n integer default 1, rule text default '', lang text, place text default '', via text default '', campaign text default '', state text default 'new', made integer, ready integer)",
+  "create index if not exists orders_shop on orders(shop, made)",
+  "create table if not exists days(campaign text, day text, spent real default 0, primary key(campaign, day))",
+  // Changes a shopkeeper asked for: kept so the last one can be undone, and so a brand can approve what is outside its limits.
+  "create table if not exists changes(id text primary key, shop text, what text, before text, state text default 'done', made integer)",
+  // How many people wanted something nobody nearby sells, from the same fixed list as wishes.
+  "create table if not exists wants(day text, topic text, area text, n integer, primary key(day, topic, area))",
+  // For catalogues too big to load: which item answers which need, in which shop, best first. Kept right by the triggers below.
+  "create table if not exists needs(shop text, brand text, need text, push integer, product text, primary key(shop, brand, need, push desc, product)) without rowid",
+  "create index if not exists needs_product on needs(product, shop)",
+  "create index if not exists stock_product on stock(product)",
+  "create index if not exists recordings_bulk on recordings(lang, mood, shop, status, ref) where kind='bulk' and live=1",
+  "create index if not exists recordings_slot on recordings(ref, shop, lang, mood) where kind='bulk'",
+  // One sentence per brand and language that a person approved, used for every item of a big catalogue.
+  "create table if not exists patterns(brand text, lang text, text text, status text default 'draft', updated integer, primary key(brand, lang))",
   "create table if not exists settings(key text primary key, value text)",
 ];
+// These read columns that older databases only get from ADDED, so they are made last.
+const LAST = [
+  "create index if not exists products_few on products(bulk) where bulk=0", // snapshot() finds the ordinary products without passing the big catalogue
+  "create trigger if not exists needs_in after insert on stock when (select bulk from products where id=new.product)=1 begin insert or ignore into needs select new.shop, p.brand, j.value, p.push, p.id from products p, json_each(p.needs) j where p.id=new.product and p.active=1; end",
+  "create trigger if not exists needs_out after delete on stock begin delete from needs where product=old.product and shop=old.shop; end",
+  "create trigger if not exists needs_change after update of push, needs, brand, active on products when new.bulk=1 begin delete from needs where product=new.id; insert or ignore into needs select s.shop, new.brand, j.value, new.push, new.id from stock s, json_each(new.needs) j where s.product=new.id and new.active=1; end",
+];
 // Columns added after the first version, for databases that already exist.
-const ADDED = [["shops", "brand", "text default ''"], ["shops", "state", "text default 'live'"], ["shops", "made", "integer"]];
+const ADDED = [["shops", "brand", "text default ''"], ["shops", "state", "text default 'live'"], ["shops", "made", "integer"],
+  ["shops", "free", "integer default 0"], ["shops", "closed", "text default ''"], ["shops", "daily", "real"], ["shops", "blocked", "text default '[]'"], ["shops", "brought_by", "text default ''"],
+  ["products", "lowest", "integer"], ["products", "push", "integer default 0"], ["products", "facts", "text default '[]'"], ["products", "needs", "text default '[]'"], ["products", "bulk", "integer default 0"],
+  ["stock", "price", "integer"], ["stock", "units", "integer"], ["stock", "back", "text default ''"],
+  ["campaigns", "goal", "text default 'today'"], ["campaigns", "hours", "text default '[\"00:00\",\"24:00\"]'"], ["campaigns", "reach", "integer"], ["campaigns", "langs", "text default '[\"en\",\"hi\",\"te\",\"ta\"]'"],
+  ["campaigns", "moods", "text default '[\"gentle\",\"cheerful\",\"straight\",\"comfort\"]'"], ["campaigns", "daily", "real"], ["campaigns", "per_yes", "real default 2"], ["campaigns", "most", "integer default 20"],
+  ["campaigns", "money", "real default 0"], ["campaigns", "given", "real default 0"], ["campaigns", "key", "text"], ["campaigns", "direction", "text default ''"], ["campaigns", "products", "text default '[]'"], ["campaigns", "launched", "integer default 1"]];
 const j = JSON.stringify;
 
 async function seed(client) {
@@ -44,6 +76,30 @@ async function seed(client) {
   ], "write");
 }
 
+// Brings the sample data of an older database up to date. Only ever adds, except where the invented shops stand.
+async function upgrade(client) {
+  const rows = async (table) => (await client.execute(`select * from ${table}`)).rows, list = [], add = (sql, ...args) => list.push({ sql, args });
+  const withTa = (text, ta) => j({ ...JSON.parse(text), ta });
+  for (const a of await rows("areas")) if (TAMIL.areas[a.id]) add("update areas set name=? where id=?", withTa(a.name, TAMIL.areas[a.id]), a.id);
+  for (const s of await rows("shops")) if (TAMIL.shops[s.id]) {
+    const owner = OWNERS[s.id];
+    add("update shops set name=?, lat=?, lng=?, lang=?, words=? where id=?", withTa(s.name, TAMIL.shops[s.id]), ...PLACES[s.id], owner?.lang ?? s.lang, owner ? j(owner.words) : s.words, s.id);
+  }
+  for (const p of await rows("products")) {
+    const more = MORE[p.id];
+    if (!more) continue;
+    add("update products set name=?, detail=?, lowest=min(price, ?), push=?, needs=?, facts=? where id=?", withTa(p.name, more.name), withTa(p.detail, more.detail), more.lowest, more.push, j(more.needs), j(more.facts), p.id);
+    add("insert or ignore into lines values(?, 'offer', 'ta', ?, 'approved', 0, ?)", p.id, more.offer, Date.now());
+  }
+  for (const r of RULES) add(`insert or ignore into rules(${Object.keys(r)}) values(${Object.keys(r).map(() => "?")})`, ...Object.values(r));
+  for (const c of await rows("campaigns")) {
+    const plan = PLANS[c.id] ?? {};
+    add("update campaigns set key=coalesce(key, ?), goal=?, most=?, money=?, daily=?, per_yes=? where id=?", randomBytes(6).toString("base64url"), plan.goal ?? "today", plan.most ?? 20, plan.money ?? 0, plan.daily ?? null, plan.per_yes ?? 2, c.id);
+  }
+  add("insert or replace into settings values('upgraded', '2')");
+  await client.batch(list, "write");
+}
+
 let ready;
 export function db() {
   return (ready ??= (async () => {
@@ -59,7 +115,9 @@ export function db() {
       const has = (await client.execute(`select 1 from pragma_table_info('${table}') where name='${column}'`)).rows.length;
       if (!has) await client.execute(`alter table ${table} add column ${column} ${kind}`).catch((error) => { if (!/duplicate column/i.test(error.message)) throw error; }); // another copy of the server got there first
     }
+    await client.batch(LAST, "write");
     if (!(await client.execute("select 1 from settings where key='seeded'")).rows.length) await seed(client);
+    if (!(await client.execute("select 1 from settings where key='upgraded'")).rows.length) await upgrade(client);
     return client;
   })().catch((error) => { ready = null; throw error; }));
 }
