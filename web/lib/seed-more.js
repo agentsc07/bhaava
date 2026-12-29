@@ -104,10 +104,13 @@ for (const [id, kn] of Object.entries(KANNADA)) { MORE[id].kn = kn; MORE[id].fac
 const R = (id, campaign, product, kind, price, more = {}) => ({ id, campaign, shop: "", product, kind, price, starts: "", ends: "", units: 0, used: 0, day: "", on_: 1, ...more });
 export const RULES = [
   R("tea-rain", "winter-evenings", "ginger-tea", "rain", 39), R("pakoda-rain", "winter-evenings", "pakoda", "rain", 55), R("chai-last", "winter-evenings", "chai-bun", "lasthour", 65),
-  R("meals-more", "near-you", "meals", "more", 105), R("dal-regular", "easy-dinners", "dal-makhani", "regular", 79), R("katli-first", "easy-dinners", "kaju-katli", "first", 230), R("namkeen-stock", "easy-dinners", "namkeen", "stock", 45, { units: 20 }),
+  R("meals-more", "near-you", "meals", "more", 105), R("dal-regular", "easy-dinners", "dal-makhani", "regular", 79), R("katli-first", "sankranti-sweets", "kaju-katli", "first", 230), R("namkeen-stock", "namkeen-lasts", "namkeen", "stock", 45, { units: 20 }), R("dosa-first", "benne-dosa", "benne-dosa", "first", 63),
 ];
 export const PLANS = {
   "winter-evenings": { goal: "today", most: 25, money: 1000, daily: 300, per_yes: 2 },
-  "easy-dinners": { goal: "slow", most: 25, money: 1500, daily: 400, per_yes: 2 },
-  "near-you": { goal: "today", most: 25, money: 1500, daily: 400, per_yes: 2 },
+  "easy-dinners": { goal: "back", most: 25, money: 1500, daily: 400, per_yes: 2 },
+  "near-you": { goal: "slow", most: 25, money: 1500, daily: 400, per_yes: 2 },
+  "benne-dosa": { goal: "new", most: 20, money: 500, daily: 300, per_yes: 3 },
+  "namkeen-lasts": { goal: "stock", most: 25, money: 500, daily: 200, per_yes: 2 },
+  "sankranti-sweets": { goal: "festival", most: 20, money: 800, daily: 300, per_yes: 3 },
 };

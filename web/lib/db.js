@@ -71,7 +71,7 @@ async function seed(client) {
     ...PRODUCTS.map((p) => add("products", { id: p.id, brand: p.brand, icon: p.id, name: j(p.name), detail: j(p.detail), fits: p.when, price: p.price, priced: 1 })),
     ...PRODUCTS.flatMap((p) => ["en", "hi", "te"].flatMap((lang) => [["offer", p.offer], ...Object.entries(p.asks)].map(([kind, line]) => add("lines", { product: p.id, kind, lang, text: line[lang], status: "approved", fluent: lang === "en" ? 1 : 0, updated: now })))),
     ...Object.entries(STOCK).flatMap(([shop, products]) => products.map((product) => add("stock", { shop, product }))),
-    ...CAMPAIGNS.map((c) => add("campaigns", { ...c, areas: j(c.areas), shops: j(c.shops), sites: j(c.sites) })),
+    ...CAMPAIGNS.map((c) => add("campaigns", { ...c, areas: j(c.areas), shops: j(c.shops), sites: j(c.sites), products: j(c.products) })),
     { sql: "insert into settings values('seeded', '1')", args: [] },
   ], "write");
 }

@@ -7,17 +7,20 @@ import { MOODS, TONGUES, rupees, share, sold } from "../demo/account";
 import { Music, News, Story, Video } from "../demo/apps";
 import { APPS } from "../demo/content";
 import Stall from "../scene/Stall";
+import { WORLDS, partOf, streetOf, worldVars } from "../scene/worlds";
 import { PEOPLE } from "./people";
 import { answer, ready } from "./real";
 
 const SCREENS = { music: Music, story: Story, video: Video, news: News };
-const READ_MS = { en: 330, hi: 330, te: 480, ta: 480 }, LEAST_MS = 1600; // long enough to read a line that has no recorded voice yet
-const HOST = { look: "tea", keeper: "woman", signText: SIGN.en, lang: "en", scene: "opening", turning: "", thing: null, product: null, doing: "" };
-const SITE = { ad: false, stall: HOST, line: null, reply: null, how: null, state: "site" }; // state: site, asked, now, done
+const READ_MS = { en: 330, hi: 330, te: 480, ta: 480, kn: 480 }, LEAST_MS = 1600; // long enough to read a line that has no recorded voice yet
+const HOST = { place: "stall", view: "stall", signText: SIGN.en, lang: "en", scene: "opening", turning: "", thing: null, product: null, doing: "" };
+// Four sites, four streets, and a different stall asking on each. The last street and keeper belong to no sample shop, so a stall that closes there is still unlike the rest.
+const HOSTS = { music: { look: "tea", keeper: "woman", street: "platform" }, story: { look: "restaurant", keeper: "grandmother", street: "sea" }, video: { look: "juice", keeper: "young_man", street: "avenue" }, news: { look: "bakery", keeper: "man", street: "highway" } };
+const SITE = ({ site }) => ({ ad: false, stall: { ...HOST, ...HOSTS[site] }, line: null, reply: null, how: null, state: "site" }); // state: site, asked, now, done
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const nothing = () => {};
 
-const SKY = 226; // how far down the words may reach, on the 390 x 760 screen, before they touch the shop's sign
+const SKY = 208; // how far down the words may reach, on the 390 x 760 screen, before they touch the shop's sign
 // A long line, such as one with a discount and its reason, is set smaller until it clears the sign.
 function Words({ line, style, live }) {
   const box = useRef(null);
@@ -36,7 +39,7 @@ function Under({ site }) {
 }
 
 export default function Wall({ fonts }) {
-  const [panels, setPanels] = useState(() => PEOPLE.map(() => SITE));
+  const [panels, setPanels] = useState(() => PEOPLE.map(SITE));
   const [playing, setPlaying] = useState(false), [note, setNote] = useState("");
   const turn = useRef(0), player = useRef(null), row = useRef(null), active = useRef(0);
   useEffect(() => () => { turn.current += 1; player.current?.close(); player.current = null; }, []);
@@ -79,7 +82,7 @@ export default function Wall({ fonts }) {
       await pause(closes ? 1500 : 200);
       if (!over()) await speak(i, line.text, line.clip && `/api/clip/${line.clip}`, lang);
     } else {
-      const { shop, mood } = got, to = { lang, scene: mood, look: shop.look, keeper: shop.keeper, signText: shop.name[lang], brand: shop.brand, doing: "", thing: got.thing ?? null };
+      const { shop, mood } = got, to = { lang, scene: mood, look: shop.look, keeper: shop.keeper, street: streetOf(SITE_AREA[site], shop.street), place: shop.place ?? "stall", signText: shop.name[lang], brand: shop.brand, doing: "", thing: got.thing ?? null };
       player.current.place(mood);
       if (!still()) { show(i, { line: null, stall: { turning: "rain", doing: "" } }); await pause(380); if (over()) return; }
       show(i, { line: null, stall: { ...to, turning: still() ? "" : "flip" } });
@@ -95,11 +98,11 @@ export default function Wall({ fonts }) {
       if (over()) return;
       await pause(200);
       const p = got.product;
-      if (p) show(i, { stall: { doing: "offering", product: { icon: p.icon, name: p.name[lang], price: p.price, was: p.was, reason: p.reason, lines: [p.detail[lang], shop.name[lang]] } } });
+      if (p) show(i, { stall: { view: "counter", doing: "offering", product: { icon: p.icon, name: p.name[lang], price: p.price, was: p.was, reason: p.reason, lines: [p.detail[lang], shop.name[lang]] } } });
       if (!over() && got.line) await speak(i, got.line.text, got.line.clip && `/api/clip/${got.line.clip}`, lang);
     }
     if (over()) return;
-    show(i, { state: "done", stall: { doing: "" } });
+    show(i, { state: "done", stall: { view: "stall", doing: "" } });
     player.current.place("none");
     await pause(700);
   }
@@ -107,14 +110,14 @@ export default function Wall({ fonts }) {
   async function start() {
     const id = ++turn.current;
     (player.current ??= createPlayer(() => phone(active.current)?.querySelector(".stall"))).wake();
-    setNote(""); setPlaying(true); setPanels(PEOPLE.map(() => SITE));
+    setNote(""); setPlaying(true); setPanels(PEOPLE.map(SITE));
     const sets = await Promise.all(PEOPLE.map((p) => ready(p.site)));
     if (id !== turn.current) return;
     if (sets.some((s) => !s)) { setPlaying(false); return setNote("No shop is open right now, or the ads are paused, so there is no ad break."); }
     await pause(400);
-    // The ad break opens on all four at once, with the same shopkeeper.
+    // The ad break opens on all four at once.
     active.current = 0;
-    for (const [i, set] of sets.entries()) { if (id !== turn.current) return; show(i, { ad: true, state: "asked", line: set.opening.en.text, stall: { rain: Boolean(set.weather?.[SITE_AREA[PEOPLE[i].site]]?.rain) } }); await pause(still() ? 0 : 140); }
+    for (const [i, set] of sets.entries()) { if (id !== turn.current) return; show(i, { ad: true, state: "asked", line: set.opening.en.text, stall: { time: partOf(new Date().getHours()), rain: Boolean(set.weather?.[SITE_AREA[PEOPLE[i].site]]?.rain) } }); await pause(still() ? 0 : 140); }
     await speak(0, sets[0].opening.en.text, sets[0].opening.en.clip && `/api/clip/${sets[0].opening.en.clip}`, "en");
     for (const i of PEOPLE.keys()) { if (id !== turn.current) return; await person(i, sets[i], id); }
     if (id === turn.current) setPlaying(false);
@@ -122,7 +125,7 @@ export default function Wall({ fonts }) {
   function stop() {
     turn.current += 1;
     player.current?.stop(); player.current?.place("none");
-    setPanels((all) => all.map((p) => (p.state === "done" ? p : SITE)));
+    setPanels((all) => all.map((p, n) => (p.state === "done" ? p : SITE(PEOPLE[n]))));
     setPlaying(false);
   }
 
@@ -134,9 +137,9 @@ export default function Wall({ fonts }) {
       </header>
       <div className="row" ref={row} role="group" aria-label="Four phones" tabIndex={-1}>
         {PEOPLE.map(({ site }, i) => {
-          const p = panels[i], { how, reply, stall } = p;
+          const p = panels[i], { how, reply, stall } = p, world = Object.hasOwn(WORLDS, stall.scene) ? stall.scene : "opening";
           return (
-            <section key={site} data-state={p.state} aria-label={APPS[site].name}>
+            <section key={site} className="world" style={worldVars(world, stall.time)} data-world={world} data-state={p.state} aria-label={APPS[site].name}>
               <div className="phone"><div className="canvas">
                 <Under site={site} />
                 {p.ad && (

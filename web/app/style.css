@@ -1,4 +1,18 @@
-* { box-sizing:border-box; } body { margin:0; background:#17151c; }
+* { box-sizing:border-box; } body { margin:0; background:#16203a; }
 ::selection { background:#ffc774; color:#17151c; }
-/* Every page names the Telugu fonts after the main ones. Tamil stands behind them, so those pages show Tamil too. */
-html { --font-telugu:var(--font-telugu-face),var(--font-tamil); --font-telugu-text:var(--font-telugu-text-face),var(--font-tamil-text); }
+/* The text face in all five scripts, and the painted Telugu, Tamil and Kannada that stand behind Yatra One. */
+html { --font-text:var(--anek-latin),var(--anek-hindi),var(--anek-telugu),var(--anek-tamil),var(--font-kn); --font-telugu-text:var(--anek-telugu),var(--anek-tamil),var(--font-kn); --font-telugu:var(--font-telugu-face),var(--font-tamil),var(--font-sign-kn);
+  /* One day, top to bottom, for every page. */
+  --morning:#fff1d8; --noon:#f6c465; --evening:#d9607a; --dusk:#5a3a66; --midnight:#16203a;
+  /* Fine paper grain, so a long fade never shows bands. */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .42 .5 .5 0 0 -.36'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E"); }
+/* A mood's colours are real colours to the browser, so a page that sets them with worldVars() can melt from one world to the next. */
+@property --sky-1 { syntax:"<color>"; inherits:true; initial-value:#16263a; } @property --sky-2 { syntax:"<color>"; inherits:true; initial-value:#5a3a66; } @property --sky-3 { syntax:"<color>"; inherits:true; initial-value:#d9607a; }
+@property --glow { syntax:"<color>"; inherits:true; initial-value:#ffd58a; } @property --ink { syntax:"<color>"; inherits:true; initial-value:#17151c; } @property --accent { syntax:"<color>"; inherits:true; initial-value:#ffc875; } @property --on-accent { syntax:"<color>"; inherits:true; initial-value:#2a1a12; }
+.world, .ask { transition:--sky-1 .9s ease-in-out,--sky-2 .9s ease-in-out,--sky-3 .9s ease-in-out,--glow .9s ease-in-out,--ink .9s ease-in-out,--accent .9s ease-in-out,--on-accent .9s ease-in-out; }
+
+/* Our question, painted on the wall in every script we speak. Very faint, and gone before any edge. */
+.asked-wall { position:absolute; inset:0; z-index:-1; overflow:hidden; display:flex; flex-direction:column; justify-content:space-evenly; pointer-events:none; user-select:none; color:var(--wall-ink,#fff1d8); opacity:var(--wall-faint,.07); font:400 var(--wall-size,clamp(44px,min(9vw,11.5svh),140px))/1.3 var(--font-display),var(--font-telugu),serif;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 16% 84%,#0000),linear-gradient(#0000,#000 16% 84%,#0000); -webkit-mask-composite:source-in; mask:linear-gradient(90deg,#0000,#000 16% 84%,#0000) intersect,linear-gradient(#0000,#000 16% 84%,#0000); }
+.asked-wall i { flex:none; align-self:center; font-style:normal; white-space:nowrap; } .asked-wall i:nth-child(odd) { transform:translateX(-10%); } .asked-wall i:nth-child(even) { transform:translateX(10%); }
+@media (prefers-reduced-motion:reduce) { .world, .ask { transition:none; } }

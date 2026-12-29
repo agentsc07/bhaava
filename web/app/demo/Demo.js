@@ -5,6 +5,7 @@ import { APPS } from "./content";
 import { Music, News, Story, Video } from "./apps";
 import { Icon } from "./art";
 import How from "./How";
+import { WORLDS, worldVars } from "../scene/worlds";
 
 const SCREENS = { music: Music, story: Story, video: Video, news: News };
 const WAIT = 6, TICK = 0.25, LEAVE = 520;
@@ -31,7 +32,7 @@ export default function Demo({ fonts }) {
   const [phase, setPhase] = useState("before"); // before, ad, leaving, after
   const [wait, setWait] = useState(WAIT);
   const [shut, setShut] = useState(false); // no shop is open, or every ad is paused: the slot stays empty
-  const [told, setTold] = useState({ how: null, step: null, run: 0 }); // what the ad says about its own choice, for the panel beside it
+  const [told, setTold] = useState({ how: null, step: null, mood: undefined, run: 0 }); // what the ad says about its own choice, for the panel beside it
   const frame = useRef(null), screen = useRef(null), asked = useRef(false), held = useRef(false);
 
   const app = APPS[id], state = states[id], Screen = SCREENS[id];
@@ -93,7 +94,7 @@ export default function Demo({ fonts }) {
   const open = async () => {
     const got = await fetch(`/api/start?site=${id}&slot=${when}`).then((r) => r.json(), () => null), at = localStorage.getItem("andaaz:place") ?? SITE_AREA[id];
     const some = Boolean(got && !got.paused && got.areas?.some((a) => a.id === at));
-    setShut(!some); setTold((was) => ({ how: null, step: null, run: was.run + 1 })); setPhase(some ? "ad" : "after");
+    setShut(!some); setTold((was) => ({ how: null, step: null, mood: undefined, run: was.run + 1 })); setPhase(some ? "ad" : "after");
   };
   const start = () => { asked.current = true; aim(); open(); };
   const end = useCallback(() => { aim(); setPhase((now) => (now === "ad" ? "leaving" : now)); }, [aim]);
@@ -104,7 +105,7 @@ export default function Demo({ fonts }) {
       const { type, how, step } = e.data ?? {};
       if (type === "andaaz:end") end();
       if (type === "andaaz:how" && how) setTold((was) => ({ ...was, how, run: was.run + 1 }));
-      if (type === "andaaz:step") setTold((was) => ({ ...was, step }));
+      if (type === "andaaz:step") setTold((was) => ({ ...was, step, ...("mood" in e.data && { mood: e.data.mood }) }));
     };
     addEventListener("message", hear);
     return () => removeEventListener("message", hear);
@@ -127,8 +128,11 @@ export default function Demo({ fonts }) {
   const choose = (next) => {
     if (next === id && !inAd) return;
     asked.current = false;
-    setId(next); setShut(false); setTold((was) => ({ how: null, step: null, run: was.run + 1 })); setPhase("before"); setWait(WAIT);
+    setId(next); setShut(false); setTold((was) => ({ how: null, step: null, mood: undefined, run: was.run + 1 })); setPhase("before"); setWait(WAIT);
   };
+
+  // The page takes the ad's own world. The ad names it with each step; until it does, the mood in its reply is used.
+  const said = told.mood === undefined ? told.how?.mood : told.mood, world = Object.hasOwn(WORLDS, said ?? "") ? said : "opening";
 
   const action = inAd ? "Close the ad" : phase === "after" ? "Replay the ad break" : "Skip to the ad break";
   const act = inAd ? end : start;
@@ -152,7 +156,7 @@ export default function Demo({ fonts }) {
   );
 
   return (
-    <main className={`demo ${fonts}`} data-app={id} data-phase={phase}>
+    <main className={`demo world ${fonts}`} data-app={id} data-phase={phase} data-world={world} style={worldVars(world)}>
       <div className="intro">
         <h1>Ads guess who you are. Ours asks how you are.</h1>
         <p className="lead">It asks how your day is, then answers with something that fits, from a shop near you, in your language. No tracking.</p>

@@ -101,5 +101,13 @@ export const STOCK = {
   taaza: ["mosambi", "sugarcane", "nimbu-soda"], gulab: ["kaju-katli", "gulab-jamun"], lakhmela: ["dal-makhani", "khichdi", "cold-coffee"],
   "namma-darshini": ["benne-dosa", "idli-vada", "filter-coffee"], "amma-mess": ["curd-rice", "meals", "filter-coffee"], selvi: ["cut-fruit", "bananas"], malligai: ["jasmine", "puja-flowers"],
 };
-const plan = (id, brand, name, budget) => ({ id, brand, name, areas: AREAS.map((a) => a.id), shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends: "2027-02-28", budget });
-export const CAMPAIGNS = [plan("winter-evenings", "chai-adda", "Winter evenings", 5000), plan("easy-dinners", "ghar-jaisa", "Easy dinners and good news", 8000), plan("near-you", "lakhmela", "From the shop near you", 8000)];
+const plan = (id, brand, name, budget, products = [], ends = "2027-02-28") => ({ id, brand, name, areas: AREAS.map((a) => a.id), shops: Object.keys(STOCK), sites: all, starts: "2026-12-01", ends, budget, products });
+// One campaign for each goal. No product is in two of them.
+export const CAMPAIGNS = [
+  plan("winter-evenings", "chai-adda", "Winter evenings", 5000),
+  plan("easy-dinners", "ghar-jaisa", "Easy dinners, again", 8000, ["dal-makhani", "curd-rice", "khichdi", "nimbu-soda", "idli-vada"]),
+  plan("near-you", "lakhmela", "Quiet afternoons, near you", 8000),
+  plan("benne-dosa", "ghar-jaisa", "Benne dosa is here", 5000, ["benne-dosa"]),
+  plan("namkeen-lasts", "ghar-jaisa", "Namkeen while it lasts", 3000, ["namkeen"]),
+  plan("sankranti-sweets", "ghar-jaisa", "Sankranti sweets", 6000, ["kaju-katli", "gulab-jamun"], "2027-01-17"),
+];

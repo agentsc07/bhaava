@@ -42,3 +42,7 @@
 .ask[data-dry] .stall:is([data-scene=gentle],[data-scene=comfort]):not([data-turn=rain],[data-turn=look],[data-turn=flip]) .rain { visibility:hidden; }
 /* Vowel signs above and below the line need the room in every shape, not only the full one. */
 .ask:is([data-shape=card],[data-shape=sound])[data-lang=hi] .say { line-height:1.36; } .ask:is([data-shape=card],[data-shape=sound]):is([data-lang=te],[data-lang=ta],[data-lang=kn]) .say { line-height:1.5; }
+/* The small shapes put their words on a dark band at every hour, so the writing there is always light. */
+.ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) .words, .ask:is([data-shape=card],[data-shape=strip],[data-shape=sound]) .words :is(.say,.label,button) { color:#fff1d8 !important; }
+/* Where there is little room, Yes and No are enough: the typing box would cover the price board or the words. */
+.ask[data-shape=sound] .type:has(~.yesno) { display:none; } @media (max-height:740px) { .ask[data-shape=full] .type:has(~.yesno) { display:none; } }

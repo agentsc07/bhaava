@@ -19,6 +19,7 @@ function order(set, area) {
 // One typed reply, sent the way the live ad sends it. The language is not told: it is worked out from the words.
 // `live` is the line written for this reply, which arrives a moment later, or null.
 export async function answer(set, site, text) {
+  fetch("/api/count", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ what: "heard", site, lang: "en" }), keepalive: true }).catch(() => {}); // this phone’s ad was heard too
   const body = new FormData(), area = SITE_AREA[site];
   for (const [key, value] of Object.entries({ step: "feeling", lang: "en", area, site, order: JSON.stringify(order(set, area)), how: "1", text })) body.set(key, value);
   const next = lineReader(await fetch("/api/ask", { method: "POST", body, signal: AbortSignal.timeout(7000) }));

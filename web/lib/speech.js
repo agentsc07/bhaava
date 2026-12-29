@@ -84,6 +84,9 @@ export function likeness(want, heard) {
 const COUNTS = ["one two three four five six seven eight nine ten eleven twelve", "एक दो तीन चार पाँच छह सात आठ नौ दस", "ఒక రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది", "ஒரு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒன்பது பத்து", "ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು"];
 const FIGURE = new Map(COUNTS.flatMap((line) => line.normalize("NFC").split(" ").map((word, i) => [word, String(i + 1)])));
 export const figures = (text) => flat(text).trim().split(" ").map((word) => FIGURE.get(word) ?? word).join(" ");
+// Names have no one spelling: speech recognition may write a plain letter for a breathy or a heavy one, or a short vowel for a long one.
+const PLAINER = { "ఖ": "క", "ఘ": "గ", "ఠ": "ట", "థ": "త", "ధ": "ద", "భ": "బ", "ళ": "ల", "ణ": "న", "ే": "ె", "ో": "ొ", "ಖ": "ಕ", "ಘ": "ಗ", "ಠ": "ಟ", "ಥ": "ತ", "ಧ": "ದ", "ಭ": "ಬ", "ಳ": "ಲ", "ಣ": "ನ", "ೇ": "ೆ", "ೋ": "ೊ" };
+const simply = (text) => text.normalize("NFC").replace(/./gu, (c) => PLAINER[c] ?? c);
 export function problems(heard, { text, facts, lang }) {
   const said = flat(heard), wrong = [];
   if (facts?.price) {
@@ -92,7 +95,7 @@ export function problems(heard, { text, facts, lang }) {
     // A second amount would be a different price.
     if (numbers.some((n) => Number(n) > facts.price && !flat(text).includes(` ${n} `))) wrong.push("another number");
   }
-  for (const name of ["shop", "product"]) if (facts?.[name] && likeness(facts[name], heard) < 0.6) wrong.push(name === "shop" ? "shop name" : "product name");
+  for (const name of ["shop", "product"]) if (facts?.[name] && Math.max(likeness(facts[name], heard), likeness(simply(facts[name]), simply(heard))) < 0.6) wrong.push(name === "shop" ? "shop name" : "product name");
   const rest = text.replace(PRICE[lang](facts?.price ?? 0), "");
   if (Math.max(likeness(rest, heard), likeness(figures(rest), figures(heard))) < 0.62) wrong.push("wording");
   // A fact such as "eight pieces" must be heard with the same number.

@@ -1,36 +1,36 @@
-/* /wall only: one evening sky over four phones. Each phone is drawn at 390 x 760 and scaled to its column, so the picture is the same at every size. */
-body:has(> .four) { background:#16263a; }
-.four { --cream:#fff1d8; --lamp:#ffc774; --ink:#17151c; --out:cubic-bezier(.16,1,.3,1); height:100svh; min-height:640px; display:flex; flex-direction:column; color:var(--cream); background:linear-gradient(#16263a,#2f3f58 62%,#54445f); font:400 17px/1.4 var(--font-text),var(--font-telugu-text),sans-serif; }
+/* /wall only: one sky, dusk going to night, over four phones. Behind each phone hangs that person's own light, and it changes with their mood. Each phone is drawn at 390 x 760 and scaled to its column, so the picture is the same at every size. */
+body:has(> .four) { background:var(--midnight); }
+.four { --cream:#fff1d8; --lamp:#ffc774; --night:#17151c; --out:cubic-bezier(.16,1,.3,1); height:100svh; min-height:640px; display:flex; flex-direction:column; color:var(--cream); position:relative; isolation:isolate; overflow-x:clip; background:var(--grain),linear-gradient(in oklab,var(--midnight),#35305a 60%,var(--dusk)); font:400 17px/1.4 var(--font-text),var(--font-telugu-text),sans-serif; }
 .four :is(h1,p) { margin:0; }
 .four > header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:clamp(14px,2.2vh,26px) clamp(20px,3.4vw,72px) clamp(10px,1.6vh,20px); }
-.four > header div { display:flex; align-items:baseline; gap:clamp(16px,2vw,36px); } .four > header a { font:400 clamp(20px,1.7vw,30px)/1 var(--font-display),serif; color:var(--lamp); text-decoration:none; }
+.four > header div { display:flex; align-items:baseline; gap:clamp(16px,2vw,36px); } .four > header a { font:400 clamp(22px,1.7vw,30px)/1 var(--font-display),serif; color:var(--lamp); text-decoration:none; }
 .four h1 { font:400 clamp(28px,2.9vw,54px)/1.1 var(--font-display),serif; text-wrap:balance; }
-.four > header button { flex:none; min-height:56px; padding:10px 26px; border:0; border-radius:12px; background:var(--lamp); color:var(--ink); font:600 clamp(17px,1.25vw,22px)/1.2 var(--font-text),sans-serif; cursor:pointer; } .four > header button:hover { background:#ffd798; }
+.four > header button { flex:none; min-height:56px; padding:10px 26px; border:0; border-radius:12px; background:var(--lamp); color:var(--night); font:600 clamp(17px,1.25vw,22px)/1.2 var(--font-text),sans-serif; cursor:pointer; transition:background-color .2s; } .four > header button:hover { background:#ffd798; }
 .four :is(button,a):focus-visible { outline:3px solid var(--cream); outline-offset:3px; }
 
 .four .row { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(12px,1.6vw,34px); padding:0 clamp(20px,3.4vw,72px); outline:none; }
-.four section { min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; transition:opacity .7s; }
-.four .phone { flex:1 1 0; min-height:0; aspect-ratio:390/760; max-width:100%; border-radius:clamp(20px,2.2vw,38px); outline:clamp(5px,.5vw,9px) solid #0b0a0e; overflow:hidden; background:var(--ink); container-type:size; transition:transform .8s var(--out),outline-color .6s; }
+.four section { min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; position:relative; }
+.four section::before { content:""; position:absolute; z-index:-1; inset:-12% -38% 178px; background:radial-gradient(closest-side,var(--sky-3),color-mix(in srgb,var(--sky-2) 82%,#0000) 48%,#0000); opacity:.92; pointer-events:none; } .four section[data-world=opening]::before { opacity:.4; } .four section::before { transition:opacity .9s ease-in-out; }
+.four .phone { flex:1 1 0; min-height:0; aspect-ratio:390/760; max-width:100%; border-radius:clamp(20px,2.2vw,38px); outline:clamp(5px,.5vw,9px) solid #0b0a0e; overflow:hidden; background:var(--night); container-type:size; transition:outline-color .2s; }
 .four .canvas { position:relative; width:390px; height:760px; transform:scale(tan(atan2(100cqw,390px))); transform-origin:0 0; }
-/* The one being answered steps forward; the others wait in the dark */
-.four[data-one=true] section:is([data-state=asked],[data-state=site]) { opacity:.62; } .four[data-one=true] section[data-state=done] { opacity:.8; }
-.four section[data-state=now] .phone { outline-color:var(--lamp); } .four[data-one=true] section:not([data-state=now]) .phone { transform:scale(.955); }
+/* The one being answered has a lit frame */
+.four section[data-state=now] .phone { outline-color:var(--lamp); }
 
 .four .demo { position:absolute; inset:0; display:block; height:auto; min-height:0; padding:0; background:none; } .four .demo .app > header { min-height:60px; } .four .demo .under { padding-top:10px; } .four .demo .news { overflow:hidden; } .four .demo .news article { padding-top:16px; }
-.four .stage { position:absolute; inset:0; animation:rise .8s var(--out); } @keyframes rise { from { transform:translateY(100%); } }
+.four .stage { position:absolute; inset:0; --ink:inherit; color:var(--ink); animation:shutter .6s var(--out); }
 .four .layer { transform:none; }
-.four .stage .words { top:20px; left:22px; right:22px; width:auto; } .four .stage .label { margin:0 0 8px; font-size:15px; }
-.four .stage .say { font-size:calc(31px * var(--fit,1) * var(--script,1)); max-width:none; } .four .stage .say.cheerful { font-size:calc(34px * var(--fit,1) * var(--script,1)); line-height:1.16; } .four .stage .say:is(.gentle,.comfort) { font-size:calc(29px * var(--fit,1) * var(--script,1)); line-height:1.3; letter-spacing:.01em; }
-.four .stage[data-lang=te] .say { --script:1; } .four .stage[data-lang=ta] .say { --script:.9; line-height:1.45; } .four .stage:is([data-lang=te],[data-lang=hi]) .say { line-height:1.4; } .four .stage:is([data-lang=hi],[data-lang=te],[data-lang=ta]) .say { letter-spacing:0; }
+.four .stage .words { top:20px; left:22px; right:22px; width:auto; } .four .stage .label { margin:0 0 8px; font-size:16px; color:inherit; } .four .stage .say .word { animation:none; }
+.four .stage .say { font-size:calc(31px * var(--fit,1) * var(--script,1)); max-width:none; } .four .stage .say.cheerful { font-size:calc(34px * var(--fit,1) * var(--script,1)); line-height:1.16; } .four .stage .say:is(.gentle,.comfort) { font-size:calc(29px * var(--fit,1) * var(--script,1)); line-height:1.3; letter-spacing:0; }
+.four .stage[data-lang=te] .say { --script:1; } .four .stage:is([data-lang=ta],[data-lang=kn]) .say { --script:.9; line-height:1.45; } .four .stage:is([data-lang=te],[data-lang=hi]) .say { line-height:1.4; } .four .stage:is([data-lang=hi],[data-lang=te],[data-lang=ta],[data-lang=kn]) .say { letter-spacing:0; }
 /* What they typed, at the foot of the screen, where their own thumb would be */
-.four .reply { position:absolute; left:26px; right:16px; bottom:18px; width:fit-content; margin-left:auto; padding:12px 18px; border-radius:20px 20px 4px 20px; background:var(--cream); color:var(--ink); font-size:21px; line-height:1.36; font-weight:600; }
+.four .reply { position:absolute; left:26px; right:16px; bottom:18px; width:fit-content; margin-left:auto; padding:12px 18px; border-radius:20px 20px 4px 20px; background:var(--cream); color:var(--night); font-size:21px; line-height:1.36; font-weight:600; }
 
-.four .told { flex:none; width:100%; height:clamp(150px,19vh,196px); padding:clamp(12px,1.6vh,20px) 4px 0; } .four .told > * { animation:come .6s var(--out) backwards; } .four .told > :nth-child(2) { animation-delay:.3s; } .four .told > :nth-child(3) { animation-delay:.5s; } @keyframes come { from { opacity:0; transform:translateY(8px); } }
-.four .said { font-size:clamp(16px,1.2vw,20px); line-height:1.32; text-wrap:pretty; } .four .said small { margin-left:8px; font-size:.82em; color:#b9c6da; white-space:nowrap; }
-.four .got { margin-top:6px; font:400 clamp(22px,1.75vw,32px)/1.15 var(--font-display),serif; color:var(--lamp); } .four .got s { margin-left:.4em; font-size:.8em; color:#c9d3e2; } .four .got[data-sold=false] { color:#ffb3a3; }
-.four .because { margin-top:5px; font-size:clamp(15px,1.02vw,18px); line-height:1.35; color:#e3dccf; text-wrap:pretty; }
-.four .where { text-align:center; color:#c9d3e2; } .four .where b { display:block; color:var(--cream); font:400 clamp(20px,1.6vw,28px)/1.2 var(--font-display),serif; }
-.four > footer { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px 32px; padding:6px clamp(20px,3.4vw,72px) max(8px,env(safe-area-inset-bottom)); font-size:15px; color:#e3dccf; } .four > footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--cream); text-underline-offset:4px; white-space:nowrap; }
+.four .told { flex:none; width:100%; height:clamp(150px,19vh,196px); padding:clamp(12px,1.6vh,20px) 4px 0; }
+.four .said { font-size:clamp(16px,1.2vw,20px); line-height:1.32; text-wrap:pretty; } .four .said small { margin-left:8px; font-size:.9em; color:#dcd3e0; white-space:nowrap; }
+.four .got { margin-top:4px; font-weight:600; font-size:clamp(20px,1.6vw,28px); line-height:1.25; color:var(--lamp); } .four .got s { margin-left:.4em; font-size:.8em; color:#dcd3e0; } .four .got[data-sold=false] { color:#ffb3a3; }
+.four .because { margin-top:5px; font-size:clamp(16px,1.2vw,20px); line-height:1.35; color:var(--cream); text-wrap:pretty; }
+.four .where { text-align:center; } .four .where b { display:block; font-weight:600; font-size:clamp(20px,1.6vw,28px); line-height:1.25; }
+.four > footer { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px 32px; padding:6px clamp(20px,3.4vw,72px) max(8px,env(safe-area-inset-bottom)); font-size:16px; } .four > footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--cream); text-underline-offset:4px; white-space:nowrap; }
 
 /* On a phone: one at a time, the next one peeking in */
 @media (max-width:900px) {

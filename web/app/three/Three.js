@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import campaign from "../campaign.json";
 import { createPlayer } from "../ad/sound";
 import Stall from "../scene/Stall";
+import { worldVars } from "../scene/worlds";
 import "../scene/scene.css";
 import "./three.css";
 
 const PEOPLE = [
-  { name: "Asha", city: "Hyderabad", about: "student", life: "student", lang: "te", mood: "gentle" },
-  { name: "Ravi", city: "Bengaluru", about: "at work", life: "work", lang: "hi", mood: "straight" },
-  { name: "Meera", city: "Vijayawada", about: "at home", life: "home", lang: "en", mood: "cheerful" },
+  { name: "Asha", city: "Hyderabad", about: "student", life: "student", lang: "te", mood: "gentle", stall: { look: "tea", keeper: "student", street: "lane" } },
+  { name: "Ravi", city: "Bengaluru", about: "at work", life: "work", lang: "hi", mood: "straight", stall: { look: "restaurant", keeper: "moustache", street: "avenue" } },
+  { name: "Meera", city: "Vijayawada", about: "at home", life: "home", lang: "en", mood: "cheerful", stall: { look: "bakery", keeper: "grandmother", street: "platform" } },
 ];
 const { en } = campaign.languages;
 const BEFORE = { lang: "en", scene: "opening", offer: false, line: "", reply: "", run: 0 };
@@ -96,8 +97,8 @@ export default function Three() {
                 <button onClick={() => (playing === i ? stop() : start([i]))} aria-label={playing === i ? `Stop ${person.name}’s ad` : `Play ${person.name}’s ad`}>{playing === i ? "Stop" : "Play"}</button>
               </div>
               <p className="reply" lang={person.lang}>{panel.reply && <q key={panel.reply}>{panel.reply}</q>}</p>
-              <div className="stage" lang={panel.lang} data-lang={panel.lang}>
-                <Stall key={panel.run} scene={panel.scene} offer={panel.offer} lang={panel.lang} name={person.name} />
+              <div className="stage world" style={worldVars(panel.scene)} lang={panel.lang} data-lang={panel.lang}>
+                <Stall key={panel.run} {...person.stall} scene={panel.scene} offer={panel.offer} lang={panel.lang} name={person.name} />
                 <div className="words" aria-live={playing === i ? "polite" : "off"}>
                   <p className="label">{words.ui.label.voice}</p>
                   {panel.line && <p key={panel.line} className={`say ${person.mood}`} data-done={Boolean(panel.done)}>{panel.line === "offer" ? <Offer words={words} /> : panel.line}</p>}

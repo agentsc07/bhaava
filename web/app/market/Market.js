@@ -30,7 +30,7 @@ const memory = {
   drop: () => { try { localStorage.removeItem(KNOWN); } catch { /* nothing was kept */ } },
 };
 
-export default function Market({ fonts, token, product, shop, lang: asked, site, metres }) {
+export default function Market({ token, product, shop, lang: asked, site, metres }) {
   const [listing, setListing] = useState({ state: "loading" }); // loading, ready, gone, expired, failed
   const [tries, setTries] = useState(0), [count, setCount] = useState(1);
   const [order, setOrder] = useState({ state: "none" }); // none, sending, failed, new, ready
@@ -86,7 +86,7 @@ export default function Market({ fonts, token, product, shop, lang: asked, site,
     : <a className="back" href="/demo">{t.back}</a>;
 
   return (
-    <main className={`market ${fonts}`} lang={lang} data-state={state} data-order={order.state}>
+    <main className="market" lang={lang} data-state={state} data-order={order.state}>
       <header><b lang="en">Jholabaari</b>{back}</header>
       {state === "ready" ? (
         <div className="page">

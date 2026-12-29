@@ -1,4 +1,4 @@
-// Everything the page itself says. Product and shop names come from the listing. Hindi, Telugu and Tamil are drafts until a fluent speaker has checked them.
+// Everything the page itself says. Product and shop names come from the listing. Hindi, Telugu, Tamil and Kannada are drafts until a fluent speaker has checked them.
 const at = (hhmm) => { const [h, min] = hhmm.split(":").map(Number); return { h: h % 24, clock: h % 12 || 12, min, mm: String(min).padStart(2, "0") }; };
 const part = (h, [morning, noon, evening, night]) => (h >= 4 && h < 12 ? morning : h >= 12 && h < 16 ? noon : h >= 16 && h < 20 ? evening : night);
 const HI = ["सुबह", "दोपहर", "शाम", "रात"], TE = ["ఉదయం", "మధ్యాహ్నం", "సాయంత్రం", "రాత్రి"];
@@ -7,6 +7,8 @@ const hi = (t) => { const { h, clock, min, mm } = at(t); return `${part(h, HI)} 
 const te = (t) => { const { h, clock, min, mm } = at(t); return `${part(h, TE)} ${min ? `${clock}:${mm}` : `${clock} గంటల`}`; };
 const TA = ["காலை", "மதியம்", "மாலை", "இரவு"];
 const ta = (t) => { const { h, clock, min, mm } = at(t); return `${part(h, TA)} ${clock}${min ? `:${mm}` : ""} மணி`; };
+const KN = ["ಬೆಳಿಗ್ಗೆ", "ಮಧ್ಯಾಹ್ನ", "ಸಂಜೆ", "ರಾತ್ರಿ"];
+const kn = (t, [whole, half]) => { const { h, clock, min, mm } = at(t); return `${part(h, KN)} ${min ? `${clock}:${mm}${half}` : `${clock} ಗಂಟೆ${whole}`}`; }; // the ending differs after minutes
 const km = (m) => (Math.round(m / 100) / 10).toString();
 
 export const WORDS = {
@@ -61,5 +63,18 @@ export const WORDS = {
     gone: "இது இப்ப கிடைக்கல", goneWhy: "கடையில தீர்ந்து போயிருக்கலாம், இல்ல இப்ப விக்காம இருக்கலாம்.",
     failed: "இந்த பக்கம் திறக்கல", failedWhy: "உங்க இன்டர்நெட்டை பாத்துட்டு, மறுபடி முயற்சி பண்ணுங்க.", retry: "மறுபடி முயற்சி",
     back: "டெமோவுக்கு திரும்பு", invented: "Jholabaari, இந்த கடை, இதோட பிராண்ட் எல்லாமே கற்பனை.",
+  },
+  kn: {
+    order: "ಆರ್ಡರ್ ಮಾಡಿ", ordering: "ಆರ್ಡರ್ ಹೋಗ್ತಿದೆ", sample: "ಮಾದರಿ ಆರ್ಡರ್. ದುಡ್ಡು ಕಟ್ ಆಗಲ್ಲ, ಏನೂ ಡೆಲಿವರಿ ಆಗಲ್ಲ.", placed: "ಆರ್ಡರ್ ಅಂಗಡಿಗೆ ತಲುಪಿದೆ", making: "ಅಂಗಡಿಯಲ್ಲಿ ರೆಡಿ ಮಾಡ್ತಿದ್ದಾರೆ", ready: "ರೆಡಿ", readyWhy: "ರೆಡಿ ಇದೆ ಅಂತ ಅಂಗಡಿಯವರು ಈಗಷ್ಟೇ ಹೇಳಿದ್ರು.", retryOrder: "ಆರ್ಡರ್ ಹೋಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    expired: "ಈ ಆಫರ್ ಮುಗಿದಿದೆ", expiredWhy: "ನೀವು ಹೌದು ಅಂದ ಮೇಲೆ ಆಫರ್ ಅರ್ಧ ಗಂಟೆ ಇರುತ್ತೆ.", look: "ಜಾಹೀರಾತಿನಲ್ಲಿ ಹೌದು ಅಂದ್ರೆ ಮಾತ್ರ ಆರ್ಡರ್ ಶುರುವಾಗುತ್ತೆ.",
+    why: { lasthour: "ಅಂಗಡಿ ಮುಚ್ಚೋ ಸಮಯ, ಅದಕ್ಕೆ ಕಡಿಮೆ", hours: "ಈ ಸಮಯಕ್ಕೆ ಕಡಿಮೆ", stock: "ಇವು ಖಾಲಿ ಆಗೋವರೆಗೆ ಕಡಿಮೆ", first: "ಇಲ್ಲಿ ನಿಮ್ಮ ಮೊದಲ ಆರ್ಡರ್, ಅದಕ್ಕೆ ಕಡಿಮೆ", regular: "ನೀವು ಮತ್ತೆ ಬಂದ್ರಿ, ಅದಕ್ಕೆ ಕಡಿಮೆ", more: "ಒಬ್ಬರಿಗಿಂತ ಹೆಚ್ಚು ಜನಕ್ಕೆ, ಅದಕ್ಕೆ ಕಡಿಮೆ", rain: "ಮಳೆ ಬರ್ತಿದೆ, ಅದಕ್ಕೆ ಕಡಿಮೆ", hot: "ಹೊರಗೆ ಬಿಸಿಲು, ಅದಕ್ಕೆ ಕಡಿಮೆ", cold: "ಹೊರಗೆ ಚಳಿ, ಅದಕ್ಕೆ ಕಡಿಮೆ" }, was: "ಮೊದಲು",
+    remember: "ನನ್ನನ್ನು ಇಲ್ಲಿ ನೆನಪಿಡಿ", keeps: "ಈ ಅಂಗಡಿ ಮತ್ತು ಈ ವಸ್ತು ಮಾತ್ರ, ಅದೂ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ.", kept: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನೆನಪಿದೆ: ಈ ಅಂಗಡಿ, ಈ ವಸ್ತು.", forget: "ನನ್ನನ್ನು ಮರೆತುಬಿಡಿ", forgotten: "ಮರೆತುಬಿಟ್ವಿ. ಏನೂ ಇಟ್ಟುಕೊಂಡಿಲ್ಲ.",
+    returnTo: { music: "ನಿಮ್ಮ ಹಾಡಿಗೆ ಹಿಂದಿರುಗಿ", story: "ನಿಮ್ಮ ಕಥೆಗೆ ಹಿಂದಿರುಗಿ", video: "ನಿಮ್ಮ ವಿಡಿಯೋಗೆ ಹಿಂದಿರುಗಿ", news: "ಸುದ್ದಿಗೆ ಹಿಂದಿರುಗಿ", other: "ಮುಚ್ಚಿ" },
+    loading: "ರೆಡಿ ಮಾಡ್ತಿದ್ದೀವಿ", away: (m) => (m < 1000 ? `${m} ಮೀಟರ್ ದೂರ` : `${km(m)} ಕಿ.ಮೀ. ದೂರ`),
+    open: "ಈಗ ತೆರೆದಿದೆ", closed: "ಈಗ ಮುಚ್ಚಿದೆ", hours: (a, b) => (b === "24:00" ? "ಹಗಲು ರಾತ್ರಿ ತೆರೆದಿರುತ್ತೆ" : `${kn(a, ["ಯಿಂದ", "ರಿಂದ"])} ${kn(b, ["ವರೆಗೆ", "ರವರೆಗೆ"])}`),
+    quantity: "ಎಷ್ಟು ಬೇಕು", less: "ಒಂದು ಕಡಿಮೆ ಮಾಡಿ", more: "ಒಂದು ಹೆಚ್ಚು ಮಾಡಿ", total: "ಒಟ್ಟು",
+    gone: "ಇದು ಈಗ ಸಿಗ್ತಿಲ್ಲ", goneWhy: "ಅಂಗಡಿಯಲ್ಲಿ ಖಾಲಿ ಆಗಿರಬಹುದು, ಅಥವಾ ಈಗ ಮಾರ್ತಿಲ್ಲದೆ ಇರಬಹುದು.",
+    failed: "ಈ ಪುಟ ತೆರೆಯಲಿಲ್ಲ", failedWhy: "ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ನೋಡಿಕೊಂಡು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", retry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    back: "ಡೆಮೋಗೆ ಹಿಂದಿರುಗಿ", invented: "Jholabaari, ಈ ಅಂಗಡಿ ಮತ್ತು ಅದರ ಬ್ರ್ಯಾಂಡ್ ಎಲ್ಲವೂ ಕಾಲ್ಪನಿಕ.",
   },
 };

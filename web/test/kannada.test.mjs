@@ -5,7 +5,7 @@ import { fromLetters } from "../app/api/language.js";
 import { MORE } from "../lib/seed-more.js";
 import { PRODUCTS, SHOPS, STOCK } from "../lib/seed.js";
 import { heardNumbers, plainAnswer, timeHeard } from "../lib/spoken.js";
-import { kannadaNumber } from "../lib/speech.js";
+import { kannadaNumber, problems } from "../lib/speech.js";
 import { HOUSE, OPENINGS, REASONS } from "../lib/words.js";
 import { UI, NAMES } from "../app/ask/words.js";
 
@@ -38,4 +38,10 @@ test("Kannada prices are written in words, and read back as the same number", ()
   for (const [n, words] of [[230, "ಇನ್ನೂರ ಮೂವತ್ತು"], [79, "ಎಪ್ಪತ್ತೊಂಬತ್ತು"], [105, "ನೂರ ಐದು"], [120, "ನೂರ ಇಪ್ಪತ್ತು"], [500, "ಐನೂರು"]]) assert.equal(kannadaNumber(n), words);
   const wrong = []; for (let n = 1; n < 600; n++) if (!heardNumbers(kannadaNumber(n)).has(n)) wrong.push(`${n} ${kannadaNumber(n)}`);
   assert.deepEqual(wrong, []);
+});
+test("a shop name may be spelt more plainly, but a wrong shop or price is still wrong", () => {
+  const facts = { price: 90, shop: "ಲಾಖ್‌ಮೇಳಾ", product: "ಕೋಲ್ಡ್ ಕಾಫಿ" }, text = "ಕೋಲ್ಡ್ ಕಾಫಿ, ಒಂದು ದೊಡ್ಡ ಗ್ಲಾಸ್, 90 ರೂಪಾಯಿ, ಲಾಖ್‌ಮೇಳಾನಿಂದ.";
+  assert.deepEqual(problems("ಕೋಲ್ಡ್ ಕಾಫಿ ಒಂದು ದೊಡ್ಡ ಗ್ಲಾಸ್ 90 ರೂಪಾಯಿ, ಲಾಕ್ಮೆಲಾನಿಂದ", { text, facts, lang: "kn" }), []);
+  assert.ok(problems("ಕೋಲ್ಡ್ ಕಾಫಿ ಒಂದು ದೊಡ್ಡ ಗ್ಲಾಸ್ 90 ರೂಪಾಯಿ, ನೂರ್ ಬೇಕರಿಯಿಂದ", { text, facts, lang: "kn" }).includes("shop name"));
+  assert.ok(problems("ಕೋಲ್ಡ್ ಕಾಫಿ ಒಂದು ದೊಡ್ಡ ಗ್ಲಾಸ್ 80 ರೂಪಾಯಿ, ಲಾಕ್ಮೆಲಾನಿಂದ", { text, facts, lang: "kn" }).includes("price"));
 });
