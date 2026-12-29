@@ -82,16 +82,12 @@ const Sea = ({ p }) => (
   </>
 );
 
-// The dhaba's own string of coloured lights hangs across the road.
-const STRING = range(24).map((n) => { const t = n / 23; return [round(-92 + n * 25.6), round(182 + 40 * Math.sin(Math.PI * ((t * 2) % 1.0001))), 5]; });
 const Highway = ({ p }) => (
   <>
     <path d="M-104 612q80-54 180-22t170-26 150 6 108-12v144h-608z" fill={p.far} />
     <path d="M-104 640q150-26 300-6t308-10v78h-608z" fill={p.leaf2} /><path d="M-104 654q170-14 330 0t278-6v54h-608z" fill={p.leaf} />
     <path d="M414 702V174M-58 702V174M390 196h48M-82 196h48M394 214h40M-78 214h40" stroke={p.bark} strokeWidth="6" strokeLinecap="round" />
     <path d="M-104 206Q170 276 414 194T504 200M-104 222Q170 292 414 212T504 218" stroke={p.line} strokeWidth="1.300" fill="none" opacity=".75" />
-    <path d={`M${STRING.map(([x, y]) => `${x} ${y - 5}`).join("L")}`} stroke={p.line} strokeWidth="1.600" fill="none" />
-    {range(4).map((k) => <path key={k} d={ovals(STRING.filter((_, n) => n % 4 === k))} fill={[p.win, p.pop, p.trim, p.pop2][k]} />)}
     <path d="M330 700V340h7v360zM372 700V340h7v360z" fill={p.metal} /><path d="M304 270h100v76H304z" fill={p.pop2} /><path d="M308 274h92v68h-92z" fill="none" stroke={p.trim} strokeWidth="2.600" /><path d="M334 332v-28q0-10 10-10h20M355 284l11 10-11 10M380 332v-20" stroke={p.trim} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     {/* A goods truck, painted the way drivers paint them */}
     <path d="M296 562h106v94H296z" fill={p.pop} /><path d="M296 556h112v9H296z" fill={p.trim} /><path d="M302 572h94v60h-94z" fill={p.pop2} /><path d="M302 580h94M302 624h94" stroke={p.win} strokeWidth="3" /><path d="M349 584l6 12h13l-10 9 4 13-13-8-13 8 4-13-10-9h13z" fill={p.win} />
