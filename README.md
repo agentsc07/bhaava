@@ -4,7 +4,7 @@
 
 ### Ads guess who you are. Ours asks how you are.
 
-A voice ad that holds a short conversation, understands how you feel, and then suggests one thing that suits the moment, from an open shop near you. It works in English, Hindi, Telugu, Tamil and Kannada.
+Bhaava is a new kind of advertisement. It appears in the ad break of a music app, a news site or a video feed. Instead of playing the same message to everyone, it asks how you are, listens, and changes to suit your answer. It works in English, Hindi, Telugu, Tamil and Kannada.
 
 **[Try the live demo](https://askbhaava.vercel.app)** · Film: coming today · [Features](#features) · [How it works](#how-it-works) · [Run it yourself](#run-it-yourself)
 
@@ -16,19 +16,22 @@ A voice ad that holds a short conversation, understands how you feel, and then s
 
 We see advertisements every day, and most of them are repetitive, irrelevant and tiring. They guess who we are from the apps we use and the things we search for, but they have no idea how we are feeling at the moment they appear.
 
-The shopkeeper on your street does it differently. They ask how your day has been, listen, and only then suggest something. **Bhaava** (भाव, the Sanskrit word for the feeling behind the words) brings that manner to advertising.
+The shopkeeper on your street does it differently. They ask how your day has been, listen, and only then suggest something. **Bhaava** (भाव, the Sanskrit word for the feeling behind the words) brings that manner to the ad break.
 
-Here is one ad, from start to finish:
+**Where you meet it.** You are listening to music and the song pauses for an ad. Instead of a jingle, a small street stall appears and the shopkeeper speaks to you:
 
-> **Shopkeeper:** How has your evening been?  
+> *Your song pauses. The ad appears.*  
+> **The ad:** How has your evening been?  
 > **You:** Long day, I can't cook tonight.  
-> **Shopkeeper:** Tired and no cooking? Then wait, see this. *Dal makhani, eighty-nine rupees, from Lakshmi Stores.*  
-> **You:** Anything sweet?  
-> **Shopkeeper:** Sure, then look at this one…
+> **The ad:** Tired and no cooking? Then wait, see this. *Dal makhani, eighty-nine rupees, from Lakshmi Stores.*  
+> **You:** Not today.  
+> *The shopkeeper says goodbye, the stall closes, and your song carries on.*
 
-As you speak, the stall on the screen changes with you: its colours, weather, signboard, language and voice. If you say yes, the shop receives the order. If you say no, it closes kindly. If you are grieving, it does not sell to you at all.
+As you talk, the whole ad changes with you: its colours, weather, signboard, language, voice and the shop it comes from. The next person in the same ad break sees and hears a different one.
 
-**It needs no tracking and no browsing history, because it asks.** The same system serves an app with a very large catalogue or a single tea stall.
+**It does not have to end in a sale.** An ad that somebody enjoyed, or that left them alone at the right moment, has still done its job. You can ask a question, chat, look at something else, say no, or close it at any time. A yes only opens the item in the shop's app, where ordering is still your choice. If you are grieving, the ad does not sell to you at all.
+
+**It needs no tracking and no browsing history, because it asks.** The advertiser can be an app with a very large catalogue or a single tea stall.
 
 | | |
 | --- | --- |
@@ -37,48 +40,67 @@ As you speak, the stall on the screen changes with you: its colours, weather, si
 
 ## Features
 
-### For the person hearing the ad
-- **A real conversation.** Speak, type, or keep it silent. You can ask a question, joke, ask for something else or say no, and it follows what was said earlier in the same ad.
+### For the person who gets the ad
+- **An ad you can talk to.** Speak, type, or keep it silent. You can ask a question, joke, ask for something else or say no, and it follows what was said earlier in the same ad.
+- **Always a way out.** It is labelled as an ad with an AI voice, and it can be closed at any moment.
 - **Five languages.** It opens in English and switches when you do, including Hindi, Telugu, Tamil or Kannada typed in English letters. The voice, signboard, price board and buttons all change together.
 - **A mood you can see.** The colours, weather, street and voice change to suit a tired, happy, busy or sad reply.
-- **A greeting that changes.** The hello is written fresh for the time, the weather and the kind of page you are on.
+- **A different opening each time.** The hello is written fresh for the time, the weather and the kind of page you are on.
 - **The right shop.** It looks for the nearest open shop that has what fits. If the first shop does not have it, the shopkeeper sends you next door.
 - **Discounts without asking.** If one applies, you are told, and you are told why.
 - **Care before selling.** Sadness is comforted first, and nothing is offered until you agree. Grief or “leave me alone” ends the ad. If someone may be in danger, help numbers are shown instead.
 
-### For shopkeepers
+### For shopkeepers who advertise
 - **Run the shop by voice.** Say “Dal makhani is 79 till 9 tonight”. The page reads the change back and does nothing until you say yes.
 - **Join from a phone.** Open the brand's invite link or QR code, then photograph or describe the shop. A drawn stall builds itself piece by piece, and any piece can be swapped.
 - **Your own voice, if you want.** With recorded consent, the ad can speak in a clone of your voice. One button deletes it.
 - **Orders as they arrive,** announced aloud, with one button for “Ready”.
 - **Bring a neighbour,** and both shops get free yeses.
 
-### For brands and apps
-- **Launch in six questions,** with sensible answers already filled in from the goal you choose.
-- **One campaign, everywhere:** a line of code for a website, a share link, a printable poster with a QR code, and a sound-only version.
+### For brands and apps that advertise
+- **Launch an ad in six questions,** with sensible answers already filled in from the goal you choose.
+- **One ad, everywhere:** a line of code for a website, a share link, a printable poster with a QR code, and a sound-only version.
 - **Your look.** Fifteen kinds of shop, with changeable parts, streets and shopkeepers, and your own logo and colours.
 - **Rules you control:** prices, lowest price, discounts, budget, hours, distance, languages, and words that must never be said.
 - **Try a customer.** Type anything a customer might say and see what the ad would offer, and why.
 - **Direct the voice.** Describe how a line should feel, hear three takes and keep one.
 - **Catalogues of any size,** typed, read from a photographed price list, or uploaded as a spreadsheet.
-- **Results that explain themselves:** who was helped, what was ordered, what people asked for that nobody sells, and what to do next.
+- **Pay only for a yes,** not for every time the ad is shown. This is how budgets are counted; no real money moves yet.
+- **Results beyond sales:** how many people were helped, what was ordered, what people asked for that nobody sells, and what to do next.
 
 ## How it works
 
-<img src="docs/how-it-works.png" alt="You speak. Saaras turns it into words and finds the language. Prism reads the mood, reason and need. Grief, danger or no closes the ad kindly, with nothing sold. Otherwise our code keeps what is in stock, open, near and in budget, Prism picks what fits best, and our code picks the nearest shop and one fair discount. Sarvam 105B writes a reaction, Sarvam's latest TTS model says it with feeling, then the approved offer plays. A yes sends the shop the order.">
+<img src="docs/how-it-works.png" alt="Three steps. 1, the ad appears: during an ad break, a shopkeeper asks how you are, and you answer if you like. 2, the ad works out what would suit you: Saaras hears your words, Prism reads your mood and need, our code checks stock, hours, distance, budget and price, and Sarvam 105B and the TTS model react before the approved offer plays. 3, the ad ends the way you want it to: it tells you more, closes on a no, opens the item in the shop's app on a yes, or comforts you on a bad day and sells nothing in grief. Then your music, news or video carries on.">
 
-1. **Mood comes only from your words.** How loudly or quickly you speak only changes how the answer is spoken.
-2. **Code decides what is possible.** An item must be in stock, nearby, within budget, and sold by a shop that is open.
-3. **Prism decides what fits.** With a small catalogue, this happens in the same call as reading the mood. A large one is first narrowed down to eight items. Who paid more never matters.
-4. **Code chooses the shop and the price,** using the same rules for everyone.
-5. **If nothing fits, it says so.** It asks once more, then shows three things you could tap, with their prices.
+**The ad appears.** A website or app adds one line of code, and the ad opens in its normal ad break. It begins with a question, not with a product.
+
+**The ad works out what would suit you.**
+
+1. **Mood comes only from your words.** How loudly or quickly you speak only changes how the ad speaks back.
+2. **Our code decides which products the ad may show.** An item must be in stock, nearby, within the advertiser's budget, and sold by a shop that is open.
+3. **Prism decides which of them fits you.** A large catalogue is first narrowed down to eight items. Who paid more never matters.
+4. **Our code sets the shop and the price,** using the same rules for everyone.
+5. **If nothing fits, the ad says so.** It does not pretend that something suits you. It shows a few things on sale nearby, which you can tap or ignore.
+
+**The ad ends the way you want it to.**
+
+| You | The ad |
+| --- | --- |
+| Ask a question or chat | Answers from what the advertiser has approved, or says it would have to check |
+| Ask for something else | Shows another thing, from the same shop if it has one, or from a shop nearby |
+| Say no | Closes kindly at once |
+| Say yes | Opens the item in the shop's app, where you can order it or leave |
+| Sound sad | Comforts you first, and suggests something only if you agree |
+| Mention a loss, or ask to be left alone | Sells nothing and closes gently |
+
+After that, your music, news or video carries on from where it stopped.
 
 ### Built on Sarvam
 
 | Job | Sarvam product |
 | --- | --- |
 | Hearing the reply and recognising its language | Saaras |
-| Understanding mood, reason and need, choosing the product, and checking live lines | Prism |
+| Understanding mood, reason and need, choosing what to show, and checking live lines | Prism |
 | Writing the hello, the reactions and the small talk, and turning a shopkeeper's sentence into a change | Sarvam 105B |
 | Speaking, in every mood and language | Sarvam's latest TTS model, or a clone of the shopkeeper's voice |
 | Reading a photo of a shop | Clef |
