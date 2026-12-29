@@ -70,6 +70,10 @@ export function likeness(want, heard) {
   for (const pair of wanted) { const at = pool.indexOf(pair); if (at >= 0) { found += 1; pool.splice(at, 1); } }
   return wanted.length ? found / wanted.length : 1;
 }
+// Speech recognition may write a small number as a figure. "One cup" and "1 cup" are the same words.
+const COUNTS = ["one two three four five six seven eight nine ten eleven twelve", "एक दो तीन चार पाँच छह सात आठ नौ दस", "ఒక రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది", "ஒரு ரெண்டு மூணு நாலு அஞ்சு ஆறு ஏழு எட்டு ஒன்பது பத்து"];
+const FIGURE = new Map(COUNTS.flatMap((line) => line.normalize("NFC").split(" ").map((word, i) => [word, String(i + 1)])));
+export const figures = (text) => flat(text).trim().split(" ").map((word) => FIGURE.get(word) ?? word).join(" ");
 export function problems(heard, { text, facts, lang }) {
   const said = flat(heard), wrong = [];
   if (facts?.price) {
@@ -79,7 +83,10 @@ export function problems(heard, { text, facts, lang }) {
     if (numbers.some((n) => Number(n) > facts.price && !flat(text).includes(` ${n} `))) wrong.push("another number");
   }
   for (const name of ["shop", "product"]) if (facts?.[name] && likeness(facts[name], heard) < 0.6) wrong.push(name === "shop" ? "shop name" : "product name");
-  if (likeness(text.replace(PRICE[lang](facts?.price ?? 0), ""), heard) < 0.62) wrong.push("wording");
+  const rest = text.replace(PRICE[lang](facts?.price ?? 0), "");
+  if (Math.max(likeness(rest, heard), likeness(figures(rest), figures(heard))) < 0.62) wrong.push("wording");
+  // A fact such as "eight pieces" must be heard with the same number.
+  if (!facts?.price) { const got = figures(heard).split(" "); if (figures(rest).split(" ").some((word) => /^\d+$/.test(word) && word !== "1" && !got.includes(word) && !flat(heard).includes(word))) wrong.push("a number"); }
   return wrong;
 }
 export const cloneFor = async (shop, mood) => (await one("select voice_id from voices where shop=? and mood=?", [shop, mood]))?.voice_id;
