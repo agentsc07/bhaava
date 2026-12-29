@@ -207,9 +207,11 @@ export default function Stall({
         </>
       )}
       {indoors && <path className="cord" d="M52 226v38M244 226v38" />}
+      <g className="signboard">
       <rect className="sign" x="12" y="262" width="272" height="64" rx="4" />
       <rect className="sign-line" x="18" y="268" width="260" height="52" rx="2" />
       <Sign lang={lang} text={sign} quiet={scene === "closed"} />
+      </g>
       {brand && !indoors && <Strip text={brand} />}
       {dress.over?.({ lang })}
 

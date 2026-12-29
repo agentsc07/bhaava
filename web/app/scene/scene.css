@@ -52,6 +52,8 @@
 .post { fill:#2e1c1a; } .counter { fill:var(--paint-dark); } .panel { fill:var(--paint); } .top { fill:var(--timber); }
 .awning path, .cloth { fill:var(--cloth); } .awning .pale, .trim { fill:var(--cloth-pale); }
 /* The sign's frame takes the mood's own colour; the board inside it stays the shop's */
+/* Close up, the board draws in towards the price so that the whole name stays in the picture */
+.signboard { transform-box:view-box; transform-origin:284px 326px; } .stall .signboard { transition:transform var(--stallmove); } .stall[data-view=counter] .signboard { transform:scale(.78); }
 .sign { fill:var(--accent); } .sign-line { fill:var(--cloth); } .signlight { opacity:.16; pointer-events:none; }
 /* After dark one lamp lights the counter, over everything the night has covered */
 .onelamp { opacity:0; } .stall:is([data-light=gentle],[data-light=night]) .onelamp { opacity:.34; } .stall[data-light=comfort] .onelamp { opacity:.55; } .stall[data-light=closed] .onelamp { opacity:.8; } .stall[data-turn=rain] .onelamp { opacity:0; }

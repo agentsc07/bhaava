@@ -18,7 +18,7 @@ export function useFit(stage, when) {
     const words = stage.current?.querySelector(".words");
     function fit() {
       const below = stage.current?.querySelector(innerWidth >= innerHeight ? ".answers" : ".sign");
-      const limit = below ? below.getBoundingClientRect().top - 8 : innerHeight;
+      const limit = below ? below.getBoundingClientRect().top - 22 : innerHeight;
       let size = 1;
       do words.style.setProperty("--fit", size.toFixed(2)); while (words.getBoundingClientRect().bottom > limit && (size -= 0.04) > 0.55);
     }
