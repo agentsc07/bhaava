@@ -125,8 +125,8 @@ export async function POST(request) {
 
         const said = [before?.heard, heard].filter(Boolean).join(". ");
         let lang = tap || was !== "en" ? was : spoken ? spokenIn : heard ? fromLetters(heard) : null;
-        // Unclear once: ask again. Unclear twice: close kindly. Nothing is ever suggested on a guess.
-        const unsure = (data, l, line = "bye", how) => send(before ? { result: "none", lang: l, how, line: clipIn(data, null, "house", line, null, l) }
+        // Unclear once: ask again. Unclear twice: close kindly. Asking for something nobody sells is not unclear: they are told so at once. Nothing is ever suggested on a guess.
+        const unsure = (data, l, line = "bye", how, sure) => send(before || sure ? { result: "none", lang: l, how, line: clipIn(data, null, "house", line, null, l) }
           : { result: "again", lang: l, how, line: clipIn(data, null, "house", "again", null, l), again: seal({ use: "again", heard: said }, CONTEXT_MS) });
         if (!heard) return unsure((await candidates({ area, site, campaign })).data, was);
         const likely = entry ?? order[0]?.[0], got = await choose({ said, latest: heard, lang, tap, again: Boolean(before), area, site, campaign, entry, order, now, weather: await weather, visitor: likely ? visitor(likely) : {}, signal });
@@ -143,7 +143,7 @@ export async function POST(request) {
         if (got.result === "unsure") {
           // They asked for something nobody here sells: count only which kind of thing it was, and in which area.
           if (!before && got.wish) await batch([["insert into wishes values(?, 0, 1) on conflict do update set n = n + 1", [got.wish]], ["insert into wants values(?, ?, ?, 1) on conflict do update set n = n + 1", [now.day, got.wish, area]]]);
-          return unsure(data, lang, got.noFit ? "none" : "bye", how);
+          return unsure(data, lang, got.noFit ? "none" : "bye", how, got.gone);
         }
         // The price is worked out again for the shop that was really chosen, in case it is not the nearest one.
         const price = priced(data, got.pick, { now, weather: await weather, visitor: { ...visitor(got.pick.shop.id), more: got.visitor.more } });

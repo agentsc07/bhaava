@@ -4,7 +4,7 @@ const RULES = {
   en: {
     letters: /^[\x20-\x7e’…—]+$/,
     selling: /[\d₹$%<>\[\]{}*_#@/\\]|\b(beer|wine|whisky|rum|vodka|drunk|smoke|chai|tea|coffee|bun|maska|snack|drink|sip|cup|food|eat|adda|offers?|deals?|discounts?|free|price|rupees?|rs|buy|order|sale|sell|shop|stall|brand|product|cheap|best|cure|heal|medicine|doctor|guarantee|promise|fuck\w*|shit|bitch|idiot|stupid|kill|dead)\b/i,
-    pity: /\b(poor (thing|you|fellow|guy|girl|boy)|you should|you need to|you have to|just (go|sit|rest|relax|sleep|calm)|go (sit|rest|sleep|home)|calm down|take (rest|care|a break)|cheer up|don’t (worry|be)|embarrass\w*|your fault|at least)\b/i,
+    pity: /\b(poor (thing|you|fellow|guy|girl|boy)|you should|you need to|you have to|just (go|sit|rest|relax|sleep|calm)|go (sit|rest|sleep|home)|calm down|take (rest|care|a break)|cheer up|don’t (worry|be)|embarrass\w*|your fault|at least|don’t (push|force)|force yourself)\b/i,
   },
   hi: {
     letters: /^[\u0900-\u0965\u0970-\u097f\s.,!?…—’-]+$/,

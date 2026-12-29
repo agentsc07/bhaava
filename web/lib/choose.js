@@ -25,9 +25,15 @@ export const suits = (products, weather) => ({
 });
 // A product clearly fits only when one, or two alike, stand out from the rest. On vague replies the weight spreads over everything.
 // Our own tap lines already say how someone feels, so there the best fit only has to lead.
+// A tie between things that all suit is still a fit. It is only not one when "none of these" has a real chance.
 export const best = ({ probabilities: p }, tapped) => {
   const [first, second] = Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a]);
-  return first && p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.7) ? first : null;
+  return first && p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.7 || (p.none < 0.1 && p[first] >= 0.3)) ? first : null;
+};
+// In a big catalogue many items are alike, so none of them can stand out alone. When the need itself is clear, the items that serve it count as one, and the closest of them is taken.
+export const alike = ({ probabilities: p }, products, need, clearly) => {
+  const same = products.filter((x) => x.needs.includes(need)).map((x) => x.id).sort((a, b) => (p[b] ?? 0) - (p[a] ?? 0));
+  return clearly >= 0.5 && same.length && p.none < 0.3 && same.reduce((sum, id) => sum + (p[id] ?? 0), 0) >= 0.7 ? same[0] : null;
 };
 // They must also have said something particular. “Good” or “busy” alone is no reason to suggest anything.
 const particular = ({ probabilities: p }) => p.none < 0.1 && Object.entries(p).filter(([key]) => key !== "none").map(([, n]) => n).sort((a, b) => b - a).slice(0, 2).reduce((sum, n) => sum + n, 0) >= 0.8;
@@ -81,10 +87,10 @@ export async function choose({ said, latest = said, lang = null, tap = null, aga
     final = eight.length ? (await prism({ question: FEELING.asked, reply: said }, { product: suits(eight, weather) }, signal, job)).product : null;
   }
   const names = unique([...list, ...open]);
-  if (final) { how.top = top(final, names); fit = best(final, clear); }
+  if (final) { how.top = top(final, names); fit = best(final, clear) ?? (bulk && how.need ? alike(final, unique(open), how.need, answers.need.probabilities[how.need]) : null); }
   if (fit && !open.some((c) => c.product.id === fit)) fit = null; // it fits, but is not recorded in this language or not for this mood
   const pick = mood && fit && (clear || particular(answers.reason)) ? nearest(open, fit, order) : null;
-  if (!pick) return { ...base, result: "unsure", noFit: Boolean(mood), how: { ...how, why: !mood ? "Their feeling was not clear enough to act on." : "Nothing on sale clearly fits what they said, so nothing is pushed." } };
+  if (!pick) return { ...base, result: "unsure", noFit: Boolean(mood), gone: Boolean(mood) && !fit && (reason === "asked" || (final?.probabilities.none ?? 0) >= 0.6), how: { ...how, why: !mood ? "Their feeling was not clear enough to act on." : "Nothing on sale clearly fits what they said, so nothing is pushed." } };
   // The shop they are already at, or the nearest one when they named a thing. If it has nothing that fits, it may send them next door, once.
   const first = data.shops.find((s) => s.id === (entry ?? (reason === "asked" ? order.flat().find((id) => list.some((c) => c.shop.id === id)) : null)));
   let from = null, chosen = pick;
