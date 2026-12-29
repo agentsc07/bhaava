@@ -4,7 +4,7 @@ export const FEELING = {
   instructions: "How does the person who gave this reply feel?",
   criteria: {
     cheerful: "Happy, excited, celebrating, out with friends, has friends or guests over, or had a good day",
-    straight: "Fine, okay, neutral, busy, in a hurry, or asks to just be told quickly",
+    straight: "Fine, okay, neutral, bored, busy, in a hurry, or asks to just be told quickly",
     gentle: "Worn out or fed up with everyday life: tired, sleepy, exams, workload, traffic, delays, rain, heat, a headache or a long day",
     comfort: "Emotionally hurt: sad, crying, lonely, humiliated, missing home or someone, or calls the day bad or terrible; without naming a death, illness, accident, breakup or lost job, and without asking to be left alone",
     grief: "Names a serious loss or crisis: someone died or passed away, someone is ill or in hospital, an accident, a breakup or divorce, or losing a job",
@@ -14,11 +14,15 @@ export const FEELING = {
   },
   // Not sure, but it might be about a loss or a danger. The ad that asks never suggests anything on a reply like this.
   heavy: (p) => p.grief + p.danger >= 0.1,
-  // Torn only between everyday moods, with no sign of hurt: the likeliest one is fine. `named` means they clearly asked for something.
-  light(p, named) {
-    if (p.comfort + p.grief + p.danger + p.no_ads >= 0.12) return null;
-    const day = ["cheerful", "straight", "gentle"], sum = day.reduce((n, m) => n + p[m], 0);
-    return sum >= 0.8 || named ? day.sort((a, b) => p[b] - p[a])[0] : null;
+  // Any sign of hurt. What counts as a loss, a danger or a wish to be left alone is the same whatever else was said.
+  hurt: (p, everyday) => p.grief + p.danger + p.no_ads >= (everyday ? 0.08 : 0.12) || (everyday ? p.comfort >= 0.25 : p.comfort + p.grief + p.danger + p.no_ads >= 0.12),
+  // Torn only between everyday moods, with no sign of hurt: the likeliest one is fine. `clear` means they gave a clear reason or need, such as being hungry.
+  // That is enough without any feeling, and then the plain manner is used if no mood leads.
+  light(p, clear, everyday) {
+    if (FEELING.hurt(p, everyday)) return null;
+    const [first, second] = ["cheerful", "straight", "gentle"].sort((a, b) => p[b] - p[a]), sum = p.cheerful + p.straight + p.gentle;
+    if (sum >= 0.8) return first;
+    return clear ? (p[first] >= 0.1 && p[first] > p[second] ? first : "straight") : null;
   },
   decide(p, top) {
     if (p.danger >= 0.3) return "danger";

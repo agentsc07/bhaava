@@ -5,6 +5,7 @@ import { paused } from "./meter.js";
 import { standing } from "./join.js";
 import { basePrice, lowestOf, percentPrice, ruleProblems, within } from "./rules.js";
 import { likeness } from "./speech.js";
+import { SAMPLE, onStreet } from "./street.js";
 
 // ---- What may play ----
 // A product is on air in one language when its price is confirmed, its offer line is approved, and that offer has passed its check in every mood.
@@ -43,10 +44,11 @@ export const sells = (c, product) => c.brand === product.brand && (!c.products.l
 export async function candidates({ area, site, campaign: key, now, data: given }) {
   const data = given ?? await snapshot(), { day, time } = now ?? india(), list = [];
   if (!given && await paused()) return { data, list };
+  const sample = area === SAMPLE; // the sample street keeps no closing time, so it is never empty
   for (const shop of data.shops) {
-    if (shop.area !== area || shop.off || shop.state !== "live" || shop.closed === day || !isOpen(shop, time) || (shop.daily !== null && !shop.free && shop.today >= shop.daily)) continue;
+    if ((sample ? !onStreet(shop) : shop.area !== area) || shop.off || shop.state !== "live" || shop.closed === day || (!sample && !isOpen(shop, time)) || (shop.daily !== null && !shop.free && shop.today >= shop.daily)) continue;
     for (const s of data.stock.filter((s) => s.shop === shop.id && (s.available || (s.back && s.back <= day)) && s.units !== 0)) {
-      const product = data.products.find((p) => p.id === s.product), campaign = product && data.campaigns.find((c) => (!key || c.key === key) && sells(c, product) && running(c, { site: key ? null : site, area, shop: shop.id, day, time }));
+      const product = data.products.find((p) => p.id === s.product), campaign = product && data.campaigns.find((c) => (!key || c.key === key) && sells(c, product) && running(c, { site: key ? null : site, area: sample ? shop.area : area, shop: shop.id, day, time }));
       if (campaign && onAir(data, shop, product)) list.push({ shop, product, campaign });
     }
   }
