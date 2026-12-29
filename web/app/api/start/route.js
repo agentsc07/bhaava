@@ -1,3 +1,4 @@
+import { fromBulk } from "../../../lib/bulk.js";
 import { candidates, clipIn } from "../../../lib/catalogue.js";
 import { LANGS, snapshot } from "../../../lib/recorder.js";
 import { paused } from "../../../lib/meter.js";
@@ -10,7 +11,7 @@ import { door } from "../../access";
 export async function GET(request) {
   if (door(request) !== "open") return Response.json({ error: "locked" }, { status: 401 });
   const q = new URL(request.url).searchParams, kind = OPENINGS[q.get("site")] ? q.get("site") : "video", site = OPENINGS[q.get("site")] ? q.get("site") : null, slot = q.get("slot") === "night" ? "night" : "day", campaign = q.get("c") || undefined;
-  const data = await snapshot(), found = (await Promise.all(data.areas.map((a) => candidates({ area: a.id, site, campaign })))).flatMap(({ list }) => list), open = new Set(found.map((c) => c.shop.id)), each = (pick) => Object.fromEntries(LANGS.map((lang) => [lang, pick(lang)]));
+  const data = await snapshot(), found = (await Promise.all(data.areas.map(async (a) => [...(await candidates({ area: a.id, site, campaign, data })).list, ...(await fromBulk.sellers(a.id, { data, site, campaign }))]))).flat(), open = new Set(found.map((c) => c.shop.id)), each = (pick) => Object.fromEntries(LANGS.map((lang) => [lang, pick(lang)]));
   const areas = data.areas.filter((a) => data.shops.some((s) => s.area === a.id && open.has(s.id))), plan = campaign && data.campaigns.find((c) => c.key === campaign), entry = data.shops.find((s) => s.id === q.get("shop") && open.has(s.id));
   const reach = (id) => { const all = found.filter((c) => c.shop.id === id).map((c) => c.campaign.reach); return all.includes(null) ? null : Math.max(...all); };
   return Response.json({

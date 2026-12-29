@@ -57,7 +57,7 @@ export const REASONS = {
   cold_rain: { when: "says it is raining or cold", en: "You mentioned the rain or cold.", hi: "आपने बारिश या ठंड की बात की।", te: "వాన లేదా చలి గురించి చెప్పారు.", ta: "மழை இல்ல குளிர் பத்தி சொன்னீங்க." },
   tired: { when: "is tired, sleepy or had a long day", en: "You said you were tired.", hi: "आपने कहा कि आप थके हुए हैं।", te: "మీరు అలసిపోయానన్నారు.", ta: "களைப்பா இருக்குன்னு சொன்னீங்க." },
   watching: { when: "is watching a match, a film or a show", en: "You said you were watching something.", hi: "आपने कुछ देखने की बात की।", te: "మీరు ఏదో చూస్తున్నామన్నారు.", ta: "ஏதோ பாத்துட்டு இருக்கேன்னு சொன்னீங்க." },
-  asked: { when: "names a food or drink they want", en: "You told us what you felt like having.", hi: "आपने बताया कि आपका क्या खाने-पीने का मन है।", te: "మీకు ఏం కావాలో చెప్పారు.", ta: "என்ன வேணும்னு நீங்களே சொன்னீங்க." },
+  asked: { when: "names something they want or need: a food, a drink or any other item", en: "You told us what you wanted.", hi: "आपने बताया कि आपको क्या चाहिए।", te: "మీకు ఏం కావాలో చెప్పారు.", ta: "என்ன வேணும்னு நீங்களே சொன்னீங்க." },
 };
 export const REASON_OTHER = { en: "It was the closest fit to what you said.", hi: "आपकी बात से यही सबसे मेल खाता था।", te: "మీరు చెప్పినదానికి ఇదే దగ్గరగా ఉంది.", ta: "நீங்க சொன்னதுக்கு இது தான் பக்கமா இருந்துச்சு." };
 export const REASON_ASKED_FIRST = { en: "You said it was a hard day, so we asked first. This is the shop’s regular item.", hi: "आपने कहा दिन मुश्किल था, इसलिए हमने पहले पूछा। यह दुकान की रोज़ की चीज़ है।", te: "ఈ రోజు కష్టంగా గడిచిందన్నారు, అందుకే ముందు అడిగాము. ఇది ఈ షాపులో ఎప్పుడూ దొరికేది.", ta: "இன்னைக்கு கஷ்டமான நாள்னு சொன்னீங்க, அதனால முதல்ல கேட்டோம். இது கடையில எப்பவும் இருக்கிறது." };

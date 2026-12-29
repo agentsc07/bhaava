@@ -69,12 +69,14 @@ function shelves({ data, area, site, campaign: key, entry, order = [], now = ind
     .flatMap((shop) => data.campaigns.filter((c) => (!key || c.key === key) && running(c, { site: key ? null : site, area, shop: shop.id, day: now.day, time: now.time })).map((campaign) => ({ shop, campaign })));
 }
 const IN_STOCK = "(s.available=1 or (s.back != '' and s.back <= ?4)) and (s.units is null or s.units > 0) and p.priced=1 and p.active=1 and p.bulk=1 and (?5 = '[]' or p.id in (select value from json_each(?5)))";
-async function any(area, more) {
-  if (!(await one("select 1 from needs limit 1")) || (await paused())) return false;
-  const data = more?.data ?? (await snapshot());
-  for (const { shop, campaign } of shelves({ ...more, data, area })) if (await one("select 1 from needs where shop=? and brand=? limit 1", [shop.id, campaign.brand])) return true;
-  return false;
+// The open shops in an area that sell something from a big catalogue, each with its campaign.
+async function sellers(area, more) {
+  if (!(await one("select 1 from needs limit 1")) || (await paused())) return [];
+  const data = more?.data ?? (await snapshot()), found = [];
+  for (const { shop, campaign } of shelves({ ...more, data, area })) if (await one("select 1 from needs where shop=? and brand=? limit 1", [shop.id, campaign.brand])) found.push({ shop, campaign });
+  return found;
 }
+const any = async (area, more) => (await sellers(area, more)).length > 0;
 async function pick({ data, needs, area, lang, mood, order, now = india(), site, campaign, entry }) {
   const open = shelves({ data, area, site, campaign, entry, order, now }).filter((c) => c.campaign.langs.includes(lang) && c.campaign.moods.includes(mood)), found = [];
   await Promise.all(open.map(async ({ shop, campaign: plan }, near) => {
@@ -101,7 +103,7 @@ async function pick({ data, needs, area, lang, mood, order, now = india(), site,
   if (wanted.length) data.wanted = await queue(wanted);
   return ready;
 }
-export const fromBulk = { any, pick };
+export const fromBulk = { any, pick, sellers };
 
 // ---- Recording only what is needed ----
 // Asks for these clips, as far as today's limit allows. An older clip for the same item, shop, language and mood goes off air.
@@ -160,7 +162,7 @@ export async function review(brand, items, patterns) {
     item.bulk = big || ids.has(item.id);
     const why = LANGS.filter((l) => item.name[l]).flatMap((l) => lineProblems("offer", sentence(said[l], l, item).slice(0, 400), { brand, name: item.name.en }));
     const own = slug(item.name.en);
-    if (!item.bulk) { if (!own) why.push("Give it a name in English letters."); else if (taken.has(own)) why.push("There is already a product with this name. Change it on the Products page."); taken.add(own); }
+    if (!item.bulk) { if (!own) why.push("Give it a name in English letters."); else if (taken.has(own)) why.push("There is already a product with this name. Change it in your list of products."); taken.add(own); }
     if (why.length) { drop.add(item.key); wrong.push({ row: item.row, name: item.name.en, why: [...new Set(why)] }); } else keep.push(item);
   }
   return { list: keep, rows: items.filter((i) => !drop.has(i.key)).length, wrong, big: keep.filter((i) => i.bulk).length, small: keep.filter((i) => !i.bulk).length };
