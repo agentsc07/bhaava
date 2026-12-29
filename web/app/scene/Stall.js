@@ -123,7 +123,7 @@ export default function Stall({
   const sign = signText ?? words.sign;
   const shop = product !== undefined; // left out, this is the chai ad with its own board and offer
   const selling = scene === "closed" ? null : product ?? null;
-  const lines = wrap(shop ? cupLine(scene, name, cup, words.cup).replace(/(\d) /g, "$1\u00a0") : cupLine(scene, name, cup, words.cup), lang, selling ? 8 : 11);
+  const lines = wrap(shop ? (name || cup ? cupLine(scene, name, cup, words.cup) : scene === "closed" ? "" : sign ?? "").replace(/(\d) /g, "$1\u00a0") : cupLine(scene, name, cup, words.cup), lang, selling ? 8 : 11);
   const longest = Math.max(1, ...lines.map((line) => wide(line, lang)));
   const size = Math.min(18, 148 / longest, 60 / Math.max(1, lines.length));
   const shown = useLeaving(selling, selling ? `${selling.icon} ${selling.name} ${selling.price} ${selling.was ?? ""}` : "", 1300); // longer than the board takes to turn
