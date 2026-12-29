@@ -7,6 +7,7 @@ import { best, choose, fromLetters, priced, prism, suits } from "../../../lib/ch
 import { allowed, count, spend } from "../../../lib/meter.js";
 import { charge } from "../../../lib/orders.js";
 import { dealText, work } from "../../../lib/recorder.js";
+import { webPass } from "../../../lib/places.js";
 import { ANSWER, FEELING } from "../../../lib/understand.js";
 import { weatherAt } from "../../../lib/weather.js";
 import { REASONS, REASON_ASKED_FIRST, REASON_OTHER } from "../../../lib/words.js";
@@ -18,7 +19,7 @@ import { LANGS, PLACES } from "../places";
 import { call, seal, unseal } from "../sarvam";
 
 export const maxDuration = 15;
-const DEADLINE_MS = 5000, LIVE_MS = 1900, MAX_BYTES = 1_000_000, CONTEXT_MS = 5 * 60_000, ORDER_MS = 30 * 60_000, MOST_QUESTIONS = 3;
+const DEADLINE_MS = 5000, LIVE_MS = 1900, WEATHER_MS = 400, MAX_BYTES = 1_000_000, CONTEXT_MS = 5 * 60_000, ORDER_MS = 30 * 60_000, MOST_QUESTIONS = 3;
 const SITES = PLACES.slice(0, 4);
 
 async function transcribe(audio, signal) {
@@ -56,6 +57,8 @@ export async function POST(request) {
   const sent = await request.formData().catch(() => new FormData()), get = (key) => String(sent.get(key) ?? "");
   const audio = sent.get("audio"), tap = Object.hasOwn(TAPS, get("tap")) ? TAPS[get("tap")] : null, step = get("step"), energy = ["soft", "quick"].includes(get("energy")) ? get("energy") : "normal";
   const place = PLACES.includes(get("site")) ? get("site") : "music", site = SITES.includes(place) ? place : null, was = LANGS.includes(get("lang")) ? get("lang") : "en", area = get("area").slice(0, 40), typed = tap ? tap.en : get("text").trim().slice(0, 200);
+  // An ad on somebody's website must have been opened from one on the list.
+  if (place === "web" && !webPass(request)) return Response.json({ result: null, reason: "site not allowed" }, { status: 403 });
   const campaign = get("c").slice(0, 40) || undefined, entry = get("shop").slice(0, 60) || undefined;
   let order = [], ctx = null, before = null, known = {};
   try { order = JSON.parse(get("order")).filter(Array.isArray).slice(0, 50); } catch {}
@@ -70,7 +73,7 @@ export async function POST(request) {
   const stream = new ReadableStream({
     async start(out) {
       const started = Date.now(), send = (value) => !request.signal.aborted && out.enqueue(new TextEncoder().encode(JSON.stringify(value) + "\n"));
-      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]), now = india(), weather = weatherAt(ctx?.area ?? area).catch(() => ({}));
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]), now = india(), weather = Promise.race([weatherAt(ctx?.area ?? area).catch(() => ({})), new Promise((r) => setTimeout(r, WEATHER_MS, {}))]);
       // Something different, once. Then the shop stops offering.
       const another = async (said) => {
         const { data, list } = await candidates({ area: ctx.area, site: ctx.site, campaign: ctx.c }), shop = data.shops.find((s) => s.id === ctx.shop);

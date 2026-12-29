@@ -45,8 +45,8 @@ export default function Ask() {
     const first = LANGS.includes(q.get("lang")) ? { ...START, lang: q.get("lang") } : START;
     show(first);
     fetch(`/api/start?${new URLSearchParams({ site: from, slot, ...(about.c && { c: about.c }), ...(about.shop && { shop: about.shop }) })}`).then((r) => (r.ok ? r.json() : Promise.reject())).then((data) => {
-      // The place this viewer chose before, or the usual one for this site. No open shop there means no ad.
-      const wanted = data.entry?.area ?? kept.get("andaaz:place") ?? SITE_AREA[from], spot = data.areas.some((a) => a.id === wanted) ? wanted : about.c ? data.areas[0]?.id : null;
+      // The place this viewer chose before, the usual one for this site, or any with an open shop. No open shop anywhere means no ad.
+      const wanted = data.entry?.area ?? kept.get("andaaz:place") ?? SITE_AREA[from], spot = data.areas.some((a) => a.id === wanted) ? wanted : data.areas[0]?.id;
       if (data.paused || !spot) throw new Error("nothing to show");
       setSet(data); setArea(spot); Object.assign(place.current, { set: data, area: spot });
       // Start by itself where the browser lets sound play. Otherwise the first tap anywhere starts sound and microphone together.
@@ -162,6 +162,7 @@ export default function Ask() {
   }
   async function offer(got, id, energy) {
     const was = at.current, base = { ...was, step: "offer", again: null, usual: false, mood: got.mood, lang: got.lang, context: got.context, shut: got.shut, why: got.why, label: got.label ?? was.label, from: got.from?.shop ?? null, line: null };
+    if (mode.current.talk) for (const part of [got.line, got.react, got.from?.line]) if (part?.clip) fetch(clip(part).src).catch(() => {}); // so the offer follows without a gap
     const live = got.react ? got.next().then((l) => l.live ?? null, () => null) : null;
     if (got.from) {
       // Not here, but next door: the first shopkeeper says so, and the street slides across.
@@ -256,6 +257,7 @@ export default function Ask() {
   }
   function answer(text) { const id = interrupt(); setMic("thinking"); understand({ text }, id); }
   function leave() { interrupt(); player.current?.place("none"); tell({ type: "andaaz:end" }); if (window.parent === window) show({ ...START, lang }); }
+  useEffect(() => { if (place.current.how && ["listening", "thinking"].includes(mic)) tell({ type: "andaaz:step", step: mic }); }, [mic]);
   useFit(stage, [step, mood, lang, now.line, set, typing]);
 
   const back = ui.back[SITES.includes(where.place) ? where.place : "other"], busy = mic === "thinking", asking = ["question", "ask", "offer"].includes(step), here_ = set?.areas.find((a) => a.id === area);
@@ -266,7 +268,7 @@ export default function Ask() {
   const deal = product && { icon: product.icon, name: product.name[lang], price: product.price, was: product.was, reason: product.reason, lines: [product.detail[lang], shop.name[lang], now.metres !== null && ui.away(now.metres)].filter(Boolean) };
 
   return (
-    <main className="stage ask" ref={stage} lang={lang} data-lang={lang} data-step={step} data-shape={where.shape} data-mic={mic} data-typing={typing || undefined}>
+    <main className="stage ask" ref={stage} lang={lang} data-lang={lang} data-step={step} data-shape={where.shape} data-mic={mic} data-typing={typing || undefined} data-dry={(set?.weather?.[area] && !set.weather[area].rain) || undefined}>
       {step !== "care" && !sound && <Street from={{ ...drawn(shop), thing: now.thing, product: deal || null }} to={now.beside ? { ...drawn(now.beside), product: null } : undefined} sliding={Boolean(now.sliding)} />}
       {sound && <div className="stall pulse" aria-hidden="true"><i /><i /><i /></div>}
       {step === "start" && set && <button className="start" onClick={() => begin(true)}><span>{ui.tap}</span></button>}

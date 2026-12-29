@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import qrcode from "qrcode-generator";
+import Code from "../poster/Code";
 import { ask, useDesk } from "./Desk";
 import { Icon, Living, Pick, Wrong, hoursOf, useDoing } from "./parts";
 import { LANGUAGES } from "./patterns";
@@ -55,14 +55,6 @@ function Invite({ brand, copy, copied }) {
     </section>
   );
 }
-function Code({ text, label }) {
-  const qr = qrcode(0, "M");
-  qr.addData(text); qr.make();
-  const n = qr.getModuleCount(), dark = [];
-  for (let y = 0; y < n; y += 1) for (let x = 0; x < n; x += 1) if (qr.isDark(y, x)) dark.push(`M${x + 4} ${y + 4}h1v1h-1z`);
-  return <svg className="qr" viewBox={`0 0 ${n + 8} ${n + 8}`} role="img" aria-label={label} shapeRendering="crispEdges"><path d={`M0 0h${n + 8}v${n + 8}H0z`} fill="#fff" /><path d={dark.join("")} fill="#17151c" /></svg>;
-}
-
 // Exactly what viewers would see and hear named, before the brand says yes.
 function Joiner({ shop: s }) {
   const { data, brand, act } = useDesk(), [lang, setLang] = useState(s.lang), inside = useRef(null), { busy, wrong, run } = useDoing();

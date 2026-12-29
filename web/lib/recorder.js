@@ -113,6 +113,8 @@ async function make(row) {
 
 // Records queued clips, three at a time, for up to `ms`. Safe to call from several places at once: each clip is claimed first.
 export async function work(ms = 20_000, { product, shop, bulk } = {}) {
+  // Held while the owner is still choosing how the voices should sound.
+  if (await setting("hold")) return { ...(await progress(product)), stopped: "Recording is on hold until the new voices are approved." };
   const until = Date.now() + ms, only = product ? "and (ref=?2 or ref like ?2 || ':%')" : shop ? "and shop=?2 and own=0" : bulk ? "and kind='bulk'" : "", about = product ?? shop;
   let stopped = null;
   await run("update recordings set status='queued' where status in ('recording', 'checking') and updated < ?", [Date.now() - 90_000]);

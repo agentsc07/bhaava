@@ -1,13 +1,14 @@
 /* /market only. Indigo cloth and washed blue; the bag is the brand. */
 body:has(> .market) { background:#dce6ee; }
 .market { --ink:#14203f; --indigo:#2b4078; --wash:#dce6ee; --soft:#455374; --leaf:#0f5f5d; --out:cubic-bezier(.16,1,.3,1);
-  min-height:100svh; display:flex; flex-direction:column; color:var(--ink); background:var(--wash); font:400 17px/1.5 var(--font-market),var(--font-market-te),sans-serif; color-scheme:light; }
+  min-height:100svh; display:flex; flex-direction:column; color:var(--ink); background:var(--wash); font:400 17px/1.5 var(--font-market),var(--font-market-te),var(--font-market-ta),sans-serif; color-scheme:light; }
 .market ::selection { background:var(--indigo); color:#fff; }
 .market :is(h1,h2,p) { margin:0; }
 .market :is(h1,h2) { text-wrap:balance; }
+.market .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .market > header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:max(6px,env(safe-area-inset-top)) 20px 6px; }
 .market > header b { font-size:24px; font-weight:700; letter-spacing:-.02em; color:var(--indigo); }
-.market > header a { display:flex; align-items:center; min-height:44px; font-size:15px; line-height:1.3; text-align:right; color:var(--ink); text-underline-offset:4px; }
+.market .back { min-width:44px; background:none; border-radius:8px; padding:0; text-decoration:underline; display:flex; align-items:center; min-height:44px; font-size:15px; line-height:1.3; text-align:right; color:var(--ink); text-underline-offset:4px; }
 .market button, .market .add { font:inherit; line-height:1.4; min-height:52px; padding:8px 20px; border:0; border-radius:12px; cursor:pointer; touch-action:manipulation; }
 .market :is(button,a):focus-visible { outline:3px solid var(--ink); outline-offset:3px; border-radius:8px; }
 
@@ -23,24 +24,31 @@ body:has(> .market) { background:#dce6ee; }
 .market:not([lang=en]) :is(h1,h2) { line-height:1.4; letter-spacing:0; }
 .market:not([lang=en]) .shop h2 { line-height:1.6; }
 .market .about > p { margin-top:4px; color:var(--soft); text-wrap:pretty; }
-.market .price { display:block; margin-top:8px; font-size:28px; line-height:1.3; font-weight:700; }
+.market .about > .price { color:var(--ink); } .market .price { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; margin-top:8px; } .market .price strong { font-size:30px; line-height:1.3; font-weight:700; } .market .price s { font-size:21px; color:var(--soft); text-decoration-thickness:2px; } .market .lower { flex:1 1 100%; font-weight:600; color:var(--leaf); }
+.market[lang=ta] { font-size:16px; } .market[lang=ta] h1 { font-size:27px; } .market[lang=ta] .where b { font-size:18px; } .market[lang=ta][data-order=ready] .where b { font-size:30px; }
 .market .shop { display:flex; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid #c6d2de; } .market .shop > svg { flex:none; margin-top:2px; color:var(--indigo); }
 .market .shop h2 { font-size:19px; line-height:1.3; font-weight:600; } .market .shop p { font-size:16px; color:var(--soft); } .market .shop b { margin-right:4px; font-weight:600; color:#8a2f1f; } .market .shop b[data-open=true] { color:var(--leaf); }
-.market .buy { position:sticky; bottom:0; display:grid; grid-template-columns:auto 1fr; gap:10px; margin:18px -20px 0; padding:12px 20px max(12px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #c6d2de; }
+.market .buy { position:sticky; bottom:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; margin:18px -20px 0; padding:12px 20px max(12px,env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #c6d2de; }
 .market .stepper { display:flex; align-items:center; border-radius:12px; background:var(--wash); } .market .stepper button { min-height:52px; width:48px; padding:0; background:none; color:var(--ink); } .market .stepper svg { display:block; margin:auto; } .market .stepper button:hover:not(:disabled) { background:#c6d6e3; } .market .stepper button:disabled { color:#8292a8; cursor:default; }
 .market output { min-width:24px; text-align:center; font-size:19px; font-weight:600; font-variant-numeric:tabular-nums; }
 .market .add { display:flex; align-items:center; justify-content:space-between; gap:4px 12px; background:var(--indigo); color:#fff; font-weight:600; font-variant-numeric:tabular-nums; transition:background-color .2s; } .market .add:hover { background:#1c2d5b; } .market .add:disabled { background:#d3dbe3; color:#4d5a70; cursor:default; }
-.market .out { background:none; box-shadow:inset 0 0 0 2px var(--indigo); color:var(--indigo); font-weight:600; } .market .out:hover { background:var(--wash); }
-.market .done { grid-column:1/-1; order:-1; } .market .done:empty { position:absolute; }
-.market .done p { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; padding:10px 14px; border-radius:12px; background:#d3ebe6; color:#0b3f3e; } .market .done span { flex:1 1 auto; } .market .sum { font-size:19px; font-variant-numeric:tabular-nums; }
-.market .demo-note { grid-column:1/-1; font-size:15px; line-height:1.4; color:var(--soft); text-wrap:pretty; }
+.market .sample { grid-column:1/-1; font-size:15px; line-height:1.4; color:var(--soft); text-wrap:pretty; } .market .wrong { color:#8a2f1f; font-weight:600; }
+/* Sent, then ready: the band turns green the moment the shop says so */
+.market .done { grid-column:1/-1; border-radius:12px; background:var(--wash); outline-offset:3px; transition:background-color .6s; } .market .done p { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; padding:12px 16px 0; } .market .done .sum { justify-content:space-between; padding:6px 16px 12px; font-variant-numeric:tabular-nums; }
+.market .where b { font-size:20px; } .market .where i { align-self:center; width:12px; height:12px; border-radius:50%; background:var(--indigo); animation:pulse 1.1s ease-in-out infinite alternate; } @keyframes pulse { to { opacity:.25; } }
+.market[data-order=ready] .done { background:var(--leaf); color:#fff; } .market[data-order=ready] .where b { font-size:34px; line-height:1.25; } .market[data-order=ready] .where i { background:#fff; animation:none; }
+.market[data-order=ready] .bag { animation:hand .7s var(--out); } @keyframes hand { 40% { transform:translateY(-14px) rotate(2deg); } }
+.market .memory { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; border-top:1px solid #c6d2de; } .market .memory p { font-size:15px; line-height:1.4; color:var(--soft); } .market .memory button { flex:none; max-width:52%; min-height:48px; background:none; box-shadow:inset 0 0 0 2px var(--indigo); color:var(--indigo); font-weight:600; } .market .memory button:hover { background:var(--wash); }
+.market .plain { min-height:44px; padding:0 4px; background:none; color:inherit; text-decoration:underline; text-underline-offset:3px; }
 .market small { display:block; padding:14px 0 18px; font-size:14px; color:var(--soft); }
 
 .market .wait { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px 24px 12svh; text-align:center; } .market .wait .bag { width:180px; margin-bottom:14px; } .market .wait h1 { font-size:26px; } .market .wait p { max-width:30em; color:var(--soft); text-wrap:balance; } .market .wait .add { margin-top:12px; min-width:180px; justify-content:center; text-decoration:none; }
 .market[data-state=loading] .bag { animation:sway 1.6s ease-in-out infinite alternate; transform-origin:50% 12%; } @keyframes sway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
 
-@media (max-width:359px) { .market .stepper button { width:44px; } .market .stepper + button { padding:8px 12px; } }
-@media (max-width:859px) and (max-height:640px) { .market .about { padding-top:14px; } .market h1 { font-size:27px; } .market .price { margin-top:2px; font-size:24px; } .market .buy { padding-top:10px; gap:8px; } .market .done p { padding:6px 12px; } .market .demo-note { font-size:14px; } }
+/* Once it is ordered the bag makes room, so what happened and the shop are both in view */
+@media (max-width:859px) { .market:is([data-order=new],[data-order=ready]) .bag { width:min(50vw,19svh,220px); } .market:is([data-order=new],[data-order=ready]) .buy { position:static; } }
+@media (max-width:359px) { .market .stepper button { width:44px; } .market .stepper + button { padding:8px 12px; } .market .memory { flex-direction:column; align-items:stretch; } .market .memory button { max-width:none; } }
+@media (max-width:859px) and (max-height:640px) { .market .about { padding-top:14px; } .market h1 { font-size:27px; } .market .price { margin-top:2px; } .market .price strong { font-size:25px; } .market .buy { padding-top:10px; gap:8px; } .market .sample { font-size:14px; } }
 
 @media (min-width:860px) {
   .market > header { padding:16px clamp(24px,5vw,72px); } .market > header b { font-size:30px; }
@@ -48,7 +56,7 @@ body:has(> .market) { background:#dce6ee; }
   .market .show { place-items:center; } .market .bag { width:min(40vw,64svh,520px); }
   .market .about { display:flex; flex-direction:column; justify-content:center; padding:32px clamp(32px,5vw,80px); }
   .market h1 { font-size:46px; } .market:not([lang=en]) .shop h2 { line-height:1.6; }
-.market .about > p { font-size:19px; } .market .price { font-size:36px; }
+.market .about > p:not(.price) { font-size:19px; } .market .price strong { font-size:38px; }
   .market .buy { position:static; margin:22px 0 0; padding:20px 0 0; max-width:480px; } .market .shop { max-width:480px; } .market .wait .bag { width:220px; }
 }
 @media (prefers-reduced-motion:reduce) { .market * { animation:none !important; transition:none !important; } }

@@ -6,7 +6,7 @@
 .stage .start { position:absolute; inset:0; z-index:1; width:100%; border-radius:0; background:none; color:var(--cream); } .stage .start:hover { background:none; } .stage .start:focus-visible { outline-offset:-6px; }
 .start span { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); padding:12px 20px; border-radius:99px; background:#17151cd9; font-size:17px; white-space:nowrap; }
 .ask .answers { bottom:max(10px,env(safe-area-inset-bottom)); }
-.ask .links { flex:1 1 100%; display:flex; align-items:center; justify-content:flex-end; gap:6px 18px; flex-wrap:wrap; min-height:46px; padding:0 14px; border-radius:12px; background:#17151cd9; color:var(--cream); font-size:15px; }
+.ask .links { flex:1 1 100%; display:flex; align-items:center; justify-content:flex-end; gap:6px 18px; flex-wrap:wrap; min-height:46px; padding:0 14px; column-gap:14px; border-radius:12px; background:#17151cd9; color:var(--cream); font-size:15px; }
 .ask .links span { flex:1; font-weight:600; color:var(--lamp); } .ask .links button { flex:none; min-height:46px; padding:4px 0; background:none; color:var(--cream); font-size:15px; font-weight:500; text-decoration:underline; text-underline-offset:3px; } .ask .links button:hover { background:none; color:#fff; }
 .yesno { flex:1 1 100%; display:flex; gap:8px; } .yesno button:first-child { background:var(--lamp); }
 .choices { flex:1 1 100%; display:grid; gap:8px; }
@@ -29,3 +29,6 @@
 
 .ask[data-shape=sound] .words { inset:0 0 auto; padding:14px 64px 0 18px; } .ask[data-shape=sound] .say { max-width:none; font-size:18px; line-height:1.35; } .ask[data-shape=sound] .answers { inset:auto 10px 8px; } .ask[data-shape=sound] .start span { display:none; } .ask[data-shape=sound] .links { background:none; min-height:40px; }
 @media (min-aspect-ratio:1/1) { .ask[data-shape=full] .links { justify-content:flex-start; } .ask[data-shape=full] .links span:empty { display:none; } }
+.ask:is([lang=te],[lang=ta]) .links button { font-size:14px; }
+/* Rain on the stall means rain at the shop. A tired or sad evening stays dry when the weather there is. */
+.ask[data-dry] .stall:is([data-scene=gentle],[data-scene=comfort]):not([data-turn=rain],[data-turn=look],[data-turn=flip]) .rain { visibility:hidden; }

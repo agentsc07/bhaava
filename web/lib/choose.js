@@ -28,7 +28,7 @@ export const suits = (products, weather) => ({
 // A tie between things that all suit is still a fit. It is only not one when "none of these" has a real chance.
 export const best = ({ probabilities: p }, tapped) => {
   const [first, second] = Object.keys(p).filter((id) => id !== "none").sort((a, b) => p[b] - p[a]);
-  return first && p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.7 || (p.none < 0.1 && p[first] >= 0.3)) ? first : null;
+  return first && p.none < 0.3 && (tapped ? p[first] >= 0.35 : p[first] + (p[second] ?? 0) >= 0.7 || (p.none < 0.1 && p[first] >= 0.25)) ? first : null;
 };
 // In a big catalogue many items are alike, so none of them can stand out alone. When the need itself is clear, the items that serve it count as one, and the closest of them is taken.
 export const alike = ({ probabilities: p }, products, need, clearly) => {

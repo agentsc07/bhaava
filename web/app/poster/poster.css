@@ -1,0 +1,16 @@
+/* Measured in the sheet's own width (cqw), so the screen shows exactly what the printer gets. */
+body:has(.poster) { background:#e9e4da; }
+.poster { display:grid; justify-items:center; gap:16px; min-height:100svh; padding:16px; color:#17151c; background:#e9e4da; font-family:var(--font-text),var(--font-telugu-text),sans-serif; }
+.poster button { min-height:48px; padding:8px 22px; border:0; border-radius:8px; background:#0d3b38; color:#fff; font:600 17px/1.3 var(--font-text),sans-serif; cursor:pointer; } .poster button:hover { background:#17524d; } .poster button:focus-visible { outline:3px solid #c77a12; outline-offset:3px; }
+.sheet { position:relative; container-type:inline-size; width:min(100%,210mm); aspect-ratio:210/297; overflow:hidden; background:#17151c; color:#fff1d8; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.sheet .stall { inset:0 0 auto; height:82%; } .sheet .stall *, .sheet .stall { animation:none !important; transition:none !important; }
+.sheet h1, .sheet p { margin:0; }
+.sheet .ask { position:absolute; inset:5.5cqw 6cqw auto; text-align:center; } .sheet h1 { font:400 12cqw/1.08 var(--font-display),var(--font-telugu),serif; text-wrap:balance; text-shadow:0 .3cqw 1.6cqw #17151c99; } .sheet h1:lang(te), .sheet h1:lang(ta) { font-size:9.4cqw; line-height:1.3; }
+.sheet .scan { position:absolute; inset:auto 0 0; display:grid; grid-template-columns:33cqw minmax(0,1fr); gap:5cqw; align-items:center; padding:5cqw 6cqw; background:#17151c; }
+.sheet .qr { display:block; width:33cqw; height:33cqw; border-radius:2cqw; }
+.sheet p { font-size:3.1cqw; line-height:1.35; } .sheet .how { font-size:4.7cqw; line-height:1.3; font-weight:600; } .sheet .how:lang(ta), .sheet .how:lang(te) { font-size:4.1cqw; line-height:1.4; } .sheet p + p { margin-top:1.6cqw; color:#dccfb8; } .sheet small { display:block; margin-top:2.4cqw; font-size:2.1cqw; line-height:1.4; color:#dccfb8; }
+@page { size:A4 portrait; margin:0; }
+@media print { html, body, body:has(.poster) { background:none; } .poster { display:block; min-height:0; padding:0; background:none; } .poster button { display:none; } .sheet { width:210mm; height:296.8mm; aspect-ratio:auto; break-inside:avoid; } }
+/* Inside the console's small preview there is only the sheet. */
+.poster[data-small] { display:block; min-height:0; padding:0; } .poster[data-small] button { display:none; } .poster[data-small] .sheet { width:100%; }
+.sheet .board:not(.tall) { display:none; }

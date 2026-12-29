@@ -4,6 +4,7 @@ import { SITE_AREA } from "../ask/words";
 import { APPS } from "./content";
 import { Music, News, Story, Video } from "./apps";
 import { Icon } from "./art";
+import How from "./How";
 
 const SCREENS = { music: Music, story: Story, video: Video, news: News };
 const WAIT = 6, TICK = 0.25, LEAVE = 520;
@@ -28,6 +29,7 @@ export default function Demo({ fonts }) {
   const [phase, setPhase] = useState("before"); // before, ad, leaving, after
   const [wait, setWait] = useState(WAIT);
   const [shut, setShut] = useState(false); // no shop is open, or every ad is paused: the slot stays empty
+  const [told, setTold] = useState({ how: null, step: null, run: 0 }); // what the ad says about its own choice, for the panel beside it
   const frame = useRef(null), screen = useRef(null), asked = useRef(false), held = useRef(false);
 
   const app = APPS[id], state = states[id], Screen = SCREENS[id];
@@ -88,14 +90,18 @@ export default function Demo({ fonts }) {
   const open = async () => {
     const got = await fetch(`/api/start?site=${id}&slot=${when}`).then((r) => r.json(), () => null), at = localStorage.getItem("andaaz:place") ?? SITE_AREA[id];
     const some = Boolean(got && !got.paused && got.areas?.some((a) => a.id === at));
-    setShut(!some); setPhase(some ? "ad" : "after");
+    setShut(!some); setTold((was) => ({ how: null, step: null, run: was.run + 1 })); setPhase(some ? "ad" : "after");
   };
   const start = () => { asked.current = true; aim(); open(); };
   const end = useCallback(() => { aim(); setPhase((now) => (now === "ad" ? "leaving" : now)); }, [aim]);
 
   useEffect(() => {
     const hear = (e) => {
-      if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data?.type === "andaaz:end") end();
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      const { type, how, step } = e.data ?? {};
+      if (type === "andaaz:end") end();
+      if (type === "andaaz:how" && how) setTold((was) => ({ ...was, how, run: was.run + 1 }));
+      if (type === "andaaz:step") setTold((was) => ({ ...was, step }));
     };
     addEventListener("message", hear);
     return () => removeEventListener("message", hear);
@@ -118,7 +124,7 @@ export default function Demo({ fonts }) {
   const choose = (next) => {
     if (next === id && !inAd) return;
     asked.current = false;
-    setId(next); setShut(false); setPhase("before"); setWait(WAIT);
+    setId(next); setShut(false); setTold((was) => ({ how: null, step: null, run: was.run + 1 })); setPhase("before"); setWait(WAIT);
   };
 
   const action = inAd ? "Close the ad" : phase === "after" ? "Replay the ad break" : "Skip to the ad break";
@@ -158,7 +164,7 @@ export default function Demo({ fonts }) {
           {Object.entries(TIMES).map(([k, words]) => <button key={k} aria-pressed={k === time} onClick={() => setTime(k)}>{words}</button>)}
         </div>
         <button className="act" onClick={act}>{action}</button>
-        <nav className="more" aria-label="More of Bhaava"><a href="/three">See three people get the same offer</a><a href="/ad">The original Chai Adda ad</a><a href="/">Home</a></nav>
+        <nav className="more" aria-label="More of Bhaava"><a href="/wall">One ad break, four people</a><a href="/">Home</a><a href="/ad">Our first ad</a></nav>
         <p className="note">These four sites, the shops and the brands are all invented.</p>
       </div>
       <div className="phone">
@@ -170,11 +176,12 @@ export default function Demo({ fonts }) {
           {inAd && (
             <div className="break">
               <p>The ad is starting</p>
-              <iframe key={when} ref={frame} src={`/ask?site=${id}&slot=${when}`} title="An ad that asks how you are" allow="microphone; autoplay; geolocation" />
+              <iframe key={when} ref={frame} src={`/ask?site=${id}&slot=${when}&how=1`} title="An ad that asks how you are" allow="microphone; autoplay; geolocation" />
             </div>
           )}
         </div>
       </div>
+      <How {...told} />
     </main>
   );
 }
