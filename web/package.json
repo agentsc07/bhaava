@@ -7,7 +7,8 @@
     "start": "next start",
     "test": "node --test test/*.test.mjs",
     "record": "node --no-warnings scripts/record.mjs",
-    "lines": "node scripts/lines.mjs"
+    "lines": "node scripts/lines.mjs",
+    "replies": "node --no-warnings scripts/replies.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
