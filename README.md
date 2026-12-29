@@ -70,7 +70,7 @@ As you talk, the whole ad changes with you: its colours, weather, signboard, lan
 
 ## How it works
 
-<img src="docs/how-it-works.png" alt="Three steps. 1, the ad appears: during an ad break, a shopkeeper asks how you are, and you answer if you like. 2, the ad works out what would suit you: Saaras hears your words, Prism reads your mood and need, our code checks stock, hours, distance, budget and price, and Sarvam 105B and the TTS model react before the approved offer plays. 3, the ad ends the way you want it to: it tells you more, closes on a no, opens the item in the shop's app on a yes, or comforts you on a bad day and sells nothing in grief. Then your music, news or video carries on.">
+<img src="docs/ad-break.png" alt="Three steps. 1, the ad appears: during an ad break, a shopkeeper asks how you are, and you answer if you like. 2, the ad works out what would suit you: Saaras hears your words, Prism reads your mood and need, our code checks stock, hours, distance, budget and price, and Sarvam 105B and the TTS model react before the approved offer plays. 3, the ad ends the way you want it to: it tells you more, closes on a no, opens the item in the shop's app on a yes, or comforts you on a bad day and sells nothing in grief. Then your music, news or video carries on.">
 
 **The ad appears.** A website or app adds one line of code, and the ad opens in its normal ad break. It begins with a question, not with a product.
 
