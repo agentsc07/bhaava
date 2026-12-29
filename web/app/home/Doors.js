@@ -23,8 +23,8 @@ export function BrandDoor() {
     <svg className="door branddoor" viewBox="0 0 200 300" aria-hidden="true">
       <path d="M6 18h188v276H6z" fill="#3a2430" /><path d="M20 32h160v260H20z" fill="#ffd58a" />
       <path d="M52 292v-96h96v96" fill="#e79b45" /><path d="M44 196h112v9H44z" fill="#6d3a24" /><path d="M66 196v-44h68v44z" fill="#17151c" /><path d="M72 158h56v32H72z" fill="#1f7a74" /><path d="M78 184v-9h8v9M90 184v-16h8v16M102 184v-12h8v12M114 184v-21h8v21" fill="#fff1d8" />
-      <g className="leaf left"><path d="M20 32h80v260H20z" fill="#1f5f86" /><path d="M31 50h58v96H31zM31 164h58v112H31z" fill="#184c6c" /><path d="M37 56h46v84H37zM37 170h46v100H37z" fill="#276f9b" /><circle cx="91" cy="156" r="5" fill="#ffc774" /></g>
-      <g className="leaf right"><path d="M100 32h80v260h-80z" fill="#1f5f86" /><path d="M111 50h58v96h-58zM111 164h58v112h-58z" fill="#184c6c" /><path d="M117 56h46v84h-46zM117 170h46v100h-46z" fill="#276f9b" /><circle cx="109" cy="156" r="5" fill="#ffc774" /></g>
+      <g className="leaf left"><path d="M20 32h80v260H20z" fill="#8c1f2f" /><path d="M31 50h58v96H31zM31 164h58v112H31z" fill="#6d1524" /><path d="M37 56h46v84H37zM37 170h46v100H37z" fill="#a83240" /><circle cx="91" cy="156" r="5" fill="#ffc774" /></g>
+      <g className="leaf right"><path d="M100 32h80v260h-80z" fill="#8c1f2f" /><path d="M111 50h58v96h-58zM111 164h58v112h-58z" fill="#6d1524" /><path d="M117 56h46v84h-46zM117 170h46v100h-46z" fill="#a83240" /><circle cx="109" cy="156" r="5" fill="#ffc774" /></g>
       <path d="M12 26c50 22 126 22 176 0" fill="none" stroke="#e2952f" strokeWidth="4" />{LEAVES.map(([x, y], i) => <path key={x} d={`M${x} ${y - 4}c-7 8-5 18 0 25 5-7 7-17 0-25`} fill={i % 2 ? "#2f7343" : "#4c9a53"} />)}
       <path d="M0 292h200v8H0z" fill="#8f8172" />
     </svg>
