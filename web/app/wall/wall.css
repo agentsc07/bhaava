@@ -25,10 +25,12 @@ body:has(> .four) { background:var(--midnight); }
 /* What they typed, at the foot of the screen, where their own thumb would be */
 .four .reply { position:absolute; left:26px; right:16px; bottom:18px; width:fit-content; margin-left:auto; padding:12px 18px; border-radius:20px 20px 4px 20px; background:var(--cream); color:var(--night); font-size:21px; line-height:1.36; font-weight:600; }
 
-.four .told { flex:none; width:100%; height:clamp(150px,19vh,196px); padding:clamp(12px,1.6vh,20px) 4px 0; }
-.four .said { font-size:clamp(16px,1.2vw,20px); line-height:1.32; text-wrap:pretty; } .four .said small { margin-left:8px; font-size:.9em; color:#dcd3e0; white-space:nowrap; }
-.four .got { margin-top:4px; font-weight:600; font-size:clamp(20px,1.6vw,28px); line-height:1.25; color:var(--lamp); } .four .got s { margin-left:.4em; font-size:.8em; color:#dcd3e0; } .four .got[data-sold=false] { color:#ffb3a3; }
-.four .because { margin-top:5px; font-size:clamp(16px,1.2vw,20px); line-height:1.35; color:var(--cream); text-wrap:pretty; }
+/* Room for the longest result: two lines said, the product, and three lines of why, with one line to spare before the foot. */
+.four { --words:clamp(16px,1.2vw,20px); --deal:clamp(20px,1.6vw,28px); }
+.four .told { flex:none; width:100%; height:calc(var(--words)*8.04 + var(--deal)*1.25 + clamp(12px,1.6vh,20px) + 14px); padding:clamp(12px,1.6vh,20px) 4px 0; }
+.four .said { font-size:var(--words); line-height:1.32; text-wrap:pretty; } .four .said small { margin-left:8px; font-size:.9em; color:#dcd3e0; white-space:nowrap; }
+.four .got { margin-top:4px; font-weight:600; font-size:var(--deal); line-height:1.25; color:var(--lamp); } .four .got s { margin-left:.4em; font-size:.8em; color:#dcd3e0; } .four .got[data-sold=false] { color:#ffb3a3; }
+.four .because { margin-top:5px; font-size:var(--words); line-height:1.35; color:var(--cream); text-wrap:pretty; }
 .four .where { text-align:center; } .four .where b { display:block; font-weight:600; font-size:clamp(20px,1.6vw,28px); line-height:1.25; }
 .four > footer { flex:none; display:flex; justify-content:space-between; align-items:center; gap:8px 32px; padding:6px clamp(20px,3.4vw,72px) max(8px,env(safe-area-inset-bottom)); font-size:16px; } .four > footer a { display:inline-flex; align-items:center; min-height:44px; color:var(--cream); text-underline-offset:4px; white-space:nowrap; }
 

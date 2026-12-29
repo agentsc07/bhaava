@@ -95,7 +95,7 @@ export default function Desk({ children, sample = false }) {
         <button className="pause small" onClick={pause} disabled={!data || pausing} aria-pressed={Boolean(data?.paused)}><Icon id={data?.paused ? "play" : "pause"} />{data?.paused ? "Resume ads" : "Pause all ads"}</button>
         {adding && <Business onDone={added} onClose={() => setAdding(false)} />}
       </header>
-      {told && <p className="stopped told" role="status">{NOTHING_SAVED} <button className="link" onClick={() => setTold(false)}>Close</button></p>}
+      {told && <p className="stopped nosave" role="status">{NOTHING_SAVED} <button className="link" onClick={() => setTold(false)}>Close</button></p>}
       {data?.paused && <p className="stopped" role="status"><strong>All ads are paused.</strong> Nothing is playing on any site, for any brand, until you resume.</p>}
       <nav aria-label="Console">{PAGES.map(([href, name]) => <Link key={href} href={base + href} aria-current={at === base + href ? "page" : undefined}>{name}</Link>)}
         <p>The businesses, shops and products that came with this demo are invented.</p></nav>

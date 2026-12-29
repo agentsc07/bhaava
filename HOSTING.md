@@ -58,7 +58,7 @@ Add each setting with `npx vercel env add NAME production`, or in the dashboard 
 
 You can set both: then the public pages are open and the two old ones (`/three`, `/ad`) ask for the password. With only `OPEN_SITE=1`, those two answer "This page is not open to everyone".
 
-Limits on spending, all optional: `ANDAAZ_DAILY_CAP` (2000 calls a day for everyone together), `ANDAAZ_VISITOR_CAP` (240 in ten minutes for one address), `ANDAAZ_RECORDING_CAP` (40000 characters a day). With the site open, anyone can use up a day's calls, so set the daily cap to what you are happy to pay for.
+Limits on spending, all optional: `ANDAAZ_DAILY_CAP` (2000 calls a day for everyone together), `ANDAAZ_VISITOR_CAP` (240 in ten minutes for one address), `ANDAAZ_RECORDING_CAP` (40000 characters a day), and for the sample pages under `/try` alone, `ANDAAZ_TRYING_CAP` (600 calls a day) and `ANDAAZ_TRYER_CAP` (90 in ten minutes for one address). With the site open, anyone can use up a day's calls, so set the daily cap to what you are happy to pay for.
 
 Then put it online:
 ```
@@ -70,7 +70,7 @@ A changed setting only counts after another `npx vercel --prod`.
 
 ## 4. Check it (five minutes)
 1. The main address opens in a private window without a password.
-2. `/console` asks for the console password.
+2. `/console` asks for the console password. `/try/shop`, `/try/join` and `/try/console` open without one.
 3. Console, Create, launch something, then copy the code from its places. It now has the real address in it.
 4. Open the share link on a phone, and send it to yourself on WhatsApp to see the picture. WhatsApp remembers an old picture for a while.
 5. Print one poster **from the hosted console** and scan it. A poster printed from your own computer has a code that opens only there.

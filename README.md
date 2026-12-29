@@ -120,7 +120,8 @@ The hello, reactions and answers in a conversation are written as they are neede
 | `/console` | Brands and apps: create and launch, shops, results |
 | `/shop`, `/join` | Shopkeepers: today's orders, changes by voice, their own voice, joining a brand |
 | `/ad.js`, `/s/…`, `/poster` | One launch in every place: websites, share links, printed posters |
-| `/ad`, `/three` | The first version, for one tea stall |
+| `/try/shop`, `/try/join` | Anyone: change a sample shop by voice, or draw your own. Nothing is saved |
+| `/try/console` | Anyone: look around the brand console with the invented businesses. Nothing is saved |
 
 ## Privacy
 

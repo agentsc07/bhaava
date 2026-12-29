@@ -88,12 +88,15 @@
 .console .skystrip { padding:10px; border-radius:16px; background:linear-gradient(var(--strip-1),var(--strip-2) 55%,var(--strip-3)); transition:--strip-1 .9s ease-in-out,--strip-2 .9s ease-in-out,--strip-3 .9s ease-in-out; } .console .skystrip > .stage { width:100%; height:100%; aspect-ratio:auto; border-radius:9px; }
 
 /* What is fixed and what is free. The box in the middle never moves: the rows around it keep their height whatever they say. */
-.console .fixfree { display:grid; gap:8px; margin:0; padding-top:14px; border-top:1px solid var(--line); } .console .fixfree .pick legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .console .fixfree .pick > div { margin:0; } .console .fixfree .pick span { min-width:74px; }
+.console .fixfree { position:relative; display:grid; gap:8px; margin:0; padding-top:14px; border-top:1px solid var(--line); } .console .fixfree .pick legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .console .fixfree .pick > div { margin:0; } .console .fixfree .pick span { min-width:74px; }
 .console .motto { font-size:16px; line-height:1.4; } .console .around { display:grid; align-content:start; gap:10px; } .console .around.above { height:60px; align-content:center; } .console .around.below { min-height:186px; gap:6px; }
 .console .quietly { color:var(--soft); font-size:14px; } .console .say2 small { margin-bottom:1px; } .console .say2 span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.4; } .console .below .say2 { height:62px; }
 .console .locked { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:start; padding:14px 16px 12px; border:2px solid var(--on); border-radius:12px; background:#fff; } .console .locked > .icon { margin-top:2px; } .console .locked .offer { display:flex; justify-content:space-between; gap:12px; } .console .locked .fixedwords { margin:2px 0 6px; line-height:1.4; } .console .locked small { color:var(--soft); }
 .console .around dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 14px; } .console .around dt { font-size:14px; line-height:1.3; color:var(--soft); } .console .around dd { font-size:14px; line-height:1.35; font-weight:600; min-height:38px; } .console .around .kept2 { grid-template-columns:minmax(0,1fr); padding-top:6px; } .console .kept2 dd { font-weight:400; font-size:16px; }
 .console .turning { animation:console-turn .4s cubic-bezier(.2,.7,.2,1); transform-origin:50% 60%; } @keyframes console-turn { from { transform:perspective(300px) rotateX(-88deg); } }
+
+/* What does not fit in the column waits behind this, so no line is cut in half. */
+.console .fixfree .showmore { position:absolute; left:0; min-height:44px; padding:4px 0; border:0; background:none; font-weight:600; text-decoration:underline; text-underline-offset:4px; } .console .front:has(.fixfree[data-cut]) { mask-image:none; scroll-padding-bottom:28px; } .console .fixfree .below { scroll-margin-bottom:28px; }
 
 /* Make it yours */
 .console .mixing { justify-content:flex-start; } .console .mixing .pick { margin-left:auto; } .console .mixing .pick legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .console .mixing .pick > div { margin:0; }

@@ -112,5 +112,5 @@
 
 /* The sample console says so on one thin line above everything */
 .console .samplebar { grid-column:1/-1; grid-row:1; display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; min-height:36px; margin:0; padding:2px 24px 2px 20px; font-size:15px; color:var(--on); background:var(--tint); } .console .samplebar span { flex:1; } .console .samplebar a { display:grid; place-items:center; min-height:36px; color:inherit; font-weight:600; text-underline-offset:4px; }
-.console[data-sample] { grid-template-rows:auto auto auto 1fr; } .console[data-sample] .bar { grid-row:2; } .console[data-sample] .stopped { grid-row:3; } .console[data-sample] > :is(nav,main) { grid-row:4; } .console .told { color:var(--on); background:var(--good-bg); } .console .told .link { color:inherit; margin-left:12px; }
+.console[data-sample] { grid-template-rows:auto auto auto 1fr; } .console[data-sample] .bar { grid-row:2; } .console[data-sample] .stopped { grid-row:3; } .console[data-sample] > :is(nav,main) { grid-row:4; } .console .nosave { color:var(--on); background:var(--good-bg); } .console .nosave .link { color:inherit; margin-left:12px; }
 @media (max-width:900px) { .console[data-sample] { grid-template-rows:auto auto auto auto 1fr; } .console[data-sample] > main { grid-row:5; } .console .samplebar { padding-inline:16px; } }
