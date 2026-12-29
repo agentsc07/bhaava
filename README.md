@@ -6,11 +6,46 @@ Bhaava (भाव, said “bhaa-va”) is Sanskrit for the feeling behind the wo
 
 <img src="docs/ad.png" width="260" alt="A drawn grocery stall at dusk in the rain. Its price board reads 89 rupees, dal makhani, ready in five minutes, Lakshmi Stores, 500 metres away.">
 
-**Live link:** not online yet. [HOSTING.md](HOSTING.md) has the steps.
+Live demo: coming today · Film: coming today · [How it works](#how-it-works) · [Run it](#run-it)
 
 You say “Long day, I can’t cook tonight.” The stall turns into the nearest open shop that has something for that. The shopkeeper says hello in fresh words each time, reacts to what you said, and offers dal makhani for ₹89. Say yes and the shop gets the order. Ask, joke or hesitate, and it talks back. Say no, and it closes kindly. It works in English, Hindi, Telugu and Tamil, with no tracking and no browsing history.
 
 This is a working prototype. The listening, choosing, writing and voices run on Sarvam's models. The brands, shops, products and websites are invented, orders are samples, and nobody is charged.
+
+## Why
+
+Big sellers have ad teams. The shop on your street has a person who asks how you are. Bhaava gives that manner to any seller, from an app with a million products to one tea stall. It should be useful to the person hearing it, not only to the seller. So it offers only what fits, answers honestly, tells you about a discount without being asked, and stops when you say no.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Viewer speaks"] --> B["Saaras<br/>words and language"]
+  B --> C["Prism<br/>mood, reason, need"]
+  C -->|grief, danger, no| X["Closes kindly<br/>nothing sold"]
+  C --> D["Our code<br/>in stock, open, near,<br/>in budget, already checked"]
+  D --> E["Prism<br/>best of eight"]
+  E --> F["Our code<br/>nearest shop, one fair discount"]
+  F --> G["Sarvam 105B<br/>reaction, then checked"]
+  G --> H["Sarvam's latest TTS model<br/>says it with feeling"]
+  H --> I["Approved offer<br/>recorded and heard back<br/>ahead of time"]
+  F --> I
+  I --> J["Yes: the shop gets the order"]
+```
+
+With a small catalogue, the two Prism steps are one call. A sad reply is comforted first and asked before anything is offered.
+
+## Fixed and free
+
+| Fixed by the owner | Free to change for each person |
+| --- | --- |
+| Product, price, offer words, facts, words never to say | Hello, small talk, mood, voice, language, street, weather |
+
+*The offer never changes. Everything around it does.*
+
+## Launch once, speak everywhere
+
+One campaign gives four things: a line of code for any website, a share link, a printed poster with a QR code, and a sound-only version. Change the campaign and all four change.
 
 ## Run it
 
@@ -32,7 +67,8 @@ The microphone works only on localhost or HTTPS.
 | --- | --- |
 | Hearing the reply, and its language | Saaras speech to text |
 | Mood, reason, need, best product and drawing, in one call | Prism |
-| Reading a shop's photo or a price list | Clef |
+| Reading a shop's photo | Clef |
+| Reading a printed price list | Document AI |
 | The hello, the reaction and the small talk around an offer, and turning a shopkeeper's sentence into a change | Sarvam 105B |
 | Every voice | Sarvam's latest TTS model, or a clone of the shopkeeper's own voice |
 
@@ -47,6 +83,8 @@ Stalls, street, music and sounds are drawn and played by our own code. No image 
 5. **Code picks the nearest open shop.** If that shop has nothing that fits, it may send you to one shop next door.
 6. **Time and weather there help** choose between things that suit what was said.
 7. **If nothing fits, it says so.** If the reply was unclear, it asks once more and then closes.
+
+**A large catalogue stays quick.** With one lakh invented items (`web/scripts/lakh.mjs`), a typed reply took 0.25 seconds to become a chosen offer at the middle of our test runs, and 1.3 seconds at the slowest. Without those items it took 0.18 and 0.9 seconds. This is the time to choose, not to speak. Items are recorded when they are first needed.
 
 The “How it chose” panel on `/demo` shows these steps with the real values from each reply.
 
