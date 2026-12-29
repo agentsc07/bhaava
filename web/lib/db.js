@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync } from "node:fs";
 import { AREAS, BRANDS, CAMPAIGNS, PRODUCTS, SHOPS, STOCK } from "./seed.js";
 import { MORE, PLANS, RULES } from "./seed-more.js";
@@ -120,10 +121,16 @@ export function db() {
 async function patiently(work) {
   for (let left = 4; ; left--) try { return await work(await db()); } catch (error) { if (!left || !/SQLITE_BUSY/.test(`${error.code} ${error.message}`)) throw error; await new Promise((r) => setTimeout(r, 40 + Math.random() * 80)); }
 }
-export const all = async (sql, args = []) => (await patiently((d) => d.execute({ sql, args }))).rows.map((row) => ({ ...row }));
+// Someone trying a sample page. Whatever they do lives in their own browser tab: while `work` runs, nothing but the counters
+// that limit them can be written, whichever function asks. `state` is what their tab holds; see lib/spoken.js.
+const visits = new AsyncLocalStorage(), COUNTERS = /^\s*(insert into (caps|costs)\b|delete from caps\b)/i, READS = /^\s*select\b/i;
+export const asVisitor = (state, work) => visits.run({ state }, work);
+export const visiting = () => visits.getStore() ?? null;
+const checked = (sql) => { if (visiting() && !READS.test(sql) && !COUNTERS.test(sql)) throw Object.assign(new Error("A visitor cannot change anything."), { code: "sample" }); return sql; };
+export const all = async (sql, args = []) => { checked(sql); return (await patiently((d) => d.execute({ sql, args }))).rows.map((row) => ({ ...row })); };
 export const one = async (sql, args) => (await all(sql, args))[0];
-export const run = async (sql, args = []) => (await patiently((d) => d.execute({ sql, args }))).rowsAffected;
-export const batch = async (list) => patiently((d) => d.batch(list.map(([sql, args = []]) => ({ sql, args })), "write"));
+export const run = async (sql, args = []) => { checked(sql); return (await patiently((d) => d.execute({ sql, args }))).rowsAffected; };
+export const batch = async (list) => { list.forEach(([sql]) => checked(sql)); return patiently((d) => d.batch(list.map(([sql, args = []]) => ({ sql, args })), "write")); };
 
 export async function setting(key, value) {
   if (value === undefined) return (await one("select value from settings where key=?", [key]))?.value;

@@ -6,35 +6,35 @@ import { Icon, Living, Pick, Wrong, hoursOf, useDoing } from "./parts";
 import { LANGUAGES } from "./patterns";
 
 export default function Shops() {
-  const { data, products, brand, shops } = useDesk(), [links, setLinks] = useState(null), [trouble, setTrouble] = useState(""), [copied, setCopied] = useState("");
+  const { data, products, brand, shops, sample } = useDesk(), [links, setLinks] = useState(null), [trouble, setTrouble] = useState(""), [copied, setCopied] = useState("");
   const joined = data.shops.filter((s) => s.brand === brand.id), waiting = joined.filter((s) => s.state === "waiting"), recording = joined.filter((s) => s.standing.state === "recording");
-  useEffect(() => { ask("/links").then(setLinks, (error) => setTrouble(error.message)); }, [joined.length]);
+  useEffect(() => { if (!sample) ask("/links").then(setLinks, (error) => setTrouble(error.message)); }, [joined.length]);
   const copy = async (id, path) => { try { await navigator.clipboard.writeText(location.origin + path); setCopied(id); setTrouble(""); } catch { setTrouble("The browser didn’t allow copying. Open the page and copy its address instead."); } };
   return (
     <>
       <div className="head"><div><h1>Shops</h1><p>Invite shops that sell {brand.name}, look at each one, and give shopkeepers their private link.</p></div></div>
       <Wrong list={[trouble].filter(Boolean)} />
       <Invite key={brand.id} {...{ brand, copy, copied }} />
-      <Asked key={`asked-${brand.id}`} brand={brand} />
+      {!sample && <Asked key={`asked-${brand.id}`} brand={brand} />}
       {waiting.length > 0 && <section className="joiners"><h2>{waiting.length === 1 ? "One shop is waiting for you" : `${waiting.length} shops are waiting for you`}</h2><ul>{waiting.map((s) => <Joiner key={s.id} shop={s} />)}</ul></section>}
       {recording.length > 0 && <section className="joiners"><h2>Getting ready</h2>{recording.map((s) => <Progress key={s.id} shop={s} />)}</section>}
       <h2>Shops you can use</h2>
-      <p className="note"><Icon id="alert" /><span>Anyone with a shop’s private link can change that shop’s voice and manner. Send it only to the shopkeeper.</span></p>
-      <table className="shops"><thead><tr><th>Shop</th><th>Area and hours</th><th>Sells from {brand.name}</th><th>Voice</th><th>State</th><th>Private link</th></tr></thead>
+      {!sample && <p className="note"><Icon id="alert" /><span>Anyone with a shop’s private link can change that shop’s voice and manner. Send it only to the shopkeeper.</span></p>}
+      <table className="shops"><thead><tr><th>Shop</th><th>Area and hours</th><th>Sells from {brand.name}</th><th>Voice</th><th>State</th>{!sample && <th>Private link</th>}</tr></thead>
         <tbody>{shops.map((s) => { const sold = products.filter((p) => p.shops.includes(s.id)); return (
           <tr key={s.id}><td data-label="Shop"><b>{s.name.en}</b><small>{s.brand ? "Joined by invite. " : ""}Speaks {LANGUAGES[s.lang]} first</small></td>
             <td data-label="Area and hours">{data.areas.find((a) => a.id === s.area)?.name.en}<small>{hoursOf(s)}</small></td>
             <td data-label={`Sells from ${brand.name}`}>{sold.map((p) => p.name.en).join(", ") || "Nothing yet"}</td>
             <td data-label="Voice">{s.own ? "The shopkeeper’s own" : "Ready-made AI voice"}</td>
             <td data-label="State">{s.off ? <span className="state bad">Taken down</span> : s.standing?.state === "recording" ? <span className="state busy">Getting ready</span> : <span className="state good">On air</span>}{s.brand && <Remove shop={s} />}</td>
-            <td data-label="Private link"><span className="row"><button disabled={!links?.[s.id]} onClick={() => copy(s.id, links[s.id])}><Icon id={copied === s.id ? "check" : "copy"} />{copied === s.id ? "Copied" : "Copy link"}</button>{links?.[s.id] && <a href={links[s.id]} target="_blank" rel="noreferrer">Open</a>}</span></td></tr>); })}</tbody></table>
+            {!sample && <td data-label="Private link"><span className="row"><button disabled={!links?.[s.id]} onClick={() => copy(s.id, links[s.id])}><Icon id={copied === s.id ? "check" : "copy"} />{copied === s.id ? "Copied" : "Copy link"}</button>{links?.[s.id] && <a href={links[s.id]} target="_blank" rel="noreferrer">Open</a>}</span></td>}</tr>); })}</tbody></table>
     </>
   );
 }
 
 function Invite({ brand, copy, copied }) {
-  const [links, setLinks] = useState(null), [sure, setSure] = useState(false), { busy, wrong, run } = useDoing(), path = links?.[brand.id];
-  useEffect(() => { ask("/invite").then(setLinks, () => setLinks({})); }, []);
+  const { sample } = useDesk(), [links, setLinks] = useState(sample ? {} : null), [sure, setSure] = useState(false), { busy, wrong, run } = useDoing(), path = links?.[brand.id];
+  useEffect(() => { if (!sample) ask("/invite").then(setLinks, () => setLinks({})); }, []);
   const make = () => run("make", async () => { setLinks(await ask("/invite", { brand: brand.id })); setSure(false); });
   const here = typeof location !== "undefined" && /^(localhost|127\.|\[::1\])/.test(location.hostname);
   return (

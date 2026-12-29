@@ -5,3 +5,4 @@
 .lost h1 { margin:0; font:400 34px/1.2 var(--font-display),serif; text-wrap:balance; }
 .lost a { display:grid; place-items:center; min-height:52px; padding:0 28px; border-radius:12px; background:#ffc774; color:#2a1a12; font-weight:600; text-decoration:none; } .lost a:hover { background:#ffd99c; } .lost a:focus-visible, .nokey .home:focus-visible { outline:3px solid #fff1d8; outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { .shut * { animation:none !important; transition:none !important; } }
+.nokey .onward { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; } .nokey .try { display:grid; place-items:center; min-height:52px; padding:0 26px; border-radius:12px; background:#ffc774; color:#2a1a12; font-weight:600; text-decoration:none; } .nokey .try:hover { background:#ffd99c; } .nokey .try:focus-visible { outline:3px solid #fff1d8; outline-offset:3px; }

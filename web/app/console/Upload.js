@@ -11,7 +11,7 @@ async function pack(file) {
 }
 
 export default function Upload({ brand, onDone }) {
-  const id = brand?.id ?? brand, { shops, load } = useDesk(), { busy, wrong, run } = useDoing();
+  const id = brand?.id ?? brand, { shops, load, sample } = useDesk(), { busy, wrong, run } = useDoing();
   const [file, setFile] = useState(null), [shop, setShop] = useState(""), [seen, setSeen] = useState(null), [words, setWords] = useState({}), [done, setDone] = useState(null), [clips, setClips] = useState(null), pick = useRef(null), result = useRef(null);
 
   const send = async (step, sheet, more = {}) => {
@@ -46,7 +46,7 @@ export default function Upload({ brand, onDone }) {
         <p className="row" style={{ alignSelf: "end" }}>
           <input ref={pick} type="file" hidden accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values" onChange={(e) => { look(e.target.files[0]); e.target.value = ""; }} />
           <button type="button" className={seen ? "" : "go"} disabled={Boolean(busy)} onClick={() => pick.current.click()}><Icon id="upload" />{busy === "look" ? "Reading the sheet" : file ? "Choose another" : "Choose a file"}</button>
-          <a href="/api/console/upload" download>Example sheet</a>
+          {!sample && <a href="/api/console/upload" download>Example sheet</a>}
           <button type="button" className="quiet" onClick={() => onDone?.()}>Close</button>
         </p>
       </div>

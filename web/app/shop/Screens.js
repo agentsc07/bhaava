@@ -9,7 +9,7 @@ const LANGUAGE = { en: "English", hi: "हिन्दी", te: "తెలుగ
 const Switch = ({ on, label, busy, onFlip }) => <button className="switch small" role="switch" aria-checked={on} disabled={busy} onClick={onFlip}><i /><span>{label}</span></button>;
 const Pick = ({ label, value, options, onPick }) => <fieldset className="pick"><legend>{label}</legend>{options.map(([id, text]) => <button type="button" key={id} aria-pressed={id === value} onClick={() => onPick(id)}>{text}</button>)}</fieldset>;
 
-export function Sell({ t, lang, board, busy, change, go }) {
+export function Sell({ t, lang, board, busy, change, go, sample }) {
   const name = (p) => p.name[lang] ?? p.name.en, pushed = board.items.find((p) => p.push);
   return (
     <>
@@ -17,7 +17,7 @@ export function Sell({ t, lang, board, busy, change, go }) {
         <li key={p.id}><Goods id={p.icon} size={52} /><div><b>{name(p)}</b><span>₹{p.price}{p.draft ? ` · ${t.sell.draft}` : !p.here && p.back ? ` · ${t.sell.until(dayName(p.back, board.today, lang))}` : ""}</span></div>
           <Switch on={p.here} busy={busy} label={p.here ? t.sell.here : t.sell.gone} onFlip={() => change({ change: p.here ? "sold_out" : "available", product: p.id })} /></li>
       ))}</ul>
-      <button className="big" onClick={() => go("add")}>{t.sell.add}</button>
+      {!sample && <button className="big" onClick={() => go("add")}>{t.sell.add}</button>}
       <Pick label={t.sell.push} value={pushed?.id ?? ""} options={[...board.items.filter((p) => p.here && !p.draft).map((p) => [p.id, name(p)]), ["", t.sell.pushNone]]} onPick={(id) => change(id ? { change: "push", product: id } : { change: "unpush" })} />
     </>
   );

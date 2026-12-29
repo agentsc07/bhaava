@@ -16,9 +16,9 @@ export default async function Page({ searchParams }) {
   return (
     <main className="join nokey">
       <Shut />
+      <p className="onward"><a className="try" href="/try/shop">Try a sample shop</a><a className="home" href="/">Home</a></p>
       <h1 className="unseen">{NO_KEY.en[0]}</h1>
       {Object.entries(NO_KEY).map(([lang, [title, text]]) => <section key={lang} lang={lang}><h2>{title}</h2><p>{text}</p></section>)}
-      <a className="home" href="/">Home</a>
     </main>
   );
 }

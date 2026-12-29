@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { all, india, one, run, setting } from "./db.js";
+import { all, india, one, run, setting, visiting } from "./db.js";
 
 // Sarvam's listed pay-as-you-go prices in rupees, December 2026. The voice model has no listed price yet, so its cost uses
 // the highest listed speech price. Everything built on these is an estimate.
@@ -30,8 +30,12 @@ const LIMITS = {
   reading: [Number(process.env.ANDAAZ_READING_CAP) || 40, DAY], // price-list photos and drafting jobs
   joining: [Number(process.env.ANDAAZ_JOINING_CAP) || 200, DAY], // photos, descriptions and names from shops that want to join
   login: [10, 10 * MINUTE],
+  tryer: [Number(process.env.ANDAAZ_TRYER_CAP) || 90, 10 * MINUTE], // one address on the sample pages
+  trying: [Number(process.env.ANDAAZ_TRYING_CAP) || 600, DAY], // everyone on the sample pages together
 };
 export async function take(kind, amount = 1, who = "", now = Date.now()) {
+  // Someone trying a sample page was counted at the door, on a limit of its own. They never use up what the ads or the owners need.
+  if (visiting()) return true;
   const [most, every] = LIMITS[kind], slot = Math.floor(now / every);
   const row = await one("insert into caps values(?1, ?2, ?3) on conflict(id) do update set n = n + ?2 returning n", [`${kind}:${who}:${slot}`, amount, (slot + 1) * every]);
   if (Math.random() < 0.02) await run("delete from caps where until < ?", [now]);
@@ -40,4 +44,5 @@ export async function take(kind, amount = 1, who = "", now = Date.now()) {
 // The address is only kept as a keyed hash, for ten minutes, to count requests.
 export const visitor = (request) => createHmac("sha256", process.env.SARVAM_API_KEY ?? "local").update((request.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim()).digest("base64url").slice(0, 16);
 export const allowed = async (request) => (await take("visitor", 1, visitor(request))) && take("ads");
+export const mayTry = async (request) => (await take("tryer", 1, visitor(request))) && take("trying");
 export const paused = async () => (await setting("paused")) === "1";

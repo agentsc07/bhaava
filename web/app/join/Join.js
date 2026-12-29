@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { BUILD, PRESETS, SLOTS } from "../scene/pieces";
 import { Icon, Street } from "./parts";
 import { kept } from "./kept";
-import { Hello, Keeper, Look, Name, Photo, Place, Say, Sell, Sent, Show, Tray, Write } from "./steps";
+import { Drawn, Hello, Keeper, Look, Name, Photo, Place, Say, Sell, Sent, Show, Tray, Write } from "./steps";
 import { LANGUAGES, WORDS } from "./words";
+import { TRY_JOIN } from "./sample";
 import "../scene/scene.css";
 
 const BLANK = { pieces: null, sure: {}, heard: "", text: "", names: { en: "", hi: "", te: "" }, from: null, area: "", open: "08:00", close: "22:00", allNight: false, place: null, keeper: "", products: [] };
@@ -13,10 +14,12 @@ const SENT = 9, LAST = 7;
 const STEP_OF = { names: 3, area: 4, hours: 4, place: 4, keeper: 5, products: 6 };
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function Join({ secret, invite, first }) {
+// `sample` is the try-out at /try/join: the same steps, with nothing sent at the end and nothing remembered.
+const NOWHERE = { draft: () => null, saveDraft() {}, shops: () => [], saveShops() {} };
+export default function Join({ secret, invite, first, sample = false }) {
   const { brand, areas, products } = invite, store = useRef(null);
-  store.current ??= kept(secret);
-  const [lang, setLang] = useState(first), t = WORDS[lang];
+  store.current ??= sample ? NOWHERE : kept(secret);
+  const [lang, setLang] = useState(first), t = sample ? TRY_JOIN[lang] : WORDS[lang];
   const [d, setD] = useState(() => ({ ...BLANK, area: areas.length === 1 ? areas[0].id : "" })), put = (more) => setD((was) => ({ ...was, ...(typeof more === "function" ? more(was) : more) }));
   const [at, setAt] = useState({ step: 0 }), [ready, setReady] = useState(false), [far, setFar] = useState(0); // `far` is the furthest step reached
   const [busy, setBusy] = useState(""), [slow, setSlow] = useState(false), [wrong, setWrong] = useState(null), [again, setAgain] = useState(null), [wiped, setWiped] = useState(false), [agreed, setAgreed] = useState(false);
@@ -55,7 +58,7 @@ export default function Join({ secret, invite, first }) {
     const stop = (job.current = new AbortController()), form = body instanceof FormData;
     const timers = [setTimeout(() => setSlow(true), SLOW_MS), setTimeout(() => stop.abort("slow"), GIVE_UP_MS)];
     try {
-      const reply = await fetch(`/api/join${path}`, { method: "POST", signal: stop.signal, headers: { "x-invite": secret, ...(!form && { "content-type": "application/json" }) }, body: form ? body : JSON.stringify(body) });
+      const reply = await fetch(`/api${sample ? "/try" : ""}/join${path}`, { method: "POST", signal: stop.signal, headers: { ...(!sample && { "x-invite": secret }), ...(!form && { "content-type": "application/json" }) }, body: form ? body : JSON.stringify(body) });
       const answer = await reply.json().catch(() => ({ code: "sorry" }));
       if (stop.signal.aborted) throw 0;
       if (!reply.ok || answer.code) throw { ...answer, code: answer.code ?? "sorry", answered: true };
@@ -93,7 +96,13 @@ export default function Join({ secret, invite, first }) {
     return () => clearTimeout(timer);
   }, [built]);
 
-  const send = () => act("send", async () => {
+  const finish = () => {
+    done.current = true; setShops([{ key: "drawn", ...d }]);
+    const deep = history.state?.deep ?? 0;
+    moved.current = true; setAt({ step: SENT }); setFar(0);
+    if (deep) history.go(-deep);
+  };
+  const send = () => (sample ? finish() : act("send", async () => {
     const { pieces, names, area, open, close, allNight, keeper, products: ids, place } = d;
     try {
       const { key } = await call("", { pieces, names, area, open, close, allNight, keeper, products: ids, lang, ...(place && { place }) });
@@ -109,7 +118,7 @@ export default function Join({ secret, invite, first }) {
       if (step && step < LAST) { show({ step, edit: true }); throw { code: step === 3 ? "name" : error.fields.includes("place") ? "far" : "fields" }; }
       throw error;
     }
-  });
+  }));
   function begin(from) {
     done.current = false;
     setD({ ...BLANK, area: areas.length === 1 ? areas[0].id : "", ...from }); setWiped(false);
@@ -137,7 +146,7 @@ export default function Join({ secret, invite, first }) {
       </header>
 
       {shot && <Street shot={shot} look={pieces} built={parts} keeper={(sent ? shop?.keeper : d.keeper) || "woman"} lang={tongue} brand={brand.name}
-        signText={names[tongue] || (step < 3 && !sent ? t.yourShop : "")} scene={now === "live" ? "cheerful" : "opening"}
+        signText={names[tongue] || (step < 3 && !sent ? t.yourShop : "")} scene={now === "live" || (sample && sent) ? "cheerful" : "opening"}
         onPick={step === 2 && !built && !looking ? setPicked : undefined} picked={picked ?? undefined} pickLabel={(slot) => `${SLOTS[slot].name[lang]}: ${SLOTS[slot].pieces[d.pieces?.[slot]]?.name[lang] ?? ""}`} />}
 
       <section className="step" key={looking ? "looking" : `${step}-${way ?? ""}`} data-ready={ready}>
@@ -154,7 +163,8 @@ export default function Join({ secret, invite, first }) {
             {step === 5 && <Keeper {...common} />}
             {step === 6 && <Sell {...common} />}
             {step === 7 && <Look {...common} {...{ send, slow }} go={(n) => show({ step: n, edit: true })} />}
-            {sent && shop && <Sent {...common} {...{ shop, shops, state: state?.key === shop.key ? state : null, setState, open: (key) => { moved.current = true; setCurrent(key); }, add: () => begin(), fix: () => { const { key, ...rest } = shop; begin({ ...rest, from: { lang, name: rest.names[lang] }, replaces: key }); } }} />}
+            {sent && sample && <Drawn {...common} again={() => begin()} />}
+            {sent && shop && !sample && <Sent {...common} {...{ shop, shops, state: state?.key === shop.key ? state : null, setState, open: (key) => { moved.current = true; setCurrent(key); }, add: () => begin(), fix: () => { const { key, ...rest } = shop; begin({ ...rest, from: { lang, name: rest.names[lang] }, replaces: key }); } }} />}
             {why && (
               <div className="wrong" role="alert" ref={box}>
                 <p>{why}</p>

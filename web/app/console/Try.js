@@ -5,6 +5,7 @@ import { lastHour } from "../../lib/rules.js";
 import { ask, useDesk } from "./Desk";
 import { Icon, Pick, Say, soundForm, useDoing } from "./parts";
 import { LANGUAGES, MOODS } from "./patterns";
+import { sellsIn } from "./state";
 
 const SAMPLES = ["So tired, don’t feel like cooking", "I got the job!", "बारिश में फँस गए", "చాలా ఆకలిగా ఉంది", "My grandmother passed away"];
 const WEATHER = [["", "Clear"], ["rain", "Rain"], ["hot", "Hot"], ["cold", "Cold"]], WHO = [["first", "First time"], ["regular", "Regular"]];
@@ -13,13 +14,13 @@ const middle = ([from, to]) => { const m = (t) => Number(t.slice(0, 2)) * 60 + N
 
 // One customer at a time, through the same choice the live ad makes. Nothing is spent and nothing is kept.
 export default function Try({ c, onAnswer, onHear, playing, go, flush }) {
-  const { data, brand, shops } = useDesk(), { busy, wrong, run, setWrong } = useDoing(), [said, setSaid] = useState(""), [time, setTime] = useState(() => middle(c.hours)), [weather, setWeather] = useState(""), [who, setWho] = useState("first"), [area, setArea] = useState(c.areas[0]), [got, setGot] = useState(null), box = useRef(null);
+  const { data, brand, shops, sample } = useDesk(), { busy, wrong, run, setWrong } = useDoing(), [said, setSaid] = useState(""), [time, setTime] = useState(() => middle(c.hours)), [weather, setWeather] = useState(""), [who, setWho] = useState("first"), [area, setArea] = useState(() => c.areas.find((a) => shops.some((s) => s.area === a && c.shops.includes(s.id) && sellsIn(c, data.products).some((p) => p.shops.includes(s.id)))) ?? c.areas[0]), [got, setGot] = useState(null), box = useRef(null);
   const here = c.areas.includes(area) ? area : c.areas[0];
   const send = async (words = said) => {
     if (!words.trim()) return setWrong(["Write or say what a customer says."]);
     onAnswer({ asking: true, weather });
     await flush();
-    const answer = await run("try", () => ask("/try", { campaign: c.id, brand: brand.id, said: words, time, weather, who, area: here }));
+    const answer = await run("try", () => ask("/try", { campaign: c.id, brand: brand.id, said: words, time, weather, who, area: here, ...(sample && { draft: c }) }));
     setGot(answer && { ...answer, said: words }); onAnswer(answer && { ...answer, weather });
   };
   const speak = async (blob) => { const heard = await run("hear", () => ask("/try", soundForm(blob))); if (heard?.said) { setSaid(heard.said); send(heard.said); } };

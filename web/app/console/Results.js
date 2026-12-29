@@ -12,7 +12,7 @@ const rupees = (value, exact) => `₹${(value ?? 0).toLocaleString("en-IN", { ma
 
 export default function Results() {
   // Nothing chosen yet: real results when there is an order to show, the sample ones until then.
-  const { brand } = useDesk(), [chosen, choose] = useState(null), [none, setNone] = useState(false), kind = chosen ?? (none ? "sample" : "real"), [got, setGot] = useState(null), [trouble, setTrouble] = useState("");
+  const { brand, sample: pretend, base } = useDesk(), [chosen, choose] = useState(null), [none, setNone] = useState(false), kind = pretend ? "sample" : chosen ?? (none ? "sample" : "real"), [got, setGot] = useState(null), [trouble, setTrouble] = useState("");
   useEffect(() => { choose(null); setNone(false); }, [brand.id]);
   // Looks again every few seconds while someone is looking. A slow answer is waited for, never doubled up.
   useEffect(() => {
@@ -32,14 +32,14 @@ export default function Results() {
   const t = got?.total, sample = kind === "sample", some = Boolean(t && (t.heard || t.suggested)), days = sample ? "14 sample days" : `last ${got?.days} days`;
   return (
     <div className="results">
-      <div className="head"><h1>Results</h1><Pick label="Show" options={[["real", "Real results"], ["sample", "Sample results"]]} value={kind} onChange={choose} /></div>
+      <div className="head"><h1>Results</h1>{!pretend && <Pick label="Show" options={[["real", "Real results"], ["sample", "Sample results"]]} value={kind} onChange={choose} />}</div>
       {sample && <p className="note act samplenote"><strong>Sample results.</strong> {none && !chosen ? "There are no real orders yet, so these" : "These"} invented numbers show how the page works. They are never mixed with real ones.</p>}
       <Wrong list={[trouble].filter(Boolean)} />
       {!got ? !trouble && <div className="wait" aria-label="Loading"><i /><i /><i /></div> : <>
         <p className="told"><b className="num">{n(t.helped)}</b> {t.helped === 1 ? "person" : "people"} helped. <b className="num">{n(t.ordered)}</b> ordered. You spent <b className="num">{rupees(got.spent)}</b>.</p>
-        {some ? <Path t={t} days={days} /> : <p className="empty">No ads have run yet. Open one from <Link href="/console/places">Places</Link>, or look at the sample results.</p>}
+        {some ? <Path t={t} days={days} /> : <p className="empty">No ads have run yet. Open one from <Link href={`${base}/console/places`}>Places</Link>, or look at the sample results.</p>}
         {t.suggested > 0 && <div className="twoways"><Split title="By shop link" rows={got.by.shop} name={(id) => got.names.shop[id]} /><Split title="By language" rows={got.by.lang} name={(id) => LANGUAGES[id]} /></div>}
-        {got.next.length > 0 && <section className="next"><h2>What to do next</h2><ol>{got.next.map((x) => <li key={x.see}><p>{x.see} <b>{x.so}</b></p><Link className="button" href={x.to === "shops" ? "/console/shops" : `/console/create?open=${x.to}`}>{x.go}</Link></li>)}</ol></section>}
+        {got.next.length > 0 && <section className="next"><h2>What to do next</h2><ol>{got.next.map((x) => <li key={x.see}><p>{x.see} <b>{x.so}</b></p><Link className="button" href={x.to === "shops" ? `${base}/console/shops` : `${base}/console/create?open=${x.to}`}>{x.go}</Link></li>)}</ol></section>}
         {some && <details className="all"><summary>All numbers</summary>
           <section><h2>From hearing to ordering, {days}</h2>
             <table className="funnel"><thead><tr><th>Step</th><th>Ads</th><th>Share</th></tr></thead><tbody>

@@ -258,6 +258,16 @@ export function Look({ t, d, head, brand, areas, products, lang, busy, slow, sen
   );
 }
 
+// The end of the try-out: the finished stall is in the picture above.
+export function Drawn({ t, head, again }) {
+  return (
+    <>
+      <div className="standing" role="status"><h1 {...head}>{t.drawn.title}</h1><p className="lead">{t.drawn.next}</p><p className="soft">{t.drawn.gone}</p></div>
+      <div className="end"><button className="main" onClick={again}>{t.drawn.again}</button><a className="quiet" href="/try/console">{t.drawn.console}</a><a className="quiet" href="/">{t.drawn.home}</a></div>
+    </>
+  );
+}
+
 export function Sent({ t, head, brand, lang, shop, shops, state, setState, open, add, fix }) {
   const [offline, setOffline] = useState(false), now = state?.state;
   // Asks again every few seconds, only while someone is looking.

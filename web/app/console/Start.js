@@ -14,13 +14,13 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // One stall shows whatever is picked beside it, in the same place it stands on the next page.
 export default function Start() {
-  const { data, brand, act } = useDesk(), router = useRouter(), voice = useVoice(), { busy, wrong, run } = useDoing();
+  const { data, brand, act, base } = useDesk(), router = useRouter(), voice = useVoice(), { busy, wrong, run } = useDoing();
   const [mood, setMood] = useState("cheerful"), [lang, setLang] = useState("en"), [look, setLook] = useState(null), [goal, setGoal] = useState(GOALS[0].id);
   const g = GOALS.find((x) => x.id === goal), change = (set) => (value) => { voice.halt(); set(value); };
   const begin = async () => {
     voice.halt();
     const made = await run(goal, () => act("start", { goal, look }));
-    if (made?.id) router.push(`/console/create?id=${made.id}`);
+    if (made?.id) router.push(`${base}/console/create?id=${made.id}`);
   };
   const mine = data.campaigns.filter((c) => c.brand === brand.id).sort((a, b) => a.launched - b.launched || b.starts.localeCompare(a.starts));
   return (
@@ -75,9 +75,9 @@ function Look({ id, on, onPick }) {
   return <li><button aria-pressed={on} onClick={onPick}><Stage shop={shop} look={id} lang={shop.lang} mood="opening" time={shop.time} product={null} /><span>{LOOK_NAMES[id]}</span></button></li>;
 }
 function Row({ c }) {
-  const { data, products, act } = useDesk(), { busy, wrong, run } = useDoing(), [sure, setSure] = useState(false), [name, kind] = campaignState(c, data.paused);
+  const { data, products, act, base } = useDesk(), { busy, wrong, run } = useDoing(), [sure, setSure] = useState(false), [name, kind] = campaignState(c, data.paused);
   return (
-    <li><Link href={`/console/create?id=${c.id}`}><b>{c.name}</b><span className={`state ${kind}`}>{name}</span><span className="says">{sentence({ campaign: c, products, rules: data.rules, shops: data.shops, areas: data.areas })}</span></Link>
+    <li><Link href={`${base}/console/create?id=${c.id}`}><b>{c.name}</b><span className={`state ${kind}`}>{name}</span><span className="says">{sentence({ campaign: c, products, rules: data.rules, shops: data.shops, areas: data.areas })}</span></Link>
       {!c.launched && (sure ? <span className="row"><button className="stop" disabled={Boolean(busy)} onClick={() => run("drop", () => act("drop", { campaign: c.id }))}>Delete draft</button><button className="quiet" onClick={() => setSure(false)}>Keep</button></span> : <button className="quiet" onClick={() => setSure(true)} aria-label={`Delete ${c.name}`}>Delete</button>)}
       <Wrong list={wrong} /></li>
   );

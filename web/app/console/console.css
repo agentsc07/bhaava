@@ -109,3 +109,8 @@
 /* A finger needs more room than a mouse */
 @media (pointer:coarse), (max-width:900px) { .console :is(button:not(.link),select,input:not([type=checkbox],[type=radio])), .console .places .button { min-height:44px; } .console .pick span { min-height:42px; } .console > nav a { min-height:44px; } .console :is(input:not([type=checkbox],[type=radio]),textarea,select), .console label > :is(input,textarea,select) { font-size:16px; } }
 @media (min-width:901px) { .console .shops td:first-child { white-space:nowrap; } .console .shops td:last-child .row { flex-wrap:nowrap; } .console .shops td:nth-child(3) { width:30%; } .console .shops th:last-child, .console .shops td:last-child { width:176px; padding-right:0; } }
+
+/* The sample console says so on one thin line above everything */
+.console .samplebar { grid-column:1/-1; grid-row:1; display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; min-height:36px; margin:0; padding:2px 24px 2px 20px; font-size:15px; color:var(--on); background:var(--tint); } .console .samplebar span { flex:1; } .console .samplebar a { display:grid; place-items:center; min-height:36px; color:inherit; font-weight:600; text-underline-offset:4px; }
+.console[data-sample] { grid-template-rows:auto auto auto 1fr; } .console[data-sample] .bar { grid-row:2; } .console[data-sample] .stopped { grid-row:3; } .console[data-sample] > :is(nav,main) { grid-row:4; } .console .told { color:var(--on); background:var(--good-bg); } .console .told .link { color:inherit; margin-left:12px; }
+@media (max-width:900px) { .console[data-sample] { grid-template-rows:auto auto auto auto 1fr; } .console[data-sample] > main { grid-row:5; } .console .samplebar { padding-inline:16px; } }

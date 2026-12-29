@@ -9,7 +9,7 @@ export function stop() { turn += 1; try { source?.stop(); } catch { /* it had al
 // Resolves true at the end, false if something else started first. Throws a plain message if the clip is missing.
 export async function play(id, stall) {
   stop();
-  const mine = turn, reply = await fetch(`/api/console/clip/${id}`);
+  const mine = turn, reply = await fetch(`/api${location.pathname.startsWith("/try/") ? "/try" : ""}/console/clip/${id}`);
   if (!reply.ok) throw new Error((await reply.json().catch(() => ({}))).error ?? "That recording didn’t load. Try again.");
   const buffer = await context.decodeAudioData(await reply.arrayBuffer());
   if (mine !== turn) return false;

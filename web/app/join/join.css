@@ -95,3 +95,5 @@ html:has(.join) { background:var(--grain),radial-gradient(130vmax 70vmax at 50% 
 
 /* The way into the shop's own page, once it has been sent. */
 .join .mine { display:flex; align-items:center; justify-content:center; min-height:60px; padding:8px 18px; border-radius:12px; font-size:20px; font-weight:600; text-align:center; text-decoration:none; color:#17151c; background:#ffc774; } .join .mine:hover { background:#ffd99c; } .join .mine:focus-visible { outline:3px solid #fff1d8; outline-offset:3px; }
+
+.join a.quiet { display:grid; place-items:center; color:var(--lamp); }

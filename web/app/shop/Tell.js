@@ -7,14 +7,14 @@ const TALK_S = 14, ANSWER_S = 6;
 const said = (error) => (error?.name === "NotAllowedError" ? "blocked" : error?.name === "NotFoundError" ? "nomic" : error?.code ?? "sorry");
 
 // One conversation: say it, hear it read back, say yes. Nothing changes before the yes.
-export default function Tell({ t, lang, api, voice, start, names, onShow, onClose, onDone, making, live }) {
-  const [phase, setPhase] = useState(start ? "answer" : "idle"), [got, setGot] = useState(start ?? null), [wrong, setWrong] = useState(null), [typing, setTyping] = useState(false), [text, setText] = useState("");
+export default function Tell({ t, lang, api, voice, start, text: tapped, names, onShow, onClose, onDone, making, live }) {
+  const [phase, setPhase] = useState(start ? "answer" : tapped ? "thinking" : "idle"), [got, setGot] = useState(start ?? null), [wrong, setWrong] = useState(null), [typing, setTyping] = useState(false), [text, setText] = useState("");
   const box = useRef(null), hold = useRef({}), gone = useRef(false), turn = useRef(0), heard = useRef(null);
   const level = (n) => box.current?.style.setProperty("--level", n.toFixed(2));
   const quiet = () => { turn.current += 1; hold.current.stop?.(); hold.current = {}; voice.stop(); };
   useEffect(() => {
     gone.current = false; box.current.showModal();
-    if (start) take(start); else talk();
+    if (start) take(start); else if (tapped) send({ text: tapped }, null); else talk();
     return () => { gone.current = true; quiet(); };
   }, []);
   useEffect(() => { if (phase === "answer") heard.current?.focus({ preventScroll: true }); }, [phase, got]);
@@ -26,8 +26,8 @@ export default function Tell({ t, lang, api, voice, start, names, onShow, onClos
     setGot(answer); setPhase("answer"); setWrong(null); setTyping(false); setText("");
     if (["done", "kept"].includes(answer.step)) onDone();
     if (answer.say) await voice.say({ token: answer.say }).catch(() => {});
-    // After a question the microphone opens by itself, once. Silence leaves the buttons waiting.
-    if (mine !== turn.current || gone.current || answer.quiet || !["confirm", "again"].includes(answer.step)) return;
+    // After a question the microphone opens by itself, once. Silence leaves the buttons waiting. Someone who tapped a sentence can’t talk now, so it stays shut.
+    if (tapped || mine !== turn.current || gone.current || answer.quiet || !["confirm", "again"].includes(answer.step)) return;
     talk(answer, true);
   }
   async function talk(answer = got, itself = false) {

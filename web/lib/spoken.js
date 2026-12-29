@@ -3,7 +3,7 @@ import { seal, unseal } from "../app/api/sarvam.js";
 import { fromLetters } from "../app/api/language.js";
 import { SAY, about, plus, readBack } from "../app/shop/said.js";
 import { addProduct, lineProblems, running, sells, setFacts } from "./catalogue.js";
-import { all, batch, india, one, run } from "./db.js";
+import { all, batch, india, one, run, visiting } from "./db.js";
 import { parseReply } from "./draft.js";
 import { brandFor } from "./join.js";
 import { spend, take } from "./meter.js";
@@ -141,9 +141,26 @@ export async function understand(said, { shop, items, near, now }) {
 }
 
 // ---- What this shop has ----
-const settingOf = async (shop) => { try { return JSON.parse((await one("select value from settings where key=?", [`shop:${shop}`]))?.value ?? "{}"); } catch { return {}; } };
+const settingOf = async (shop) => { if (visiting()?.state?.setting) return visiting().state.setting; try { return JSON.parse((await one("select value from settings where key=?", [`shop:${shop}`]))?.value ?? "{}"); } catch { return {}; } };
+// ---- A sample shop, as one visitor has changed it. Their changes come from their own tab and go back to it ----
+export const untouched = () => ({ shop: {}, setting: null, rules: { drop: [], put: [] }, stock: [], changes: [] });
+function asTried(data, id) {
+  const mine = visiting()?.state;
+  if (!mine) return data;
+  const { shop, rules, stock } = mine, patch = { ...shop, ...(shop.blocked && { blocked: JSON.parse(shop.blocked) }) };
+  return { ...data, shops: data.shops.map((s) => (s.id === id ? { ...s, ...patch } : s)), rules: [...data.rules.filter((r) => !rules.drop.includes(r.id)), ...rules.put], stock: data.stock.map((s) => (s.shop === id && stock.find((x) => x.product === s.product)) || s) };
+}
+// `next` says what to set, in the same shape as what is kept for undoing it.
+function tryOut({ shop, setting, rules, stock }, change) {
+  const mine = visiting().state;
+  if (shop) Object.assign(mine.shop, shop);
+  if (setting) mine.setting = setting;
+  if (rules) { const back = rules.put.map((r) => r.id); mine.rules = { drop: [...new Set([...mine.rules.drop, ...rules.drop])].filter((r) => !back.includes(r)), put: [...mine.rules.put.filter((r) => !rules.drop.includes(r.id) && !back.includes(r.id)), ...rules.put] }; }
+  if (stock) mine.stock = [...mine.stock.filter((s) => !stock.some((x) => x.product === s.product)), ...stock];
+  if (change) mine.changes = [...mine.changes.slice(-11), change];
+}
 export async function shopView(id) {
-  const [data, more] = await Promise.all([snapshot(), settingOf(id)]), now = india(), row = data.shops.find((s) => s.id === id), shop = { ...row, langs: more.langs ?? LANGS, push: more.push?.day === now.day ? more.push.product : null };
+  const [real, more] = await Promise.all([snapshot(), settingOf(id)]), data = asTried(real, id), now = india(), row = data.shops.find((s) => s.id === id), shop = { ...row, langs: more.langs ?? LANGS, push: more.push?.day === now.day ? more.push.product : null };
   const items = data.stock.filter((s) => s.shop === id).map((s) => data.products.find((p) => p.id === s.product)).filter((p) => p?.active);
   const near = data.shops.filter((s) => s.id !== id && s.state === "live" && !s.off && (shop.blocked.includes(s.id) || besides({ ...data, shops: data.shops }, { ...row, blocked: [] }).some((b) => b.id === s.id)));
   return { data, shop, items, near, now };
@@ -328,13 +345,14 @@ function ruleRows(view, change, on) {
   return { rows, old };
 }
 async function carryOut(view, change, lang) {
-  const { data, shop, items, now } = view, S = SAY[lang], list = [], before = {};
-  const shopSet = (values) => { before.shop = Object.fromEntries(Object.keys(values).map((k) => [k, Array.isArray(shop[k]) ? j(shop[k]) : shop[k]])); list.push([`update shops set ${Object.keys(values).map((k) => `${k}=?`)} where id=?`, [...Object.values(values), shop.id]]); };
-  const more = async (value) => { const had = await settingOf(shop.id); before.setting = had; list.push(["insert or replace into settings values(?, ?)", [`shop:${shop.id}`, j({ ...had, ...value })]]); };
+  const { data, shop, items, now } = view, S = SAY[lang], list = [], before = {}, next = {};
+  const shopSet = (values) => { next.shop = values; before.shop = Object.fromEntries(Object.keys(values).map((k) => [k, Array.isArray(shop[k]) ? j(shop[k]) : shop[k]])); list.push([`update shops set ${Object.keys(values).map((k) => `${k}=?`)} where id=?`, [...Object.values(values), shop.id]]); };
+  const more = async (value) => { const had = await settingOf(shop.id); before.setting = had; next.setting = { ...had, ...value }; list.push(["insert or replace into settings values(?, ?)", [`shop:${shop.id}`, j({ ...had, ...value })]]); };
   switch (change.do) {
     case "offer": {
       if (change.asks) {
-        await batch([keep(shop.id, change, {}, "asked")]);
+        if (visiting()) tryOut({}, { id: randomBytes(6).toString("base64url"), what: change, before: {}, state: "asked" });
+        else await batch([keep(shop.id, change, {}, "asked")]);
         return reply("done", S.asked(brandName(data, change.asks)), lang, { asked: true });
       }
       // Checked once more: a price or a limit may have moved since it was read back.
@@ -343,13 +361,14 @@ async function carryOut(view, change, lang) {
         if (!p || !plan || overLimit(i.price, basePrice(p, stockOf(data, shop, p)), p, plan)) return reply("again", S.none(namer(data)(i.product, lang)), lang, { before: "" });
       }
       const { rows, old } = ruleRows(view, change, 1);
-      before.rules = { drop: rows.map((r) => r.id), put: old };
+      before.rules = { drop: rows.map((r) => r.id), put: old }; next.rules = { drop: old.map((r) => r.id), put: rows };
       list.push(...old.map((r) => ["delete from rules where id=?", [r.id]]), ...rows.map((r) => put("rules", r)));
       break;
     }
-    case "stop_offer": before.rules = { drop: [], put: data.rules.filter((r) => change.rules.includes(r.id) && r.shop === shop.id) }; list.push(...change.rules.map((r) => ["delete from rules where id=? and shop=?", [r, shop.id]])); break;
+    case "stop_offer": before.rules = { drop: [], put: data.rules.filter((r) => change.rules.includes(r.id) && r.shop === shop.id) }; next.rules = { drop: change.rules, put: [] }; list.push(...change.rules.map((r) => ["delete from rules where id=? and shop=?", [r, shop.id]])); break;
     case "gone": case "back":
       before.stock = data.stock.filter((s) => s.shop === shop.id && change.products.includes(s.product));
+      next.stock = before.stock.map((s) => (change.do === "gone" ? { ...s, available: 0, back: change.back } : { ...s, available: 1, back: "", units: s.units === 0 ? null : s.units }));
       list.push(...change.products.map((p) => (change.do === "gone" ? ["update stock set available=0, back=? where shop=? and product=?", [change.back, shop.id, p]] : ["update stock set available=1, back='', units=case when units=0 then null else units end where shop=? and product=?", [shop.id, p]])));
       break;
     case "closed": shopSet({ closed: change.day }); break;
@@ -361,15 +380,17 @@ async function carryOut(view, change, lang) {
     case "langs": await more({ langs: change.langs }); break;
     default: stop("failed");
   }
+  if (visiting()) { tryOut(next, { id: randomBytes(6).toString("base64url"), what: change, before, state: "done" }); return reply("done", S.done, lang); }
   await batch([...list, keep(shop.id, change, before)]);
   await refresh();
   return reply("done", change.do === "offer" ? S.recording : S.done, lang, { making: change.do === "offer" });
 }
 const parsed = (row) => row && { ...row, what: JSON.parse(row.what), before: JSON.parse(row.before) };
-const lastChange = async (shop) => parsed(await one("select * from changes where shop=? and state='done' order by made desc, rowid desc limit 1", [shop]));
+const lastChange = async (shop) => (visiting() ? visiting().state.changes.findLast((c) => c.state === "done") : parsed(await one("select * from changes where shop=? and state='done' order by made desc, rowid desc limit 1", [shop])));
 export async function undo(id, lang, only) {
   const last = await lastChange(id), S = SAY[lang];
   if (!last || (only && last.id !== only)) return reply("kept", S.nothingUndo, lang);
+  if (visiting()) { tryOut(last.before); last.state = "undone"; return reply("done", S.undone, lang); }
   const { rules, stock, shop, setting } = last.before;
   await batch([
     ...(rules?.drop ?? []).map((r) => ["delete from rules where id=? and shop=?", [r, id]]), ...(rules?.put ?? []).map((r) => put("rules", r)), ...(stock ?? []).map((s) => put("stock", s)),
@@ -458,6 +479,10 @@ async function joining(shop, id) {
 }
 // Asked for every two seconds, so it reads only what may have changed.
 export async function today(id, lang) {
+  if (visiting()) {
+    const { data, shop, now } = await shopView(id), last = visiting().state.changes.findLast((c) => c.state !== "undone");
+    return { orders: [], free: 0, closed: shop.closed === now.day, off: false, state: "live", now: Date.now(), joining: null, wants: [], last: last ? { id: last.id, state: last.state, kind: last.what.do, text: about(last.what, { lang, today: now.day, names: namer(data) }), brand: last.what.asks ? brandName(data, last.what.asks) : null, making: null } : null };
+  }
   const now = india(), [shop, orders, last] = await Promise.all([one("select area, free, closed, off, state, brand from shops where id=?", [id]), ordersFor(id), one("select * from changes where shop=? order by made desc, rowid desc limit 1", [id])]);
   const row = parsed(last), names = row && namer({ products: (await all("select id, name from products")).map((p) => ({ ...p, name: JSON.parse(p.name) })), shops: (await all("select id, name from shops")).map((s) => ({ ...s, name: JSON.parse(s.name) })) });
   const parse = (o) => ({ ...o, name: JSON.parse(o.name), via: o.via ? JSON.parse(o.via) : null, rule: undefined });
@@ -491,6 +516,7 @@ const making = new Map();
 export async function aloud(text, lang, mood = "straight") {
   const clip = createHash("sha256").update(["say", mood, lang, text].join("|")).digest("hex").slice(0, 24), had = await one("select audio from recordings where id=? and audio is not null", [clip]);
   if (had) return Buffer.from(had.audio);
+  if (visiting()) { await spend("make", "speak", text.length); return speak({ text, lang, mood }); } // spoken for them, kept nowhere
   if (!making.has(clip)) making.set(clip, (async () => {
     if (!(await take("recording", text.length))) stop("limit");
     const audio = await speak({ text, lang, mood });

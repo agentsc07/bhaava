@@ -9,8 +9,8 @@ export const opens = (password) => Boolean(process.env.SITE_PASSWORD) && same(si
 
 // OPEN_SITE=1 lets everyone in to these pages and the calls an ad makes, with no cookie: a browser gives an ad inside someone else's page none.
 // The console and a shopkeeper's page are on the list because they check their own password and their own key.
-const EVERYONE = ["/demo", "/ask", "/wall", "/market", "/join", "/s", "/poster", "/ad.js", "/enter", "/_next", "/console", "/shop",
-  ...["start", "hello", "ask", "say", "clip", "count", "listing", "order", "offer", "sites", "wall", "join", "shop", "console", "enter"].map((name) => `/api/${name}`)];
+const EVERYONE = ["/demo", "/try", "/ask", "/wall", "/market", "/join", "/s", "/poster", "/ad.js", "/enter", "/_next", "/console", "/shop",
+  ...["start", "hello", "try", "ask", "say", "clip", "count", "listing", "order", "offer", "sites", "wall", "join", "shop", "console", "enter"].map((name) => `/api/${name}`)];
 export const openSite = () => process.env.OPEN_SITE === "1";
 export const forEveryone = (path) => openSite() && (path === "/" || EVERYONE.some((start) => path === start || path.startsWith(`${start}/`)));
 

@@ -25,17 +25,17 @@ const ANSWERS = { what: ["what"], yours: [], where: ["where", "when"], sound: ["
 
 // A link with a goal makes the draft once, then becomes that draft's own address. With neither, the newest campaign opens.
 export default function Create({ id, goal, first }) {
-  const { data, brand, act } = useDesk(), router = useRouter(), asked = useRef(false), [wrong, setWrong] = useState([]);
+  const { data, brand, act, base } = useDesk(), router = useRouter(), asked = useRef(false), [wrong, setWrong] = useState([]);
   const mine = data.campaigns.filter((c) => c.brand === brand.id), c = mine.find((x) => x.id === id), other = !c && data.campaigns.find((x) => x.id === id);
   useEffect(() => {
     if (id || asked.current) return;
     asked.current = true;
     const extra = first ? `&open=${encodeURIComponent(first)}` : "";
-    if (!goal) return router.replace(mine.length ? `/console/create?id=${mine.at(-1).id}${extra}` : "/console");
-    act("start", { goal }).then((made) => (made.id ? router.replace(`/console/create?id=${made.id}${extra}`) : setWrong(made.wrong)), (error) => setWrong([error.message]));
+    if (!goal) return router.replace(mine.length ? `${base}/console/create?id=${mine.at(-1).id}${extra}` : `${base}/console`);
+    act("start", { goal }).then((made) => (made.id ? router.replace(`${base}/console/create?id=${made.id}${extra}`) : setWrong(made.wrong)), (error) => setWrong([error.message]));
   }, [id, goal]); // eslint-disable-line react-hooks/exhaustive-deps
   if (c) return <Page c={c} first={first} />;
-  return id || wrong.length ? <div className="gone"><h1>{other ? "This belongs to another brand" : "That campaign isn’t here"}</h1><Wrong list={wrong} /><p>{other ? `Choose ${data.brands.find((b) => b.id === other.brand)?.name} at the top to open it.` : "It may have been deleted."}</p><Link href="/console">Start from a goal</Link></div>
+  return id || wrong.length ? <div className="gone"><h1>{other ? "This belongs to another brand" : "That campaign isn’t here"}</h1><Wrong list={wrong} /><p>{other ? `Choose ${data.brands.find((b) => b.id === other.brand)?.name} at the top to open it.` : "It may have been deleted."}</p><Link href={`${base}/console`}>Start from a goal</Link></div>
     : <div className="wait" aria-label="Setting it up"><i /><i /><i /></div>;
 }
 
@@ -74,7 +74,7 @@ function useDress(c, put) {
 }
 
 function Page({ c: server, first }) {
-  const { data, products, shops } = useDesk(), { c, put, faults, refused, saving, flush } = useSaving(server), voice = useVoice(), inside = useRef(null), top = useRef(null);
+  const { data, products, shops, sample, base: root } = useDesk(), { c, put, faults, refused, saving, flush } = useSaving(server), voice = useVoice(), inside = useRef(null), top = useRef(null);
   const [open, setOpen] = useState(QUESTIONS.some(([q]) => q === first) ? first : "what"), [check, setCheck] = useState(Boolean(server.launched) && !first);
   const [mood, setMood] = useState(c.moods[0]), [lang, setLang] = useState(c.langs[0]), [seen, setSeen] = useState({}), [tried, setTried] = useState(null);
   const selling = sellsIn(c, products), sold = selling.filter((p) => p.shops.some((s) => c.shops.includes(s)));
@@ -107,7 +107,7 @@ function Page({ c: server, first }) {
     <div className="create" data-check={check || undefined} ref={top}>
       <header className="sentence" ref={head}>
         <p className="plain">{parts.map(({ part, text }) => <button key={part} aria-current={!check && ANSWERS[open]?.includes(part) ? "true" : undefined} onClick={() => go(part)}>{text}</button>).reduce((all, x) => (all.length ? [...all, " ", x] : [x]), [])}</p>
-        <p className="kept"><span className={`state ${kind}`}>{state}</span><span role="status">{saving ? "Saving" : Object.keys(faults).length ? "One answer needs you" : "Saved"}</span></p>
+        <p className="kept"><span className={`state ${kind}`}>{state}</span><span role="status">{saving && !sample ? "Saving" : Object.keys(faults).length ? "One answer needs you" : sample ? "Nothing is saved" : "Saved"}</span></p>
       </header>
       <div className="floor">
         <div className="front">
@@ -122,7 +122,7 @@ function Page({ c: server, first }) {
         </div>
         <div className="side">
           {check ? <Check c={c} selling={selling} go={go} flush={flush} tryIt={tryIt} faults={faults} edit={() => setCheck(false)} /> : <>
-            <p className="aim"><b>{goalOf(c.goal).name}</b><Link href="/console">Change</Link></p>
+            <p className="aim"><b>{goalOf(c.goal).name}</b><Link href={`${root}/console`}>Change</Link></p>
             <Wrong list={refused} />
             <ol className="questions">{QUESTIONS.map(([q, asks, Answer]) => (
               <li key={q} data-open={open === q || undefined} data-wrong={Object.keys(faults).some((f) => WHERE[f] === q) || undefined}>

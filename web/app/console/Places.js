@@ -12,7 +12,7 @@ const post = async (sites) => { const got = await (await fetch("/api/sites", { m
 
 // One launch, one link, every place it can run. `campaign` is { key, name, brand }.
 export default function Places({ campaign }) {
-  const { data } = useDesk(), { key } = campaign, plan = data.campaigns.find((c) => c.key === key);
+  const { data, sample } = useDesk(), { key } = campaign, plan = data.campaigns.find((c) => c.key === key);
   const shops = data.shops.filter((s) => plan?.shops.includes(s.id) && s.state === "live" && !s.off), brand = data.brands.find((b) => b.id === campaign.brand)?.name ?? campaign.brand;
   const [home, setHome] = useState(""), [copied, setCopied] = useState(""), [trouble, setTrouble] = useState(""), [shape, setShape] = useState("card"), [shop, setShop] = useState(shops[0]?.id ?? ""), [canShare, setCanShare] = useState(false);
   useEffect(() => { setHome(location.origin); setCanShare(Boolean(navigator.share)); }, []);
@@ -34,7 +34,7 @@ export default function Places({ campaign }) {
             : <div className="shown" data-shape={shape}><iframe key={shape} src={`/ask?c=${c}&site=web&shape=${shape}`} title={`${campaign.name}, ${shape}`} loading="lazy" allow="microphone; autoplay" /></div>}
           <pre tabIndex={0}><code>{home && tag}</code></pre>
           <div className="row"><Copy id="web" text={tag}>Copy code</Copy></div>
-          <Sites />
+          {sample ? <p className="hint">In the real console you also choose which websites may run it.</p> : <Sites />}
         </li>
         <li>
           <h3>A link to share</h3><p>For WhatsApp, messages and bios.</p>
