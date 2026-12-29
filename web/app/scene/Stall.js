@@ -48,7 +48,7 @@ function wrap(text, lang, max = 11) {
 }
 
 // Where the camera stands: the part of the drawing that fills the frame.
-const VIEW = { full: ["0 0 390 844", "xMidYMax meet"], card: ["-14 252 464 464", "xMidYMid meet"], strip: ["36 402 126 90", "xMinYMid meet"] };
+const VIEW = { full: ["0 0 390 844", "xMidYMax meet"], card: ["-14 252 464 464", "xMidYMid meet"], strip: ["26 380 151.2 108", "xMinYMid meet"] };
 const LOGO_ON_FRONT = [149, 633, 150, 60];
 // A brand's own paint. Only plain hex colours get in, and letters on them turn dark or pale to stay readable.
 function paints({ paint, cloth } = {}) {
@@ -103,10 +103,10 @@ const Picks = ({ lang, picked, onPick, label }) => (
 );
 const BESIDE = [26, 46, 66, 86]; // where small servings stand, left of whatever is being made
 
-const BULBS = Array.from({ length: 10 }, (_, i) => {
-  const t = i / 9;
-  return [6 + t * 378, 250 + Math.sin(Math.PI * t) * 34 - t * 22, i];
-});
+// The string hangs under the awning from one post to the other: above every head, and parted in the middle for the lamp.
+const POSTS = [23, 275], HANG = 382, SAG = 7;
+const onString = (t) => [Math.round((POSTS[0] + t * (POSTS[1] - POSTS[0])) * 10) / 10, Math.round((HANG + 4 * SAG * t * (1 - t)) * 10) / 10];
+const BULBS = Array.from({ length: 10 }, (_, i) => onString((i + 0.5) / 10)), WIRE = Array.from({ length: 11 }, (_, i) => onString(i / 10).join(" ")).join("L");
 const BOARD_Y = [415, 428, 443, 456];
 
 // A product on the counter, with its steam if it is served hot.
@@ -222,9 +222,13 @@ export default function Stall({
 
       {!indoors && (
         <g className="string">
-          <path className="wire" d={`M${BULBS.map(([x, y]) => `${x} ${y - 5}`).join("L")}`} />
-          {BULBS.map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.500" className="bulb-off" />)}
-          <g className="bulb-on">{BULBS.map(([x, y]) => <g key={x}><circle cx={x} cy={y} r="17" fill="url(#glow)" /><circle cx={x} cy={y} r="4.500" /></g>)}</g>
+          <path className="wire" d={`M${WIRE}`} />
+          {BULBS.map(([x, y], i) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path className="wire" d="M0 0v2.500" /><circle cy="4.800" r="2.800" className="bulb-off" />
+              <g className="bulb-on" style={{ "--i": i }}><circle cy="4.800" r="10" fill="url(#glow)" /><circle cy="4.800" r="2.800" /></g>
+            </g>
+          ))}
         </g>
       )}
 

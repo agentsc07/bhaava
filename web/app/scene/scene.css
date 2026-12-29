@@ -116,6 +116,7 @@
 [data-scene=gentle] .lampglow { opacity:calc(.85 + .15 * var(--level)); } [data-scene=gentle] .pool { opacity:.95; } [data-scene=gentle] .bulb-on { opacity:.6; }
 /* Happy: every bulb is lit and the counter is laid */
 [data-scene=cheerful] :is(.glass,.bulb-on) { opacity:1; } [data-scene=cheerful] .arm { transform:rotate(-19deg); }
+[data-scene=cheerful] .bulb-on { animation:bulb .28s ease-out calc(.25s + var(--i) * .13s) backwards; } @keyframes bulb { from { opacity:0; } }
 /* Quick: clear daylight. The price stands a little larger */
 [data-scene=straight][data-offer=true] .board { transform:translateX(-18px) scale(1.42); }
 /* Comforting: a candle on the stool beside you */
