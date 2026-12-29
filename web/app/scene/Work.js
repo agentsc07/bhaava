@@ -19,6 +19,12 @@ export const MAKING = {
       <rect x="122" y="527" width="64" height="6" rx="3" fill="#e0a06a" /><path d="M118 534h7v5h-7zM183 534h7v5h-7z" fill="#5d3a26" /><path d="M133 537c0 7 2 12 6 16" stroke="#f0bf8d" strokeWidth="2.500" strokeLinecap="round" fill="none" />
     </>
   ) },
+  griddle: { move: "stir", tool: <g className="signature"><path d="M160 506l6 26" stroke="#5a3b28" strokeWidth="4" strokeLinecap="round" /><path d="M162 530l11-2 3 12-12 2z" fill="#dfe5e6" /></g>, set: (
+    <>
+      <path d="M120 550h70l-3 8h-64z" fill="#7c888e" /><path d="M126 552v.1M184 552v.1" stroke="#c23a2c" strokeWidth="4" strokeLinecap="round" /><ellipse cx="155" cy="546" rx="42" ry="8" fill="#17151c" /><ellipse cx="155" cy="544" rx="42" ry="8" fill="#3a3a42" />
+      <ellipse cx="142" cy="543.500" rx="21" ry="4.600" fill="#c9822f" /><ellipse cx="142" cy="543" rx="19.500" ry="4" fill="#f0bd66" /><path d="M131 543c3-2.500 19-2.500 22 0-3 2-19 2-22 0z" stroke="#d89a42" strokeWidth="1.200" fill="none" /><path d="M170 545c2-6 16-7 20-1-5 3-15 4-20 1z" fill="#e0a045" /><path d="M146 541l6-1 1 2.500-6 1z" fill="#fff8d2" />
+    </>
+  ) },
   scales: { move: "weigh", tool: <g className="signature"><path d="M157 508h13v3h-13z" fill="#d9dee0" /><path d="M167 502h18c3 0 3 13-2 15h-10c-5-2-7-8-6-15z" fill="#aab3b7" /><path d="M169 503c4-5 11-5 15 0z" fill="#d98a2f" /></g>, set: (
     <>
       <path d="M137 552h36l4 6h-44z" fill="#8a3f2c" /><path d="M153 528h4v25h-4z" fill="#d3a044" /><g className="beam"><path d="M126 531c18-7 40-7 58 0" stroke="#e5b659" strokeWidth="3.500" strokeLinecap="round" fill="none" />

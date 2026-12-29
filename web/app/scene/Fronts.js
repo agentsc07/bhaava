@@ -88,4 +88,12 @@ export const FRONTS = {
       <path d="M14.500 586v.1M14.500 602v.1M14.500 618v.1M14.500 632v.1M283.500 586v.1M283.500 602v.1M283.500 618v.1M283.500 632v.1M103 586v.1M103 602v.1M103 618v.1M103 632v.1M195 586v.1M195 602v.1M195 618v.1M195 632v.1" stroke="#e2a53c" strokeWidth="2.600" strokeLinecap="round" />
     </>
   ),
+  // A standing eatery: a steel front with a ledge at elbow height, where people stand and eat
+  steel_counter: (
+    <>
+      <path d="M10 574h278v128H10z" fill="#aeb8bb" /><path d="M10 574h278v10H10z" fill="#87939a" /><path d="M22 592h80v100H22zM109 592h80v100h-80zM196 592h80v100h-80z" fill="#c9d1d3" /><path d="M22 592h80v4H22zM109 592h80v4h-80zM196 592h80v4h-80z" fill="#8b959a" /><path d="M34 604l40 0-34 78h-6zM121 604l30 0-26 60h-4zM208 604l40 0-34 78h-6z" fill="#fff" opacity=".28" />
+      <path d="M2 622h294v9H2z" fill="#eef2f2" /><path d="M2 629h294v4H2z" fill="#7c888e" /><path d="M34 633l8 14h-8zM264 633l-8 14h8z" fill="#7c888e" /><path className="panel" d="M10 690h278v12H10z" />
+      <ellipse cx="66" cy="621" rx="24" ry="4.500" fill="#8b959a" /><ellipse cx="66" cy="619.500" rx="24" ry="4.500" fill="#f4f7f6" /><path d="M48 618c4-9 26-12 38-3-8 5-28 6-38 3z" fill="#e0a045" /><path d="M96 606h13l-1.500 16h-10z" fill="#d3dadc" /><path d="M95 604h15v3H95z" fill="#f4f7f6" /><path d="M222 606h13l-1.500 16h-10z" fill="#d3dadc" /><path d="M221 604h15v3h-15z" fill="#f4f7f6" />
+    </>
+  ),
 };

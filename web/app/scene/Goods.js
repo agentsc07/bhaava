@@ -1,7 +1,7 @@
 // The products, drawn flat and lit from the left like the stall. Each sits in about 80 x 80 units
 // centred on 0,0 with its base at y = 36. No words or marks on any pack.
 
-const HOT = new Set(["chai-bun", "ginger-tea", "pakoda", "dal-makhani", "biryani", "khichdi", "gulab-jamun"]);
+const HOT = new Set(["chai-bun", "ginger-tea", "pakoda", "dal-makhani", "biryani", "khichdi", "gulab-jamun", "egg-puff", "meals", "filter-coffee", "benne-dosa", "idli-vada"]);
 export const isHot = (id) => HOT.has(id);
 
 const Shade = ({ w = 34, x = 0 }) => <ellipse cx={x} cy="35.500" rx={w} ry="4" fill="#17151c" opacity=".28" />;
@@ -203,6 +203,110 @@ const DRAW = {
       <Shade w={36} />
       <path d="M-33-14l10-13h42l14 13z" fill="#e6b87c" /><path d="M-6-27H6l3 13H-8z" fill="#f5dcae" /><path d="M-34-14h68v46c0 3-1 4-4 4h-60c-3 0-4-1-4-4z" fill="#c99355" /><path d="M22-14h12v46c0 3-1 4-4 4h-8z" fill="#a56f39" /><path d="M-8-14H9V2L4.500-1 .5 2-3.500-1-8 2z" fill="#f5dcae" />
       <rect x="-27" y="10" width="24" height="17" rx="1.500" fill="#fff6e6" /><path d="M-23 15h15M-23 20h9" stroke="#8c7a63" strokeWidth="2" strokeLinecap="round" /><path d="M11 28v-9M16 28v-9M8 22l3-4 3 4M13 22l3-4 3 4" stroke="#6d4420" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  osmania: () => (
+    <>
+      <Shade w={38} />
+      <path d="M-38-2h76l-5 34c0 3-2 4-5 4h-56c-3 0-5-1-5-4z" fill="#8f2f3a" /><path d="M24-2h14l-5 34c0 3-2 4-5 4H16c5-10 8-24 8-38z" fill="#6d1f2b" /><path d="M-36 8h72M-33.500 26h67" stroke="#e8b75a" strokeWidth="2" />
+      {[[-24, -8], [0, -10], [24, -8], [-13, -17], [12, -18], [0, -26]].map(([x, y]) => <g key={`${x}${y}`}><ellipse cx={x} cy={y + 2.5} rx="14" ry="8" fill="#a8652a" /><ellipse cx={x} cy={y} rx="14" ry="8" fill="#e2a04c" /><ellipse cx={x} cy={y - 0.6} rx="10" ry="5" fill="#f0bd70" /></g>)}
+      <path d="M-40-4h80v6h-80z" fill="#b8434c" /><path d="M-16 13h32v9h-32z" fill="#f7e6c4" /><path d="M-9 17.500H9" stroke="#8f2f3a" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  "egg-puff": () => (
+    <>
+      <Shade w={38} />
+      <path d="M-40 24h80l-7 9c-1 2-3 3-5 3h-56c-2 0-4-1-5-3z" fill="#f4ead2" /><path d="M-40 24h80l-1.500 2.500h-77z" fill="#cbb48a" />
+      <path d="M-34 24c-4-14 4-34 14-40 14-6 36-4 44 6 8 9 12 24 9 34z" fill="#d98f3c" /><path d="M33 24c3-10-1-25-9-34-3-4-8-6-13-8 8 12 12 28 10 42z" fill="#b06a24" />
+      <path d="M-31 16c14-3 34-3 50 0M-31 8c14-4 32-4 48-1M-28 0c12-5 28-5 43-2M-23-8c10-5 22-5 34-3" stroke="#f3c67a" strokeWidth="2.600" strokeLinecap="round" fill="none" />
+      <ellipse cx="-5" cy="5" rx="15" ry="11" fill="#fffaf0" /><circle cx="-4" cy="5" r="6.500" fill="#f5a623" /><path d="M-8 2c1-2 3-3 5-3" stroke="#ffdf9a" strokeWidth="2" strokeLinecap="round" fill="none" /><path d="M-24-16c4-3 9-5 14-5" stroke="#ffe3a8" strokeWidth="3" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  mosambi: () => (
+    <>
+      <Shade w={34} />
+      <path d="M8-40l7-3-9 40z" fill="#d1512f" /><path d="M-24-34h38l-4 66c0 3-2 4-5 4h-20c-3 0-5-1-5-4z" fill="#eaf4ea" opacity=".6" /><path d="M-23-22h36l-3 53c0 2-2 3-4 3h-22c-2 0-4-1-4-3z" fill="#dfe07a" /><path d="M4-22h9l-3 53c0 2-2 3-4 3h-6c3-16 5-36 4-56z" fill="#bfc552" /><ellipse cx="-5" cy="-22" rx="18" ry="3.500" fill="#f3f3b4" />
+      <path d="M-18-15l3 42" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".6" /><circle cx="25" cy="21" r="15" fill="#86a834" /><circle cx="25" cy="21" r="12.500" fill="#f6f6d2" /><circle cx="25" cy="21" r="11" fill="#d5dc6a" /><path d="M25 10v22M15.500 15.500l19 11M15.500 26.500l19-11" stroke="#f6f6d2" strokeWidth="1.600" />
+    </>
+  ),
+  sugarcane: () => (
+    <>
+      <Shade w={38} />
+      <path d="M-37 34l9-66 8 1-8 65z" fill="#8d5a86" /><path d="M-24-31l4 .6-8 65h-4z" fill="#6d3f68" /><path d="M-35 14l9 1M-32-6l9 1M-29.500-24l8 1" stroke="#e8d3a6" strokeWidth="2.400" />
+      <path d="M-15-24h34l-3.500 56c0 3-2 4-5 4h-17c-3 0-5-1-5-4z" fill="#eaf4ea" opacity=".6" /><path d="M-14-12h32l-2.700 43c0 2-2 3-4 3H-7c-2 0-4-1-4-3z" fill="#c9cf72" /><path d="M10-12h8l-2.700 43c0 2-2 3-4 3H6c3-13 5-29 4-46z" fill="#a5ad4c" /><path d="M-14-12c4-5 8-2 11-4s8-1 10 1 7-1 11 3l-.4 4h-31.200z" fill="#f4f3cf" /><path d="M-9-5l2 32" stroke="#fff" strokeWidth="2.800" strokeLinecap="round" opacity=".6" />
+      <circle cx="17" cy="-22" r="9.500" fill="#e3c22c" /><circle cx="17" cy="-22" r="7.500" fill="#fff6c4" /><circle cx="17" cy="-22" r="6.300" fill="#f7e068" /><path d="M17-28v12M11.500-25l11 6M11.500-19l11-6" stroke="#fff6c4" strokeWidth="1.200" />
+      <path d="M19 35c-4-2-3-9 2-10 0-6 7-8 9-4 5-2 9 3 6 7 4 3 1 8-3 7-4 2-10 2-14 0z" fill="#d9b37a" /><path d="M25 26c1 2 1 4 0 5M31 25c1 2 1 4 0 6" stroke="#a87f48" strokeWidth="1.500" strokeLinecap="round" fill="none" />
+    </>
+  ),
+  meals: () => (
+    <>
+      <Shade w={42} />
+      <ellipse cy="18" rx="43" ry="18" fill="#8b959a" /><ellipse cy="15" rx="43" ry="18" fill="#dfe5e6" /><ellipse cy="15.500" rx="37" ry="14" fill="#b9c3c6" />
+      <path d="M-20 19c-3-15 8-25 20-25s23 10 20 25c-8 6-32 6-40 0z" fill="#fffdf6" /><path d="M-9 3v.1M0-1v.1M9 4v.1M-3 9v.1M7 12v.1M-12 13v.1M14 15v.1M0 18v.1" stroke="#ddd3bd" strokeWidth="3" strokeLinecap="round" />
+      {[[-29, 9, "#c4622a", "#e9954e"], [29, 9, "#f7f3e6", "#ffffff"], [-23, 23, "#4f8a3a", "#83b85a"], [23, 23, "#e0a52c", "#f6cf62"]].map(([x, y, fill, light]) => <g key={`${x}${y}`}><path d={`M${x - 11} ${y}h22c0 7-4 10-11 10s-11-3-11-10z`} fill="#98a3a8" /><ellipse cx={x} cy={y} rx="11" ry="4.500" fill="#f2f5f4" /><ellipse cx={x} cy={y + 0.4} rx="9" ry="3.200" fill={fill} /><path d={`M${x - 5} ${y}c2-1 4-1 6-.6`} stroke={light} strokeWidth="1.800" strokeLinecap="round" fill="none" /></g>)}
+      <g transform="translate(-6 12)"><path d="M-6-14c8-7 22-6 26 2-6 6-20 6-26-2z" fill="#e9b45c" /><path d="M0-14c5-3 11-3 15 0" stroke="#fbdc9a" strokeWidth="2" strokeLinecap="round" fill="none" /></g>
+    </>
+  ),
+  "filter-coffee": () => (
+    <>
+      <Shade w={36} />
+      <path d="M-35 14h70l-6 18c-1 3-3 4-6 4h-46c-3 0-5-1-6-4z" fill="#b9c3c6" /><path d="M20 14h15l-6 18c-1 3-3 4-6 4H11c5-6 8-13 9-22z" fill="#88949a" /><ellipse cy="14" rx="36" ry="7" fill="#eef2f2" /><ellipse cy="14.500" rx="31" ry="5" fill="#97a2a7" />
+      <path d="M-18-26h36l-5 41c-6 3-20 3-26 0z" fill="#d3dadc" /><path d="M8-26h10l-5 41c-2 1-5 1.700-8 2 3-13 4-28 3-43z" fill="#929da2" /><path d="M-12-14l3 26" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" opacity=".85" /><ellipse cy="-26" rx="20" ry="5.500" fill="#f4f7f6" />
+      <path d="M-17-27c0-8 7-11 12-10 4-4 13-3 15 2 5 0 8 4 7 8-6 5-28 5-34 0z" fill="#e9cfa4" /><path d="M-11-29c2-4 6-5 9-4M4-33c3-1 6 0 7 2" stroke="#fff3da" strokeWidth="2.400" strokeLinecap="round" fill="none" /><path d="M-15-26c7 3 23 3 30 0" stroke="#8a5530" strokeWidth="2.400" fill="none" />
+    </>
+  ),
+  "cut-fruit": () => (
+    <Bowl body="#3f7f8c" dark="#2b5f6c" rim="#7fb8c0" inside="#2b5f6c">
+      <path d="M-30-2l6-22 18 6-4 20z" fill="#e0443e" /><path d="M-30-2l1.500-5 19 5-.5 4z" fill="#dff0c0" /><path d="M-22-14v2M-15-12v2M-20-7v2" stroke="#2b1a1a" strokeWidth="1.800" strokeLinecap="round" />
+      <path d="M-8 3l-3-24h16l5 24z" fill="#ffd34f" /><path d="M-7-14h13M-6-6h14" stroke="#dca12a" strokeWidth="1.600" /><path d="M8 3l4-26 16 6-4 20z" fill="#f08a3c" /><path d="M12-23l16 6-1 5-16-6z" fill="#ffc27a" />
+      <circle cx="-9" cy="-1" r="6" fill="#6a2d63" /><circle cx="24" cy="-1" r="6" fill="#6a2d63" /><circle cx="-11" cy="-3" r="1.700" fill="#c08ab8" /><circle cx="22" cy="-3" r="1.700" fill="#c08ab8" /><circle cx="8" cy="0" r="7" fill="#c9dc8a" /><circle cx="8" cy="0" r="3" fill="#f2f5d2" /><path d="M4-24l-8-16" stroke="#c98d4c" strokeWidth="2.400" strokeLinecap="round" />
+      <path d="M-37 2c18 13 56 13 74 0-1 5-3 9-4 12-16 9-50 9-66 0-1-3-3-7-4-12z" fill="#3f7f8c" />
+    </Bowl>
+  ),
+  bananas: () => (
+    <>
+      <Shade w={38} /><g transform="translate(0 9)">
+      {[[-62, "#e0a922"], [-46, "#f0c02e"], [-30, "#e0a922"], [-14, "#f5cb3a"], [2, "#e6b126"], [18, "#f5cb3a"]].map(([turn, fill]) => <path key={turn} d="M-3-2C-16 18-16 40-6 60c3 3 8 1 8-3C-3 40-1 20 7 2z" transform={`translate(4 -30) rotate(${-turn - 22}) scale(.92)`} fill={fill} stroke="#b9851a" strokeWidth="1.200" />)}
+      {[[-44, "#ffdb57"], [-24, "#f7cf3e"], [-4, "#ffdb57"], [16, "#f7cf3e"], [36, "#ffdb57"], [54, "#f0c02e"]].map(([turn, fill]) => <path key={turn} d="M-3-2C-15 14-15 34-7 50c3 3 8 1 8-3C-3 32-1 18 7 2z" transform={`translate(2 -26) rotate(${-turn + 8})`} fill={fill} stroke="#c4911e" strokeWidth="1.200" />)}
+      <path d="M-6-24c-1-7 0-12 3-16h9c2 5 3 11 1 17-4 4-9 3-13-1z" fill="#8a7a2c" /><path d="M-2-39h8" stroke="#5f521c" strokeWidth="3" strokeLinecap="round" /></g>
+    </>
+  ),
+  jasmine: () => (
+    <>
+      <Shade w={36} />
+      <path d="M-34 33c-4-14 2-26 10-31h48c8 5 14 17 10 31-8 4-60 4-68 0z" fill="#4f9448" /><path d="M-30 30C-16 16 14 14 32 28" stroke="#76b565" strokeWidth="2.500" fill="none" />
+      {[[26, 19, 15], [19, 12, 11], [11, 5, 7]].map(([rx, ry, n], k) => { const many = [18, 14, 9][k]; return Array.from({ length: many }, (_, i) => { const a = (i / many) * 6.283 + k * 0.3, x = Math.round(Math.cos(a) * rx * 10) / 10, y = Math.round((8 + Math.sin(a) * ry * 0.7 - k * 3) * 10) / 10; return <g key={`${k}${i}`} transform={`translate(${x} ${y}) rotate(${Math.round((a * 180) / Math.PI)})`}><path d="M-2-3c4-3 9-2 11 3-2 5-7 6-11 3z" fill={i % 3 ? "#fffdf4" : "#f1ead2"} /><path d="M-4 0h4" stroke="#7fb35e" strokeWidth="2.400" strokeLinecap="round" /></g>; }); })}
+      <path d="M30 12c8 4 9 12 4 22" stroke="#e8b75a" strokeWidth="1.800" fill="none" /><path d="M33 30v.1M35 24v.1" stroke="#fffdf4" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  "puja-flowers": () => (
+    <>
+      <Shade w={34} />
+      <path d="M-34-6c4-4 64-4 68 0l-5 38c-.5 3-2 4-5 4h-48c-3 0-4.500-1-5-4z" fill="#4f9448" /><path d="M-34-6l14 42h-4c-3 0-4.500-1-5-4zM34-6L20 36h4c3 0 4.500-1 5-4z" fill="#37702f" /><path d="M0-6v42M-12-6l3 42M12-6L9 36" stroke="#76b565" strokeWidth="1.800" />
+      {[[-23, -10, "#f2a232", "#d97a14"], [22, -11, "#f2a232", "#d97a14"], [0, -24, "#f7c23a", "#dd9420"], [-12, -22, "#c4293f", "#8f1628"], [13, -23, "#d6455c", "#a3223a"], [0, -9, "#c4293f", "#8f1628"], [-11, -8, "#f7c23a", "#dd9420"], [11, -8, "#f2a232", "#d97a14"]].map(([x, y, fill, dark], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}><circle r="11" fill={dark} />{dark === "#8f1628" || dark === "#a3223a" ? <><circle r="9.500" fill={fill} /><path d="M-5 1c0-6 9-7 9-1 0 4-6 5-6 1M-8 3c2 6 12 7 15 0" stroke={dark} strokeWidth="1.800" strokeLinecap="round" fill="none" /></> : <><circle r="9" fill="none" stroke={fill} strokeWidth="4.500" strokeDasharray="4 1.600" /><circle r="4.600" fill={fill} /></>}</g>
+      ))}
+      <path d="M-30 6c16 5 44 5 60 0" stroke="#f3e6c8" strokeWidth="3" fill="none" /><path d="M-4 8l-7 10M3 8l8 9" stroke="#f3e6c8" strokeWidth="2.400" strokeLinecap="round" />
+    </>
+  ),
+  "benne-dosa": () => (
+    <>
+      <Shade w={42} />
+      <ellipse cy="26" rx="43" ry="10" fill="#8b959a" /><ellipse cy="23.500" rx="43" ry="10" fill="#e4e9ea" /><ellipse cy="24" rx="37" ry="7.500" fill="#4f9448" /><path d="M-35 24h70" stroke="#76b565" strokeWidth="1.500" />
+      <path d="M-38 22C-36 0-14-22 22-26c10 10 14 30 10 48-20 6-52 6-70 0z" fill="#b8702a" /><path d="M-38 20C-34-2-12-20 20-26 12-8 8 6 8 24-10 26-28 25-38 20z" fill="#e8a94a" /><path d="M20-26c10 12 14 30 11 46-7 3-15 4-23 4C8 6 12-8 20-26z" fill="#d38f36" />
+      <path d="M-28 15C-22 0-6-13 12-19M-18 19C-12 6-2-4 8-9M-6 21C-3 12 0 6 5 1" stroke="#c07a2c" strokeWidth="2.200" strokeLinecap="round" fill="none" /><path d="M-31 11C-25-2-12-13 2-18" stroke="#ffd98a" strokeWidth="2.600" strokeLinecap="round" fill="none" />
+      <path d="M-14 1c1-6 16-9 19-3 5 1 5 8 0 9-3 4-10 3-12 1-6 0-9-4-7-7z" fill="#ffe98f" /><path d="M-9-4l12-3 3 7-12 4z" fill="#fff8d2" /><path d="M-6 2l12-2 0 4-11 3z" fill="#f5d86a" />
+      <path d="M20 15h20c0 8-4 11-10 11s-10-3-10-11z" fill="#98a3a8" /><ellipse cx="30" cy="15" rx="10" ry="4" fill="#f2f5f4" /><ellipse cx="30" cy="15.300" rx="8" ry="2.800" fill="#f7fbe9" /><path d="M27 15v.1M32 14.500v.1" stroke="#4f9448" strokeWidth="2" strokeLinecap="round" />
+    </>
+  ),
+  "idli-vada": () => (
+    <>
+      <Shade w={42} />
+      <ellipse cy="25" rx="43" ry="11" fill="#8b959a" /><ellipse cy="22" rx="43" ry="11" fill="#e4e9ea" /><ellipse cy="22.500" rx="37" ry="8" fill="#4f9448" /><path d="M-35 22h70" stroke="#76b565" strokeWidth="1.500" />
+      <path d="M-14 12c-3-12 6-20 19-20s22 8 19 20c-6 6-32 6-38 0z" fill="#efe9da" /><path d="M-14 12c-2-9 3-16 12-19 12-3 24 2 26 13-8 4-30 6-38 6z" fill="#fffdf6" />
+      <path d="M-38 21c-3-12 6-20 19-20s22 8 19 20c-6 6-32 6-38 0z" fill="#e6dfcd" /><path d="M-38 20c-2-9 3-16 12-18 12-3 24 2 26 13-8 4-30 6-38 5z" fill="#fffdf6" /><path d="M-26 8c3-2 7-3 10-2M-2-1c3-2 7-2 10-2" stroke="#fff" strokeWidth="2.500" strokeLinecap="round" /><path d="M-22 14v.1M-13 11v.1M8 4v.1" stroke="#ddd3bd" strokeWidth="2.400" strokeLinecap="round" />
+      <path fillRule="evenodd" d="M3 18c0-10 8-16 17-16s17 6 17 16-8 13-17 13S3 28 3 18zM15 16c0 3 2 5 5 5s5-2 5-5-2-4.500-5-4.500-5 1.500-5 4.500z" fill="#c67a2c" /><path d="M6 15c2-7 8-10 14-10" stroke="#f0b362" strokeWidth="3" strokeLinecap="round" fill="none" /><path d="M10 22v.1M29 24v.1M31 12v.1M18 27v.1" stroke="#8a4d18" strokeWidth="2.600" strokeLinecap="round" /><path d="M15 16c0 3 2 5 5 5s5-2 5-5" stroke="#8a4d18" strokeWidth="1.600" fill="none" />
+      <g transform="translate(-23 21)"><path d="M-12-19h22c0 8-4 11-11 11s-11-3-11-11z" fill="#98a3a8" /><ellipse cx="-1" cy="-19" rx="11" ry="4.300" fill="#f2f5f4" /><ellipse cx="-1" cy="-18.700" rx="9" ry="3" fill="#f7fbe9" /><path d="M-4-19v.1M2-19.500v.1M0-17.500v.1" stroke="#4f9448" strokeWidth="2.200" strokeLinecap="round" /></g>
     </>
   ),
 };

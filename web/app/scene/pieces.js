@@ -1,6 +1,6 @@
 // The drawn pieces a stall is put together from. Data only: the server reads this too, and only these ids are ever stored or sent.
 // Every piece in a slot fits with every piece in the others. `when` is what the picture or description has to show.
-// The Hindi, Telugu and Tamil names are drafts until a fluent speaker has checked them.
+// The Hindi, Telugu, Tamil and Kannada names are drafts until a fluent speaker has checked them.
 const P = (en, hi, te, ta, when) => ({ name: { en, hi, te, ta }, when });
 export const SLOTS = {
   colours: { name: { en: "Colours", hi: "रंग", te: "రంగులు", ta: "நிறங்கள்" }, ask: "Which colours are closest to the painted parts of this shop: its counter, cloth and walls?", pieces: {
@@ -57,6 +57,7 @@ export const SLOTS = {
     phone_case: P("Phone case", "फ़ोन का शोकेस", "ఫోన్ షోకేస్", "போன் ஷோகேஸ்", "a glass counter with phones or gadgets"),
     chair: P("Salon chair", "सैलून की कुर्सी", "సెలూన్ కుర్చీ", "சலூன் நாற்காலி", "a barber or salon chair"),
     scooter: P("Delivery scooter", "डिलीवरी स्कूटर", "డెలివరీ స్కూటర్", "டெலிவரி ஸ்கூட்டர்", "a delivery scooter or bike, or a shop that only delivers"),
+    steel_counter: P("Steel counter", "स्टील काउंटर", "స్టీల్ కౌంటర్", "ஸ்டீல் கவுண்டர்", "a stand-up steel counter, as in a small eatery with no seats"),
     brand_front: P("Plain front with a logo", "लोगो वाला सादा काउंटर", "లోగో ఉన్న సాదా కౌంటర్", "லோகோ உள்ள கவுண்டர்", "a plain modern counter with a logo on it"),
   } },
   making: { name: { en: "At work", hi: "काम", te: "పని", ta: "வேலை" }, ask: "What is the shopkeeper working with on the counter?", pieces: {
@@ -73,6 +74,7 @@ export const SLOTS = {
     phone_fix: P("Fixing a phone", "फ़ोन ठीक करना", "ఫోన్ రిపేరు", "போன் ரிப்பேர்", "a phone or gadget being repaired"),
     haircut: P("Scissors and comb", "कैंची और कंघी", "కత్తెర, దువ్వెన", "கத்தரி, சீப்பு", "hair being cut, combs, or a beauty treatment"),
     packing: P("Packing a box", "डिब्बा पैक करना", "డబ్బా ప్యాకింగ్", "பெட்டி பேக்கிங்", "boxes being packed or taped"),
+    griddle: P("Dosa griddle", "डोसा तवा", "దోశ పెనం", "தோசைக் கல்", "a wide flat griddle with dosas on it"),
     till: P("Billing screen", "बिलिंग स्क्रीन", "బిల్లింగ్ స్క్రీన్", "பில்லிங் திரை", "a till, a billing computer or a card machine"),
   } },
   serving: { name: { en: "Small servings", hi: "छोटी प्लेटें", te: "చిన్న వడ్డనలు", ta: "சின்னப் பரிமாறல்கள்" }, ask: "What small things does this shop serve or hand over?", pieces: {
@@ -107,6 +109,20 @@ export const SLOTS = {
     brand_bag: P("Bag with a logo", "लोगो वाला बैग", "లోగో ఉన్న బ్యాగ్", "லோகோ உள்ள பை", "a printed paper bag from a chain store"),
   } },
 };
+// The Kannada names, drafts as well.
+const KANNADA = {
+  colours: { _: "ಬಣ್ಣಗಳು", red_green: "ಕೆಂಪು, ಕಡು ಹಸಿರು", blue_clay: "ನೀಲಿ, ಮಣ್ಣಿನ ಬಣ್ಣ", green_mustard: "ಹಸಿರು, ಸಾಸಿವೆ ಬಣ್ಣ", pink_plum: "ಗುಲಾಬಿ, ನೇರಳೆ", orange_lime: "ಕಿತ್ತಳೆ, ನಿಂಬೆ ಬಣ್ಣ", cream_brown: "ಕ್ರೀಮ್, ಕಂದು", sky_yellow: "ಆಕಾಶ ನೀಲಿ, ಹಳದಿ", rose_leaf: "ಗುಲಾಬಿ ಕೆಂಪು, ಎಲೆ ಹಸಿರು", indigo_rose: "ಇಂಡಿಗೊ, ಗುಲಾಬಿ", navy_orange: "ಕಡು ನೀಲಿ, ಕಿತ್ತಳೆ", slate_teal: "ಬೂದು, ನೀಲಿ ಹಸಿರು", mint_coral: "ಪುದೀನ, ಹವಳದ ಬಣ್ಣ", plain_white: "ಬಿಳಿ, ಇನ್ನೊಂದು ಬಣ್ಣ" },
+  roof: { _: "ಮೇಲ್ಛಾವಣಿ", stripes: "ಪಟ್ಟೆ ಬಟ್ಟೆ", plain: "ಒಂದೇ ಬಣ್ಣದ ಬಟ್ಟೆ", tiles: "ಹೆಂಚು", tin: "ತಗಡಿನ ಶೀಟ್", thatch: "ತೆಂಗಿನ ಗರಿ", flower_strings: "ಹೂವಿನ ಮಾಲೆಗಳು", fascia: "ಅಂಗಡಿ ಬೋರ್ಡ್" },
+  shelf: { _: "ಶೆಲ್ಫ್", jars: "ಗಾಜಿನ ಜಾಡಿಗಳು", steel: "ಸ್ಟೀಲ್ ಡಬ್ಬಗಳು", packets: "ಪ್ಯಾಕೆಟ್‌ಗಳು", sweet_boxes: "ಸ್ವೀಟ್ ಬಾಕ್ಸ್‌ಗಳು", bottles: "ಜ್ಯೂಸ್ ಬಾಟಲಿಗಳು", loaves: "ಬ್ರೆಡ್, ಕೇಕ್", fruit_rows: "ಹಣ್ಣಿನ ಸಾಲು", blooms: "ಹೂದಾನಿಗಳು", clothes_rail: "ಶರ್ಟ್, ಮಡಚಿದ ಬಟ್ಟೆ", books: "ನೋಟ್‌ಬುಕ್, ಪೆನ್ನು", phones: "ಫೋನ್, ಕವರ್", mirror: "ಕನ್ನಡಿ, ಬಾಟಲಿ", parcels: "ಪಾರ್ಸೆಲ್‌ಗಳು", plain_boxes: "ಅಂಗಡಿ ಬಣ್ಣದ ಡಬ್ಬಗಳು" },
+  front: { _: "ಕೌಂಟರ್", panels: "ಬಣ್ಣದ ಹಲಗೆಗಳು", tiles: "ಡಿಸೈನ್ ಟೈಲ್ಸ್", sacks: "ಧಾನ್ಯದ ಮೂಟೆಗಳು", glass_case: "ಗಾಜಿನ ಶೋಕೇಸ್", crates: "ಹಣ್ಣಿನ ಪೆಟ್ಟಿಗೆಗಳು", baskets: "ಬ್ರೆಡ್ ಬುಟ್ಟಿಗಳು", cart: "ತಳ್ಳುಗಾಡಿ", buckets: "ಹೂವಿನ ಬಕೆಟ್‌ಗಳು", cloth_stacks: "ಬಟ್ಟೆ ರಾಶಿ", drawers: "ಚಿಕ್ಕ ಡ್ರಾಯರ್‌ಗಳು", phone_case: "ಫೋನ್ ಶೋಕೇಸ್", chair: "ಸಲೂನ್ ಕುರ್ಚಿ", scooter: "ಡೆಲಿವರಿ ಸ್ಕೂಟರ್", steel_counter: "ಸ್ಟೀಲ್ ಕೌಂಟರ್", brand_front: "ಲೋಗೊ ಇರುವ ಕೌಂಟರ್" },
+  making: { _: "ಏನು ತಯಾರಾಗ್ತಿದೆ", kettle: "ಕೆಟಲ್", pot: "ಅಡುಗೆ ಪಾತ್ರೆ", scales: "ತಕ್ಕಡಿ", laddus: "ಲಡ್ಡು", juicer: "ಜ್ಯೂಸರ್", tray: "ಬೇಕಿಂಗ್ ಟ್ರೇ", cut_fruit: "ಹೆಚ್ಚಿದ ಹಣ್ಣು", garland: "ಹೂ ಕಟ್ಟೋದು", cloth_cutting: "ಬಟ್ಟೆ ಕತ್ತರಿಸೋದು", writing: "ಬಿಲ್ ಬುಕ್", phone_fix: "ಫೋನ್ ರಿಪೇರಿ", haircut: "ಕತ್ತರಿ, ಬಾಚಣಿಗೆ", packing: "ಬಾಕ್ಸ್ ಪ್ಯಾಕಿಂಗ್", griddle: "ದೋಸೆ ಕಾವಲಿ", till: "ಬಿಲ್ಲಿಂಗ್ ಸ್ಕ್ರೀನ್" },
+  serving: { _: "ಬಡಿಸೋದು", tea_glasses: "ಟೀ ಗ್ಲಾಸ್‌ಗಳು", tumblers: "ಸ್ಟೀಲ್ ಲೋಟಗಳು", packs: "ಚಿಕ್ಕ ಪ್ಯಾಕೆಟ್‌ಗಳು", sweet_cups: "ಪೇಪರ್ ಕಪ್‌ನಲ್ಲಿ ಸ್ವೀಟ್", juice_glasses: "ಜ್ಯೂಸ್ ಗ್ಲಾಸ್‌ಗಳು", buns: "ಬನ್", fruit_cups: "ಹಣ್ಣಿನ ಕಪ್‌ಗಳು", posies: "ಚಿಕ್ಕ ಹೂಗುಚ್ಛಗಳು", folded_cloths: "ಮಡಚಿದ ಬಟ್ಟೆಗಳು", pens: "ಕಪ್‌ನಲ್ಲಿ ಪೆನ್ನು", phone_covers: "ಫೋನ್ ಕವರ್‌ಗಳು", salon_bottles: "ಎಣ್ಣೆ, ಕ್ರೀಮ್", small_boxes: "ಚಿಕ್ಕ ಬಾಕ್ಸ್‌ಗಳು" },
+  vessel: { _: "ಪಾತ್ರೆ ಅಥವಾ ಬ್ಯಾಗ್", cup: "ಮಣ್ಣಿನ ಕಪ್", steel_pot: "ಸ್ಟೀಲ್ ಪಾತ್ರೆ", bag: "ಚೀಲ", sweet_box: "ಸ್ವೀಟ್ ಬಾಕ್ಸ್", jug: "ಜ್ಯೂಸ್ ಜಗ್", bread_bag: "ಬ್ರೆಡ್ ಚೀಲ", fruit_basket: "ಹಣ್ಣಿನ ಬುಟ್ಟಿ", bouquet: "ಹೂಗುಚ್ಛ", carry_bag: "ಹ್ಯಾಂಡಲ್ ಬ್ಯಾಗ್", book_bundle: "ನೋಟ್‌ಬುಕ್‌ಗಳು", phone_box: "ಫೋನ್ ಬಾಕ್ಸ್", towel: "ಶುಭ್ರ ಟವೆಲ್‌ಗಳು", parcel: "ಪಾರ್ಸೆಲ್", brand_bag: "ಲೋಗೊ ಇರುವ ಬ್ಯಾಗ್" },
+};
+for (const [slot, { _: name, ...pieces }] of Object.entries(KANNADA)) {
+  SLOTS[slot].name.kn = name;
+  for (const [id, words] of Object.entries(pieces)) SLOTS[slot].pieces[id].name.kn = words;
+}
 const S = (colours, roof, shelf, front, making, serving, vessel) => ({ colours, roof, shelf, front, making, serving, vessel });
 // Whole stalls made of these pieces. The first four are the console's templates.
 export const PRESETS = {
@@ -122,6 +138,7 @@ export const PRESETS = {
   stationery: S("sky_yellow", "stripes", "books", "drawers", "writing", "pens", "book_bundle"),
   repair: S("slate_teal", "tin", "phones", "phone_case", "phone_fix", "phone_covers", "phone_box"),
   salon: S("mint_coral", "fascia", "mirror", "chair", "haircut", "salon_bottles", "towel"),
+  darshini: S("slate_teal", "fascia", "steel", "steel_counter", "griddle", "tumblers", "steel_pot"),
   // For large sellers: a hatch the scooter leaves from, and a plain counter in the brand's own colours.
   delivery: S("navy_orange", "fascia", "parcels", "scooter", "packing", "small_boxes", "parcel"),
   counter: S("plain_white", "fascia", "plain_boxes", "brand_front", "till", "small_boxes", "brand_bag"),

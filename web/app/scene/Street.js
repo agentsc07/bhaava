@@ -10,14 +10,17 @@
 // The sky stands still, as it would, and a tree between the stalls passes by. With reduced motion it is one cross-fade.
 import { useEffect, useRef } from "react";
 import Stall from "./Stall";
+import { LIGHT, lightOf } from "./Backdrop";
 
 const SAFETY_MS = 2000; // a page in the background may never report the end of an animation
 
-// Rooted halfway between the two stalls, where the houses of one street meet the next.
-const Tree = () => (
+// Rooted halfway between the two stalls, tall enough to hide where one street meets the next. It stands in the same light as they do.
+const Tree = ({ p }) => (
   <svg className="between" viewBox="-44 0 180 844" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <path d="M37 712c4-60 2-120-2-190h17c-3 70-4 130 3 190z" fill="#1f1820" /><path d="M44 560c-14-20-30-28-40-50M46 540c10-20 26-28 38-52" stroke="#1f1820" strokeWidth="8" strokeLinecap="round" fill="none" />
-    <path d="M-34 480c-16-26 4-52 26-50-4-34 34-52 54-34 20-20 58-4 54 32 24-2 40 26 22 50 10 26-18 44-38 32-14 18-44 18-56 2-18 14-48 8-50-10-14 0-20-12-12-22z" fill="#26313a" /><path d="M-20 462c-4-18 10-28 24-24 2-22 26-32 42-20" stroke="#36454d" strokeWidth="6" strokeLinecap="round" fill="none" />
+    <g transform="translate(46 712) scale(1.9) translate(-46 -712)">
+      <path d="M39 712c3-60 2-120 0-190h13c-2 70-3 130 2 190z" fill={p.bark} /><path d="M44 560c-14-20-30-28-40-50M46 540c10-20 26-28 38-52" stroke={p.bark} strokeWidth="6" strokeLinecap="round" fill="none" />
+      <path d="M-34 480c-16-26 4-52 26-50-4-34 34-52 54-34 20-20 58-4 54 32 24-2 40 26 22 50 10 26-18 44-38 32-14 18-44 18-56 2-18 14-48 8-50-10-14 0-20-12-12-22z" fill={p.leaf} /><path d="M-20 462c-4-18 10-28 24-24 2-22 26-32 42-20" stroke={p.leaf2} strokeWidth="6" strokeLinecap="round" fill="none" />
+    </g>
   </svg>
 );
 
@@ -39,7 +42,7 @@ export default function Street({ from, to = null, sliding = false, onSettled }) 
           <Stall {...stall} />
         </div>
       ))}
-      {to && <div key="tree" className="gap"><Tree /></div>}
+      {to && <div key="tree" className="gap"><Tree p={LIGHT[lightOf(from.scene, from.time)]} /></div>}
     </div>
   );
 }

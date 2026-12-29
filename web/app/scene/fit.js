@@ -7,7 +7,7 @@ export function letters(text, lang) {
   const parts = [...new Intl.Segmenter(lang, { granularity: "grapheme" }).segment(text)].map((s) => s.segment);
   return parts.reduce((all, part) => {
     const last = all.at(-1) ?? "";
-    if ((/[\u094d\u0c4d]$/.test(last) && part.trim()) || (/^[கஸஶ]்$/.test(last) && TAMIL_PAIR.test(last + part))) all[all.length - 1] += part;
+    if ((/[\u094d\u0c4d\u0ccd]$/.test(last) && part.trim()) || (/^[கஸஶ]்$/.test(last) && TAMIL_PAIR.test(last + part))) all[all.length - 1] += part;
     else all.push(part);
     return all;
   }, []);

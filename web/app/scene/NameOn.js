@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { letters, useRuler, wrapTo } from "./fit";
 
 // The shop's name on a bag, box or pot: as large as it can be on as few lines as that takes. Long words change to the narrower plain letters.
-const LEAD = { en: 1.06, hi: 1.26, te: 1.3, ta: 1.3 };
+const LEAD = { en: 1.06, hi: 1.26, te: 1.3, ta: 1.3, kn: 1.36 };
 export default function NameOn({ text, lang, room, plain = false, most = 19 }) {
   const [x, y, w, h] = room, at = useRef(null), measure = useRuler(at, text), wide = plain ? w * 0.95 : w;
   let size = most, lines = [];
