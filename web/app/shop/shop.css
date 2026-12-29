@@ -79,3 +79,48 @@ html:has(.keeper), body:has(> .keeper) { background:#0d3b38; }
 @media (max-height:640px) { .keeper .sign { padding:6px 20px 4px; font-size:25px; } .keeper .where { margin-top:4px; } .keeper .step { gap:10px; } .keeper .mic { gap:10px; } .keeper .lamp { height:80px; } .keeper .scene { font-size:18px; } }
 @media (min-width:860px) { .keeper header { margin:0; } .keeper .langs { padding-inline:0; } }
 @media (prefers-reduced-motion:reduce) { .keeper * { animation:none !important; transition:none !important; } }
+
+/* ---- Every day: orders first, one thing to press, and one place to talk ---- */
+.keeper[data-screen]:not([data-screen=voice],[data-screen=add]) { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
+.keeper button[aria-pressed=true] { box-shadow:inset 0 0 0 3px var(--lamp); } .keeper .langs button[aria-pressed=true] { box-shadow:none; }
+.keeper .ask { position:fixed; z-index:2; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; padding:22px 20px max(16px,env(safe-area-inset-bottom)); background:linear-gradient(#0d3b3800,#0d3b38 24px); }
+.keeper .ask button { width:100%; min-height:66px; font-size:21px; border-radius:33px; }
+.keeper .home { align-self:flex-start; margin:10px 0 0 -8px; }
+.keeper .calm { font-size:26px; } .keeper h1 + .soft { margin-top:-6px; }
+.keeper .hearing { width:100%; min-height:60px; background:none; box-shadow:inset 0 0 0 2px var(--lamp); color:var(--lamp); }
+
+.keeper .orders { display:grid; gap:14px; } .keeper .orders:empty { display:none; }
+.keeper .orders li { display:grid; grid-template-columns:72px 1fr; align-items:center; gap:10px 14px; padding:14px; border-radius:16px; color:var(--ink); background:var(--cream); animation:arrive .5s var(--out); }
+.keeper .orders li > div { display:grid; gap:2px; } .keeper .orders b { font-size:23px; line-height:1.3; } .keeper .orders span { font-size:17px; color:#51443a; } .keeper .orders .via { color:#8f251c; font-weight:600; }
+.keeper .orders button { grid-column:1/-1; min-height:68px; font-size:24px; color:#fff; background:#1b6b4a; } .keeper .orders button:hover:not(:disabled) { background:#155a3d; } .keeper .orders button:focus-visible { outline-color:#8f251c; } .keeper .orders button:disabled { color:#fff; background:#5d7f70; }
+@keyframes arrive { from { transform:translateY(-18px); opacity:0; } }
+.keeper .done { display:grid; gap:2px; } .keeper .done li { display:flex; align-items:center; gap:10px; min-height:40px; font-size:16px; color:var(--soft); } .keeper .done span { flex:1; } .keeper .done em { font-style:normal; } .keeper .done .icon { width:20px; height:20px; color:var(--lamp); }
+
+.keeper .change { display:grid; gap:8px; width:100%; padding:14px 16px; border-radius:12px; background:#125049; text-align:left; } .keeper .change p:empty { display:none; } .keeper .change .act { display:flex; gap:10px; } .keeper .change .act:empty { display:none; } .keeper .change .act button { flex:1; background:#1f6f66; }
+.keeper .wish { display:grid; gap:12px; padding:16px; border-radius:12px; color:var(--ink); background:#f7cf86; } .keeper .wish p { font-size:19px; line-height:1.4; font-weight:600; text-wrap:pretty; } .keeper .wish button { background:#ecb75a; color:var(--ink); } .keeper .wish .main { background:var(--ink); color:var(--cream); }
+.keeper .free b { color:var(--lamp); }
+.keeper .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .keeper .two > *, .keeper input { min-width:0; }
+.keeper .menu { display:grid; gap:10px; margin-top:10px; padding-top:18px; border-top:1px solid var(--line); } .keeper .menu > div { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .keeper .menu button { min-height:84px; flex-direction:column; gap:4px; padding:10px 8px; font-size:17px; } .keeper .menu .icon { width:30px; height:30px; color:var(--lamp); }
+.keeper .hint { margin-top:6px; }
+
+.keeper .rows { display:grid; border-top:1px solid var(--line); } .keeper .rows li { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:12px 0; border-bottom:1px solid var(--line); } .keeper .rows li > div { flex:1 1 130px; display:grid; line-height:1.35; } .keeper .rows span { font-size:16px; } .keeper .rows div span { color:var(--soft); }
+.keeper .switch.small { width:auto; min-height:52px; margin-left:auto; padding:6px 0; gap:10px; background:none; font-size:16px; } .keeper .switch.small i { width:52px; height:30px; } .keeper .switch.small i::after { width:22px; height:22px; } .keeper .switch.small[aria-checked=true] i::after { transform:translateX(22px); }
+.keeper .pick { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; border:0; } .keeper .pick legend { padding:0 0 8px; font-weight:600; font-size:19px; } .keeper .pick button { min-height:48px; padding:6px 14px; font-weight:400; } .keeper .pick button[aria-pressed=true] { font-weight:600; }
+.keeper .pick .step { flex:none; flex-direction:row; align-items:center; gap:14px; padding:0; } .keeper .pick .step button { width:60px; min-height:60px; font-size:30px; } .keeper output { min-width:4.4em; text-align:center; font-size:26px; font-weight:600; } .keeper output s { font-size:18px; font-weight:400; color:var(--soft); }
+.keeper .maker, .keeper .adding, .keeper .adding form { display:grid; gap:18px; } .keeper .adding .lamp { justify-self:center; }
+.keeper label:not(.tick) { display:grid; gap:6px; font-size:17px; } .keeper input:not([type=checkbox]) { width:100%; min-height:56px; padding:8px 14px; border:2px solid var(--line); border-radius:12px; font:inherit; font-size:20px; color:var(--cream); background:#0a2b29; } .keeper input::placeholder { color:#9dbab1; }
+.keeper .line { display:grid; grid-template-columns:1fr auto; align-items:end; gap:10px; } .keeper .line button { min-height:56px; }
+.keeper .tick .plain { all:unset; }
+.keeper figure { margin:0; display:grid; justify-items:center; gap:8px; } .keeper .qr { width:min(100%,260px); border-radius:12px; } .keeper figcaption { font-size:17px; }
+.keeper p.alarm { display:block; }
+
+/* The conversation fills the phone: a lamp, the words, and at most three buttons. */
+.keeper dialog.tell { width:100%; height:100dvh; max-width:480px; max-height:none; margin:0 auto; padding:calc(16px + env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom)); border-radius:0; color:var(--cream); background:#0d3b38; color-scheme:dark; }
+.keeper .tell[open] { display:flex; flex-direction:column; } .keeper .tell .shut { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; width:52px; padding:0; background:none; color:var(--cream); }
+.keeper .tell .talk { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:14px; text-align:center; } .keeper .tell .words { display:grid; gap:10px; width:100%; border:0; } .keeper .tell p { margin:0; } .keeper .tell h2 { font:400 29px/1.42 var(--font-display),var(--font-telugu),serif; text-wrap:balance; outline:0; }
+.keeper .tell .answers { display:grid; gap:10px; padding-top:14px; } .keeper .tell .answers p { text-align:center; } .keeper .tell button { color:var(--cream); background:var(--raised); } .keeper .tell button:hover:not(:disabled) { background:#1d6c63; } .keeper .tell button:focus-visible { outline-color:var(--lamp); } .keeper .tell .main { color:var(--ink); background:var(--lamp); } .keeper .tell .main:hover:not(:disabled) { background:#ffd99c; } .keeper .tell button.quiet, .keeper .tell button.quiet:hover:not(:disabled) { background:none; } .keeper .tell .other { width:100%; font-size:17px; }
+.keeper .tell form { display:grid; grid-template-columns:1fr auto; gap:10px; }
+.keeper .prices { display:grid; gap:2px; text-align:left; } .keeper .prices li { display:flex; align-items:center; gap:10px; font-size:17px; } .keeper .prices span { flex:1; } .keeper .prices b { font-size:20px; }
+.keeper .tell[data-phase=thinking] .lamp .bulb { animation:think 1.2s ease-in-out infinite alternate; } @keyframes think { to { fill:#ffe9b8; } }
+@media (max-height:640px) { .keeper .tell .lamp { flex:none; height:92px; } .keeper .tell:has(.prices,.other) .lamp, .keeper .tell:has(.other) .answers p, .keeper .tell:has(.other) .words .soft { display:none; } .keeper .tell:has(.other) :is(.answers .big,.other) { min-height:52px; font-size:16px; line-height:1.3; } .keeper .tell .quiet { min-height:44px; } .keeper .tell .words { padding-top:4px; } .keeper .tell:has(.other) h2 { font-size:20px; padding-right:44px; } .keeper .tell h2 { font-size:23px; } .keeper .ask button { min-height:58px; } .keeper dialog.tell .answers { gap:8px; } }
+@media (max-width:359px) { .keeper .rows li { gap:6px 8px; } .keeper .rows li > div { flex-basis:88px; } .keeper .rows .switch.small { gap:6px; font-size:15px; } .keeper .rows .goods { width:44px; height:44px; } .keeper input[type=time] { padding:8px; font-size:16px; } }

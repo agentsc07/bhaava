@@ -21,13 +21,13 @@ function recording(kind, ref, shop, mood, lang, text, { facts, own = null, sigh 
 // `drafts` also brings the discounts of campaigns not launched yet, for trying them out. They are never recorded or played before Launch.
 export async function snapshot({ drafts = false } = {}) {
   const day = india().day;
-  const [areas, brands, shops, products, stock, lines, campaigns, voices, done, rules, days, pace] = await Promise.all([
+  const [areas, brands, shops, products, stock, lines, campaigns, voices, done, rules, days, pace, own] = await Promise.all([
     all("select * from areas"), all("select * from brands"), all("select * from shops"), all("select * from products where bulk=0"), all("select stock.* from stock join products on products.id = stock.product where bulk=0"), all("select * from lines"),
-    all("select * from campaigns"), all("select * from voices"), all("select id, status from recordings where live=1 and kind != 'bulk'"), all("select * from rules"), all("select * from days where day=?", [day]), setting("pace"),
+    all("select * from campaigns"), all("select * from voices"), all("select id, status from recordings where live=1 and kind != 'bulk'"), all("select * from rules"), all("select * from days where day=?", [day]), setting("pace"), all("select key, value from settings where key like 'shop:%'"),
   ]);
   return {
     pace: pace ?? "", rules: rules.filter((r) => drafts || !r.campaign || campaigns.some((c) => c.id === r.campaign && c.launched)), stock, lines, voices, areas: areas.map((r) => ({ ...r, name: everyLang(JSON.parse(r.name)) })), brands: brands.map((r) => parse(r, "never", "must")),
-    shops: shops.map((r) => { const s = parse(r, "name", "words", "blocked", ...(r.look.startsWith("{") ? ["look"] : [])); return { ...s, name: everyLang(s.name) }; }),
+    shops: shops.map((r) => { const s = parse(r, "name", "words", "blocked", ...(r.look.startsWith("{") ? ["look"] : [])); const { langs, push } = JSON.parse(own.find((o) => o.key === `shop:${r.id}`)?.value ?? "{}"); return { ...s, name: everyLang(s.name), langs: langs ?? LANGS, first: push?.day === day ? push.product : null, today: days.find((d) => d.campaign === `shop:${r.id}`)?.spent ?? 0 }; }),
     products: products.map((r) => { const p = parse(r, "name", "detail", "facts", "needs"); return { ...p, name: everyLang(p.name), detail: everyLang(p.detail) }; }),
     campaigns: campaigns.map((r) => ({ ...parse(r, "areas", "shops", "sites", "hours", "langs", "moods", "products"), today: days.find((d) => d.campaign === r.id)?.spent ?? 0 })),
     status: new Map(done.map((r) => [r.id, r.status])),

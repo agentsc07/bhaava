@@ -54,3 +54,21 @@ export async function record(most, onSound) {
   context.createMediaStreamSource(stream).connect(tap).connect(context.destination);
   return { stop: finish, done };
 }
+
+// Records one sentence and stops by itself once the person has gone quiet. Resolves to the WAV, or to null when nobody spoke.
+// `onLevel` gets the loudness; `hold.stop` ends it early.
+export async function listen(most, onLevel, hold = {}) {
+  let floor = 1, spoke = 0, last = 0, before = 0, live = null, ended = false;
+  hold.stop = () => { ended = true; live?.stop(); };
+  live = await record(most, (seconds, level) => {
+    onLevel(level);
+    floor = Math.min(floor * 1.0005, Math.max(level, 0.004));
+    if (level > Math.max(0.05, floor * 3)) { spoke += seconds - before; last = seconds; }
+    before = seconds;
+    if (spoke > 0.2 && seconds - last > 1.3) live?.stop();
+  });
+  if (ended) live.stop();
+  const made = await live.done.catch(() => null);
+  onLevel(0);
+  return made && spoke > 0.12 ? made.blob : null;
+}

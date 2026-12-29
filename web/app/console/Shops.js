@@ -15,6 +15,7 @@ export default function Shops() {
       <div className="head"><div><h1>Shops</h1><p>Invite shops that sell {brand.name}, look at each one, and give shopkeepers their private link.</p></div></div>
       <Wrong list={[trouble].filter(Boolean)} />
       <Invite key={brand.id} {...{ brand, copy, copied }} />
+      <Asked key={`asked-${brand.id}`} brand={brand} />
       {waiting.length > 0 && <section className="joiners"><h2>{waiting.length === 1 ? "One shop is waiting for you" : `${waiting.length} shops are waiting for you`}</h2><ul>{waiting.map((s) => <Joiner key={s.id} shop={s} />)}</ul></section>}
       {recording.length > 0 && <section className="joiners"><h2>Getting ready</h2>{recording.map((s) => <Progress key={s.id} shop={s} />)}</section>}
       <h2>Shops you can use</h2>
@@ -53,6 +54,22 @@ function Invite({ brand, copy, copied }) {
       </div>
       {path && <Code text={location.origin + path} label={`QR code that opens the ${brand.name} invite`} />}
     </section>
+  );
+}
+// What a shopkeeper asked for that goes past this brand's limits, or a product nobody has yet.
+function Asked({ brand }) {
+  const [list, setList] = useState([]), { busy, wrong, run } = useDoing();
+  useEffect(() => { const look = () => ask(`/asked?brand=${encodeURIComponent(brand.id)}`).then((got) => setList(got.list), () => {}); look(); const timer = setInterval(look, 5000); return () => clearInterval(timer); }, [brand.id]);
+  const decide = (id, yes) => run(`${id}${yes}`, async () => { const got = await ask("/asked", { brand: brand.id, id, yes }); setList(got.list); return got; });
+  if (!list.length && !wrong.length) return null;
+  return (
+    <section className="joiners asked"><h2>{list.length === 1 ? "A shop is asking you" : `Shops are asking you (${list.length})`}</h2>
+      {list.map((a) => (
+        <div className="getting" key={a.id}><p><b>{a.shop.name}</b> {a.text}</p>
+          {a.price !== undefined && a.base !== undefined && <p className="hint">Now ₹{a.base}. Your lowest price is ₹{a.lowest}.</p>}
+          {a.kind === "product" && <p className="hint">Saying yes makes a draft. It plays only after you confirm its price and approve its words.</p>}
+          <div className="row"><button className="go" disabled={Boolean(busy)} onClick={() => decide(a.id, true)}>{busy === `${a.id}true` ? "Saying yes" : "Yes"}</button><button disabled={Boolean(busy)} onClick={() => decide(a.id, false)}>No</button></div></div>))}
+      <Wrong list={wrong} /></section>
   );
 }
 // Exactly what viewers would see and hear named, before the brand says yes.

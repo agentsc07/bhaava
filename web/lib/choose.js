@@ -80,7 +80,7 @@ export async function choose({ said, latest = said, lang = null, tap = null, aga
     const needs = Object.entries(answers.need.probabilities).filter(([key, n]) => key !== "none" && n >= 0.12).sort(([, a], [, b]) => b - a).slice(0, 3).map(([key]) => key);
     how.need = needs[0] ?? null; base.needs = needs;
     const small = open.filter((c) => c.product.needs.some((n) => needs.includes(n))), large = needs.length && bulk ? await fromBulk.pick({ data, needs, area, lang, mood, order, now, site, campaign, entry }) : [];
-    const rank = (c) => (c.product.push ?? 0) * 10 - order.findIndex((g) => g.includes(c.shop.id));
+    const rank = (c) => (c.shop.first === c.product.id ? 4 : c.product.push ?? 0) * 10 - order.findIndex((g) => g.includes(c.shop.id));
     open = [...small, ...large].sort((a, b) => rank(b) - rank(a));
     const eight = unique(open).slice(0, FINAL);
     open = open.filter((c) => eight.some((p) => p.id === c.product.id));

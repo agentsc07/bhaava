@@ -13,8 +13,8 @@ const isReady = (data, clip) => data.status.get(clip.id) === "ready";
 export function onAirIn(data, shop, product, lang) {
   if (shop.off || !mayRecord(data, product)) return false;
   const offers = clipsFor(data, shop, product).filter((c) => c.kind === "offer" && c.lang === lang);
-  // A shop that joined a brand also waits for its own small talk.
-  return offers.length > 0 && offers.every((c) => isReady(data, c)) && (!shop.brand || houseClips(data, shop).filter((c) => c.lang === lang && c.kind === "house").every((c) => isReady(data, c)));
+  // A shop that joined a brand also waits for its own small talk. An item of a big catalogue is recorded mood by mood, as it is needed.
+  return offers.length > 0 && (product.bulk ? offers.some((c) => isReady(data, c)) : offers.every((c) => isReady(data, c))) && (!shop.brand || houseClips(data, shop).filter((c) => c.lang === lang && c.kind === "house").every((c) => isReady(data, c)));
 }
 export const onAir = (data, shop, product) => LANGS.some((lang) => onAirIn(data, shop, product, lang));
 // A discount counts only once it can be said in every mood and every language the product is sold in, so neither can ever decide who gets it.
@@ -44,7 +44,7 @@ export async function candidates({ area, site, campaign: key, now, data: given }
   const data = given ?? await snapshot(), { day, time } = now ?? india(), list = [];
   if (!given && await paused()) return { data, list };
   for (const shop of data.shops) {
-    if (shop.area !== area || shop.off || shop.state !== "live" || shop.closed === day || !isOpen(shop, time)) continue;
+    if (shop.area !== area || shop.off || shop.state !== "live" || shop.closed === day || !isOpen(shop, time) || (shop.daily !== null && !shop.free && shop.today >= shop.daily)) continue;
     for (const s of data.stock.filter((s) => s.shop === shop.id && (s.available || (s.back && s.back <= day)) && s.units !== 0)) {
       const product = data.products.find((p) => p.id === s.product), campaign = product && data.campaigns.find((c) => (!key || c.key === key) && sells(c, product) && running(c, { site: key ? null : site, area, shop: shop.id, day, time }));
       if (campaign && onAir(data, shop, product)) list.push({ shop, product, campaign });
@@ -53,7 +53,7 @@ export async function candidates({ area, site, campaign: key, now, data: given }
   return { data, list };
 }
 // Which of those can be spoken in this language, in this mood, as the owner allows.
-export const offersIn = (data, list, lang, mood) => list.filter((c) => c.campaign.langs.includes(lang) && c.campaign.moods.includes(mood) && onAirIn(data, c.shop, c.product, lang) && clipIn(data, c.shop, "offer", c.product.id, mood, lang)?.clip);
+export const offersIn = (data, list, lang, mood) => list.filter((c) => c.campaign.langs.includes(lang) && c.shop.langs.includes(lang) && c.campaign.moods.includes(mood) && onAirIn(data, c.shop, c.product, lang) && clipIn(data, c.shop, "offer", c.product.id, mood, lang)?.clip);
 // `order` comes from the viewer's browser: shop ids from nearest to farthest, with ties grouped, and shops out of reach left out. No location is ever sent.
 export function nearest(list, product, order) {
   const has = list.filter((c) => c.product.id === product);

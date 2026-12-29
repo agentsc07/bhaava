@@ -13,8 +13,8 @@ function stopped(request) {
     return NextResponse.redirect(new URL("/console/enter", request.url));
   }
   if (state === "unset") return openSite() ? new NextResponse("This page is not open to everyone.", { status: 404 }) : new NextResponse("This site needs its SITE_PASSWORD setting before it can open.", { status: 503 });
-  // A shopkeeper's invite is its own key: these pages and calls check it themselves and open nothing else.
-  if (pathname === "/enter" || pathname === "/api/enter" || pathname === "/join" || pathname.startsWith("/api/join")) return null;
+  // A shopkeeper's invite or private link is its own key: these pages and calls check it themselves and open nothing else.
+  if (pathname === "/enter" || pathname === "/api/enter" || ["/join", "/shop"].includes(pathname) || pathname.startsWith("/api/join") || pathname.startsWith("/api/shop/")) return null;
   if (pathname.startsWith("/api/") || pathname.startsWith("/clips/") || pathname === "/ad.js") return new NextResponse(null, { status: 401 });
   return NextResponse.redirect(new URL(pathname === "/three" ? "/enter?to=three" : "/enter", request.url));
 }

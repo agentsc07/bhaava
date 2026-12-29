@@ -45,7 +45,7 @@ export function overLimit(price, base, product, campaign) {
 // One rule at a time: the one best for the customer. `ready` says whether a rule's spoken line has passed its check.
 export function priceFor({ product, stock, campaign, rules, shop, now, weather, visitor, ready = () => true }) {
   const base = basePrice(product, stock);
-  const good = rules.filter((r) => r.product === product.id && r.campaign === campaign.id && applies(r, { shop, now, weather, visitor }) && !overLimit(r.price, base, product, campaign)
+  const good = rules.filter((r) => r.product === product.id && r.campaign === campaign.id && applies(r, { shop, now, weather, visitor }) && (r.on_ === 2 ? r.price < base : !overLimit(r.price, base, product, campaign))
     && campaign.given + (base - r.price) <= campaign.money && ready(r)).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
   return good.length ? { price: good[0].price, was: base, rule: good[0] } : { price: base, was: null, rule: null };
 }

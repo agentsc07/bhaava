@@ -6,7 +6,7 @@ export const WORDS = {
     steps: ["Show your shop", "Your stall", "Shop’s name", "Place and hours", "Shopkeeper", "What you sell", "Check and send"],
     step: (n, all, name) => `${n} of ${all}: ${name}`,
     back: "Back", next: "Go on", done: "Done", language: "Page language", cancel: "Cancel", retry: "Try again", yourShop: "Your shop",
-    hello: {
+    hello: { by: (s) => `${s} asked you to join.`, 
       title: (brand) => `${brand} invites your shop`,
       what: (brand) => `Your shop becomes a drawn stall in ${brand}’s ads.`,
       parts: (brand) => ["Show us your shop. We draw the stall.", `${brand} sets the products, prices and words.`, `${brand} checks your shop before any ad plays.`],
@@ -46,6 +46,7 @@ export const WORDS = {
     sell: { title: (brand) => `What do you sell from ${brand}?`, how: "Tick what you keep in your shop.", price: (brand) => `${brand} sets the price and the words.`, none: "Tick at least one.", count: (n) => (n === 1 ? "1 ticked" : `${n} ticked`) },
     look: { title: "All set?", how: (brand) => `Have a last look, then send it to ${brand}.`, change: "Change", stall: "Stall", stallHow: "Change the pieces", name: "Name", area: "Area", hours: "Hours", placed: "Place added", keeper: "Shopkeeper", sells: "You sell", send: (brand) => `Send to ${brand}`, sending: "Sending…" },
     sent: {
+      mine: "Open my shop’s page",
       waiting: ["Sent!", (brand) => `${brand} will look at it. Then its lines are recorded and checked, and it goes live.`],
       recording: [(brand) => `${brand} said yes`, () => "Your stall’s lines are being recorded and checked."],
       live: ["Your shop is live", (brand) => `Your stall is in ${brand}’s ads now.`],
@@ -67,7 +68,7 @@ export const WORDS = {
     steps: ["दुकान दिखाइए", "आपकी दुकान", "दुकान का नाम", "जगह और समय", "दुकानदार", "आप क्या बेचते हैं", "देखकर भेजें"],
     step: (n, all, name) => `${all} में से ${n}: ${name}`,
     back: "पीछे", next: "आगे बढ़ें", done: "हो गया", language: "पेज की भाषा", cancel: "रहने दें", retry: "फिर कोशिश करें", yourShop: "आपकी दुकान",
-    hello: {
+    hello: { by: (s) => `${s} ने आपको बुलाया है।`, 
       title: (brand) => `${brand} का आपकी दुकान को न्योता`,
       what: (brand) => `${brand} के विज्ञापनों में आपकी दुकान एक चित्र बनकर दिखेगी।`,
       parts: (brand) => ["आप दुकान दिखाइए, चित्र हम बनाएँगे।", `सामान, दाम और बोल ${brand} तय करता है।`, `विज्ञापन चलने से पहले ${brand} आपकी दुकान देखेगा।`],
@@ -107,6 +108,7 @@ export const WORDS = {
     sell: { title: (brand) => `${brand} का क्या-क्या बेचते हैं?`, how: "जो दुकान में रखते हैं, उस पर निशान लगाइए।", price: (brand) => `दाम और बोल ${brand} तय करता है।`, none: "कम से कम एक पर निशान लगाइए।", count: (n) => `${n} चुने` },
     look: { title: "सब ठीक है?", how: (brand) => `एक बार देख लीजिए, फिर ${brand} को भेज दीजिए।`, change: "बदलें", stall: "दुकान", stallHow: "हिस्से बदलें", name: "नाम", area: "इलाक़ा", hours: "समय", placed: "जगह जुड़ी है", keeper: "दुकानदार", sells: "आप बेचते हैं", send: (brand) => `${brand} को भेजें`, sending: "भेज रहे हैं…" },
     sent: {
+      mine: "मेरी दुकान का पेज खोलें",
       waiting: ["भेज दिया!", (brand) => `${brand} इसे देखेगा। फिर इसके बोल रिकॉर्ड होंगे, जाँचे जाएँगे, और दुकान विज्ञापनों में आ जाएगी।`],
       recording: [(brand) => `${brand} ने हाँ कह दी`, () => "आपकी दुकान के बोल रिकॉर्ड हो रहे हैं और जाँचे जा रहे हैं।"],
       live: ["आपकी दुकान चालू है", (brand) => `आपकी दुकान अब ${brand} के विज्ञापनों में है।`],
@@ -128,7 +130,7 @@ export const WORDS = {
     steps: ["షాపు చూపించండి", "మీ బొమ్మ షాపు", "షాపు పేరు", "చోటు, సమయం", "షాపులో ఎవరు", "ఏం అమ్ముతారు", "చూసి పంపండి"],
     step: (n, all, name) => `${all}లో ${n}: ${name}`,
     back: "వెనక్కి", next: "ముందుకు", done: "సరే", language: "పేజీ భాష", cancel: "వద్దు", retry: "మళ్ళీ ప్రయత్నించండి", yourShop: "మీ షాపు",
-    hello: {
+    hello: { by: (s) => `${s} మిమ్మల్ని రమ్మన్నారు.`, 
       title: (brand) => `మీ షాపుకు ${brand} ఆహ్వానం`,
       what: (brand) => `${brand} ప్రకటనల్లో మీ షాపు ఒక బొమ్మగా కనిపిస్తుంది.`,
       parts: (brand) => ["మీ షాపు చూపించండి, బొమ్మ మేము వేస్తాం.", `వస్తువులు, ధరలు, మాటలు ${brand} నిర్ణయిస్తుంది.`, `ప్రకటన వచ్చే ముందు ${brand} మీ షాపును చూస్తుంది.`],
@@ -168,6 +170,7 @@ export const WORDS = {
     sell: { title: (brand) => `${brand} వాటిలో ఏం అమ్ముతారు?`, how: "మీ షాపులో ఉంచేవాటికి టిక్ పెట్టండి.", price: (brand) => `ధర, మాటలు ${brand} నిర్ణయిస్తుంది.`, none: "కనీసం ఒకదానికి టిక్ పెట్టండి.", count: (n) => `${n} ఎంచుకున్నారు` },
     look: { title: "అంతా సరేనా?", how: (brand) => `ఒకసారి చూసుకుని ${brand}కు పంపండి.`, change: "మార్చండి", stall: "షాపు", stallHow: "భాగాలు మార్చండి", name: "పేరు", area: "ఏరియా", hours: "సమయం", placed: "చోటు చేర్చాం", keeper: "షాపులో", sells: "మీరు అమ్మేవి", send: (brand) => `${brand}కు పంపండి`, sending: "పంపుతున్నాం…" },
     sent: {
+      mine: "నా షాపు పేజీ తెరవండి",
       waiting: ["పంపించాం!", (brand) => `${brand} దీన్ని చూస్తుంది. తర్వాత దీని మాటలు రికార్డ్ చేసి, సరిచూసి, ప్రకటనల్లోకి తెస్తాం.`],
       recording: [(brand) => `${brand} సరే అంది`, () => "మీ షాపు మాటలు రికార్డ్ చేసి, సరిచూస్తున్నాం."],
       live: ["మీ షాపు ప్రకటనల్లోకి వచ్చింది", (brand) => `మీ షాపు ఇప్పుడు ${brand} ప్రకటనల్లో ఉంది.`],

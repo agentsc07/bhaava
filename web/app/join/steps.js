@@ -14,10 +14,11 @@ const DAY = { en: ["am", "pm"], hi: ["रात", "सुबह", "दोपह�
 const clock = (time, lang) => { const [h, m] = time.split(":"), n = Number(h), say = `${n % 12 || 12}:${m}`; return lang === "en" ? `${say} ${DAY.en[n < 12 ? 0 : 1]}` : `${DAY[lang][n < 4 || n > 19 ? 0 : n < 12 ? 1 : n < 16 ? 2 : 3]} ${say}`; };
 const listed = (names, lang) => new Intl.ListFormat(lang, { type: "unit", style: "short" }).format(names);
 
-export function Hello({ t, head, brand, resume, go, shops, back }) {
+export function Hello({ t, lang, by, head, brand, resume, go, shops, back }) {
   return (
     <>
       <h1 {...head}>{t.hello.title(brand)}</h1>
+      {by && <p className="lead">{t.hello.by(by[lang] ?? by.en)}</p>}
       <p className="lead">{t.hello.what(brand)}</p>
       <ol>{t.hello.parts(brand).map((text) => <li key={text}>{text}</li>)}</ol>
       <div className="end stick">
@@ -291,7 +292,8 @@ export function Sent({ t, head, brand, lang, shop, shops, state, setState, open,
       {offline && <p className="soft" role="status">{t.sent.offline}</p>}
       {["waiting", "recording"].includes(now) && <p className="soft">{t.sent.open}</p>}
       {shops.length > 1 && <div className="yours"><h2>{t.sent.others}</h2>{shops.map((s) => <button key={s.key} aria-pressed={s.key === shop.key} onClick={() => open(s.key)}>{s.names[lang]}</button>)}</div>}
-      <div className="end">{again && <button className="main" onClick={fix}>{t.sent.fix}</button>}<button className={again ? "" : "main"} onClick={add}>{t.sent.another}</button></div>
+      {!again && now && <a className="mine" href={`/shop?key=${encodeURIComponent(shop.key)}`}>{t.sent.mine}</a>}
+      <div className="end">{again && <button className="main" onClick={fix}>{t.sent.fix}</button>}<button onClick={add}>{t.sent.another}</button></div>
     </>
   );
 }

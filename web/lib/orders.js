@@ -6,7 +6,7 @@ import { count } from "./meter.js";
 export async function charge({ campaign, shop, price, was }) {
   const free = await run("update shops set free = free - 1 where id=? and free > 0", [shop]), off = was ? was - price : 0;
   const cost = free ? 0 : (await one("select per_yes from campaigns where id=?", [campaign]))?.per_yes ?? 0;
-  await batch([["update campaigns set spent = spent + ?, given = given + ? where id=?", [cost, off, campaign]], ["insert into days values(?1, ?2, ?3) on conflict do update set spent = spent + ?3", [campaign, india().day, cost]]]);
+  await batch([["update campaigns set spent = spent + ?, given = given + ? where id=?", [cost, off, campaign]], ...[campaign, `shop:${shop}`].map((who) => ["insert into days values(?1, ?2, ?3) on conflict do update set spent = spent + ?3", [who, india().day, cost]])]);
   return cost;
 }
 const FREE_SENT = 1, FREE_FIRST = 5; // free yeses: for sending someone next door, and for both shops when a neighbour who was brought in gets a first order

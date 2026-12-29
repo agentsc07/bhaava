@@ -143,7 +143,7 @@ export default function Join({ secret, invite, first }) {
       <section className="step" key={looking ? "looking" : `${step}-${way ?? ""}`} data-ready={ready}>
         {looking ? <div className="reading"><h1 {...common.head}>{way === "say" ? t.tell.reading : way === "write" ? t.tell.drawing : t.photo.reading}</h1><i className="run" aria-hidden="true" /><p role="status">{slow ? t.wait.slow : t.wait.hold}</p></div> : (
           <>
-            {step === 0 && <Hello {...common} resume={far > 0 && d.pieces} go={() => show({ step: far > 1 && d.pieces ? far : 1 })} shops={shops} back={() => { done.current = true; show({ step: SENT }); }} />}
+            {step === 0 && <Hello {...common} by={invite.by?.name} resume={far > 0 && d.pieces} go={() => show({ step: far > 1 && d.pieces ? far : 1 })} shops={shops} back={() => { done.current = true; show({ step: SENT }); }} />}
             {step === 1 && !way && <Show {...common} go={(w) => show({ step: 1, way: w })} />}
             {step === 1 && way === "photo" && <Photo {...common} {...{ agreed, setAgreed }} read={read} instead={() => show({ step: 1, way: "say" })} />}
             {step === 1 && way === "say" && <Say {...common} read={read} instead={() => show({ step: 1, way: "write" })} />}

@@ -1,294 +1,180 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { record } from "./mic";
-import { LANGUAGES, MOODS, WORDS, whyNot } from "./words";
+import { describe } from "../../lib/plain";
+import { Goods } from "../scene/Goods";
+import { Icon } from "./parts";
+import { PLAIN } from "./plainwords";
+import { Add, Bring, Hours, Languages, Limit, Neighbours, Offers, Sell } from "./Screens";
+import Tell from "./Tell";
+import Voice from "./Voice";
+import { LANGUAGES } from "./words";
 
-const PATHS = {
-  back: "M15 5l-7 7 7 7", play: "M7 5l12 7-12 7z", stop: "M7 7h10v10H7z", mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4", tick: "M5 12.5l4.5 4.5L19 7.5",
-};
-const Icon = ({ id }) => <svg className="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={PATHS[id]} /></svg>;
-
-// The stall's own lamp: it burns brighter the louder you speak.
-const Lamp = ({ lit }) => (
-  <svg className="lamp" data-lit={lit} viewBox="0 0 200 150" aria-hidden="true">
-    <defs><radialGradient id="glow"><stop offset="0" stopColor="#ffc774" stopOpacity=".95" /><stop offset=".45" stopColor="#ffb14e" stopOpacity=".38" /><stop offset="1" stopColor="#ffb14e" stopOpacity="0" /></radialGradient></defs>
-    <circle className="glow" cx="100" cy="82" r="66" fill="url(#glow)" />
-    <path className="cord" d="M100 0v48" /><circle className="bulb" cx="100" cy="80" r="15" /><path className="shade" d="M88 46h24l22 30H66z" />
-  </svg>
-);
-
-// One player for the page. It is woken inside the tap, so iPhone lets it play once the sound arrives a moment later.
+const EVERY_MS = 2000, SCREENS = ["sell", "offers", "hours", "neighbours", "limit", "languages", "voice", "bring"];
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
-function usePlayer() {
-  const audio = useRef(null), url = useRef(null), turn = useRef(0), [playing, setPlaying] = useState(null);
-  useEffect(() => () => { turn.current += 1; audio.current?.pause(); if (url.current) URL.revokeObjectURL(url.current); }, []);
-  const stop = () => { turn.current += 1; audio.current?.pause(); setPlaying(null); };
-  async function play(id, get) {
-    if (playing?.id === id) return stop();
-    stop();
-    const mine = turn.current, player = (audio.current ??= new Audio());
-    player.onended = null; player.src = SILENCE; player.play().catch(() => {});
-    setPlaying({ id, waiting: true });
-    try {
-      const blob = await get();
-      if (mine !== turn.current) return;
-      if (url.current) URL.revokeObjectURL(url.current);
-      url.current = player.src = URL.createObjectURL(blob);
-      player.onended = () => mine === turn.current && setPlaying(null);
-      await player.play();
-      if (mine === turn.current) setPlaying({ id });
-    } catch (error) { if (mine === turn.current) { setPlaying(null); throw error; } }
-  }
-  return { playing, play, stop };
-}
-
-// Record, play back, record again or send. `least` is when a recording is long enough, `most` is when it stops by itself.
-function Mic({ t, least, most, disabled, note, send, sending, busy, onStart, onSend }) {
-  const [phase, setPhase] = useState("idle"), [secs, setSecs] = useState(0), [take, setTake] = useState(null), [wrong, setWrong] = useState("");
-  const box = useRef(null), live = useRef(null), gone = useRef(false), player = usePlayer(), long = least >= 5;
-  useEffect(() => { gone.current = false; return () => { gone.current = true; live.current?.stop(); }; }, []);
-  async function start() {
-    player.stop(); setTake(null); setWrong(""); setSecs(0); setPhase("asking"); onStart?.();
-    try {
-      live.current = await record(most, (seconds, level) => { box.current?.style.setProperty("--level", level.toFixed(2)); setSecs(Math.floor(seconds * 5) / 5); });
-      if (gone.current) return live.current.stop();
-      setPhase("on");
-      const made = await live.current.done;
-      if (gone.current) return;
-      if (made.loud < 0.0015) setWrong(t.mic.quiet); else if (made.seconds < least) setWrong(long ? t.errors.short : t.mic.cut); else setTake(made);
-    } catch (error) { setWrong(error.name === "NotAllowedError" ? t.mic.blocked : error.name === "NotFoundError" ? t.mic.none : t.mic.cut); }
-    live.current = null; box.current?.style.setProperty("--level", "0"); setPhase("idle");
-  }
-  const on = phase === "on", enough = secs >= least, status = busy ? sending : on ? (long && !enough ? (secs < 1 ? t.mic.go : t.mic.soon(Math.ceil(least - secs))) : long ? t.mic.ready : t.mic.go) : phase === "asking" ? t.mic.asking : take ? t.consent.heard : note;
-  return (
-    <div className="mic" ref={box} data-on={on}>
-      <Lamp lit={on} />
-      {long && <div className="time"><div className="bar" style={{ "--at": Math.min(1, (take ? take.seconds : secs) / most), "--least": least / most }} data-enough={enough}><i /></div><b>{Math.floor(take ? take.seconds : secs)}<span> / {most}</span></b></div>}
-      <p role="status">{status}</p>
-      {wrong && <p className="wrong" role="alert">{wrong}</p>}
-      {take && !on ? (
-        <div className="pair">
-          <button className="main" disabled={busy} onClick={() => { player.stop(); onSend(take.blob); }}>{busy ? sending : send}</button>
-          <button disabled={busy} onClick={() => player.play("take", async () => take.blob).catch(() => setWrong(t.errors.play))}><Icon id={player.playing ? "stop" : "play"} />{player.playing ? t.mic.pause : t.mic.play}</button>
-          <button disabled={busy} onClick={start}><Icon id="mic" />{t.mic.again}</button>
-        </div>
-      ) : (
-        <button className="main big" disabled={disabled || phase === "asking" || (on && long && !enough)} onClick={on ? () => live.current?.stop() : start}><Icon id={on ? "stop" : "mic"} />{on ? t.mic.stop : t.mic.start}</button>
-      )}
-    </div>
-  );
-}
 
 export default function Shop({ secret, first }) {
-  const [shop, setShop] = useState(first), [lang, setLang] = useState(first.lang), t = WORDS[lang];
-  const missing = (s) => MOODS.findIndex((m) => !s.voices.includes(m));
-  const [at, setAt] = useState(() => ({ step: !first.consent ? 0 : missing(first) >= 0 ? 1 : 4, clip: Math.max(0, missing(first)) }));
-  const [busy, setBusy] = useState(false), [wrong, setWrong] = useState(null), [note, setNote] = useState("");
-  const [gone, setGone] = useState(first.off && !first.consent), dialog = useRef(null), top = useRef(null), moved = useRef(false);
+  const [lang, setLang] = useState(PLAIN[first.lang] ? first.lang : "en"), t = PLAIN[lang], spoken = PLAIN[first.lang] || first.lang === "ta" ? first.lang : "en";
+  const [now, setNow] = useState(null), [board, setBoard] = useState(null), [screen, setScreen] = useState("today"), [topic, setTopic] = useState("");
+  const [wrong, setWrong] = useState(null), [offline, setOffline] = useState(false), [note, setNote] = useState(null), [busy, setBusy] = useState(false), [tell, setTell] = useState(null), [sound, setSound] = useState(false), [later, setLater] = useState([]), [readying, setReadying] = useState([]);
+  const top = useRef(null), audio = useRef(null), queue = useRef([]), playing = useRef(false), known = useRef(null), poll = useRef(null), telling = useRef(false), language = useRef(lang), me = useRef(first);
+  telling.current = Boolean(tell); language.current = lang;
 
-  // Every answer brings the shop's current state, so the page always shows what the server really has.
-  async function call(path, body, raw) {
+  async function api(path, body, raw) {
+    const form = body instanceof FormData;
     let reply;
-    try { reply = await fetch(`/api/shop${path}`, { method: body === undefined ? "GET" : "POST", headers: { "x-shop-key": secret, ...(!(body instanceof FormData) && body !== undefined && { "content-type": "application/json" }) }, body: body === undefined || body instanceof FormData ? body : JSON.stringify(body) }); }
+    try { reply = await fetch(`/api/shop${path}`, { method: body === undefined ? "GET" : "POST", cache: "no-store", headers: { "x-shop-key": secret, ...(!form && body !== undefined && { "content-type": "application/json" }) }, body: body === undefined || form ? body : JSON.stringify(body) }); }
     catch { throw { code: "offline" }; }
     if (!reply.ok) throw await reply.json().catch(() => ({ code: "sorry" }));
-    if (raw) return reply;
-    const answer = await reply.json();
-    setShop(answer.shop);
-    return answer;
+    return raw ? reply.blob() : reply.json();
   }
-  async function act(job) {
-    setBusy(true); setWrong(null); setNote("");
-    try { return await job(); } catch (error) { setWrong(error.code ? error : { code: "sorry" }); return null; } finally { setBusy(false); }
-  }
-  const form = (blob, more) => { const f = new FormData(); f.set("audio", blob, "clip.wav"); f.set("lang", lang); for (const [k, v] of Object.entries(more ?? {})) f.set(k, v); return f; };
-  function go(step, clip = 0) { setWrong(null); setNote(""); setAt({ step, clip }); moved.current = true; }
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  // After a step, the new heading is where reading starts.
-  useEffect(() => { if (!moved.current) return; window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [at, gone]);
 
-  const { step, clip } = at, mood = MOODS[clip], some = shop.voices.length > 0 || shop.undeleted > 0;
-  const back = step === 1 && clip > 0 ? () => go(1, clip - 1) : step === 2 ? () => go(1, 3) : step > 0 ? () => go(step - 1) : null;
-  const onward = () => (clip < 3 ? go(1, clip + 1) : go(2));
-  const head = { ref: top, tabIndex: -1 };
-  async function drop() {
-    const had = some;
-    const answer = await act(() => call("/forget", {}));
-    dialog.current?.close();
-    if (!answer) return;
-    moved.current = true;
-    if (had) setGone(true); else go(0);
+  // ---- Sound. One player, woken by the first tap, so a phone lets it speak later ----
+  function wake() {
+    if (audio.current) return;
+    audio.current = new Audio(SILENCE); audio.current.play().catch(() => {}); setSound(true);
   }
+  const voice = {
+    stop() { voice.turn.current += 1; const player = audio.current; if (player) { player.pause(); player.onended?.(); } },
+    async say(body) {
+      if (!audio.current) return;
+      const player = audio.current, mine = (voice.turn.current += 1), url = URL.createObjectURL(await api("/say", body, true));
+      if (mine !== voice.turn.current) return URL.revokeObjectURL(url);
+      await new Promise((resolve) => { player.onended = () => { player.onended = null; resolve(); }; player.onerror = resolve; player.src = url; player.play().catch(resolve); });
+      URL.revokeObjectURL(url);
+    },
+    turn: useRef(0),
+  };
+  // New orders are read out one after another, never over a conversation.
+  async function announce() {
+    if (playing.current || !audio.current) return;
+    playing.current = true;
+    while (queue.current.length && !telling.current) await voice.say({ order: queue.current.shift(), lang: spoken }).catch(() => {});
+    playing.current = false;
+  }
+
+  // ---- Today, asked for every two seconds while someone is looking ----
+  function got(next) {
+    setNow(next); setOffline(false);
+    const fresh = next.orders.filter((o) => o.state === "new").map((o) => o.id).reverse();
+    if (known.current) queue.current.push(...fresh.filter((id) => !known.current.has(id)));
+    known.current = new Set([...(known.current ?? []), ...fresh]);
+    announce();
+  }
+  useEffect(() => {
+    let end = false, timer, asking = false;
+    async function ask() {
+      clearTimeout(timer);
+      if (end || asking || document.hidden) return;
+      asking = true;
+      try { const next = await api(`/today?lang=${language.current}`); if (!end) got(next); } catch (error) { if (!end) { if (error.code === "offline") setOffline(true); else if (error.code === "key") setWrong(error); } } finally { asking = false; }
+      timer = setTimeout(ask, EVERY_MS);
+    }
+    poll.current = ask; ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => { end = true; clearTimeout(timer); document.removeEventListener("visibilitychange", ask); };
+  }, []);
+  const look = () => api(`/board?lang=${language.current}`).then(setBoard).catch(setWrong);
+  const again = () => { look(); poll.current?.(); };
+  useEffect(() => { document.documentElement.lang = lang; again(); }, [lang]);
+  useEffect(() => { if (now?.last) look(); }, [now?.last?.id, now?.last?.state]);
+  useEffect(() => { if (!tell) announce(); }, [tell]);
+  // A new offer is recorded while this page is open.
+  const making = now?.last?.making, left = making ? making.total - making.ready - making.failed : 0, joining = now?.joining, work = left > 0 || (joining ? joining.total - joining.ready - joining.failed > 0 : false);
+  useEffect(() => {
+    if (!work) return;
+    let end = false;
+    (async () => { while (!end) { let rest = 500; try { if ((await api("/make", {})).stopped) rest = 30_000; } catch { rest = 5000; } await new Promise((r) => setTimeout(r, rest)); } })();
+    return () => { end = true; };
+  }, [work]);
+
+  // ---- Moving about: every screen is a step in the phone's own history, so its back button works ----
+  const put = (to) => { setScreen(to); setWrong(null); setNote(null); setTell(null); window.scrollTo(0, 0); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); };
+  const go = (to) => { if (to === screen) return put(to); if (to === "today" && history.state?.screen) return history.back(); history[screen === "today" ? "pushState" : "replaceState"]({ ...history.state, screen: to }, ""); put(to); };
+  useEffect(() => {
+    if (history.state?.screen) setScreen(history.state.screen);
+    const pop = ({ state }) => put(state?.screen ?? "today");
+    addEventListener("popstate", pop);
+    return () => removeEventListener("popstate", pop);
+  }, []);
+
+  // A button on a plain screen. The server checks it the same way it checks a spoken change.
+  async function change(what) {
+    wake(); setBusy(true); setWrong(null); setNote(null);
+    try {
+      const answer = await api("/change", { change: what, lang });
+      if (answer.step === "confirm") setTell(answer); else setNote(answer);
+      await look(); poll.current?.();
+      return answer.step === "done";
+    } catch (error) { setWrong(error); return false; } finally { setBusy(false); }
+  }
+  async function undo() { setBusy(true); setNote(null); try { setNote(await api("/undo", { lang, id: now.last.id })); await look(); poll.current?.(); } catch (error) { setWrong(error); } finally { setBusy(false); } }
+  async function ready(id) {
+    setReadying((was) => [...was, id]);
+    try { got(await api("/ready", { id, lang })); } catch (error) { setWrong(error); } finally { setReadying((was) => was.filter((x) => x !== id)); }
+  }
+  const speak = () => { wake(); setTell({}); };
+  const product = (id) => { const p = board?.items.find((x) => x.id === id); return p?.name[lang] ?? p?.name.en ?? id; };
+  const waiting = now?.orders.filter((o) => o.state === "new") ?? [], done = now?.orders.filter((o) => o.state !== "new") ?? [], last = now?.last;
+  const lines = board?.plan && describe({ ...board.plan, lang }).filter((p) => p.part !== "money" || board.daily !== null).map((p) => p.text).join(" "), wish = now?.wants.find((w) => t.topics[w.topic] && !later.includes(w.topic));
+  const Making = last && (
+    <div className="change" data-state={last.state}>
+      <p><b>{last.text}</b></p>
+      <p role="status">{last.state === "asked" ? t.asked(last.brand) : last.state === "refused" ? t.refused(last.brand) : last.state === "drafted" || last.kind === "product" ? t.drafted : making?.total ? (left > 0 ? t.making(making.ready, making.total) : making.failed ? t.failed : t.live) : null}</p>
+      {making?.total > 0 && left > 0 && <div className="bar" data-enough="true" style={{ "--at": (making.ready + making.failed) / making.total }}><i /></div>}
+      <div className="act">{last.state === "done" && last.kind !== "product" && <button disabled={busy} onClick={undo}><Icon id="undo" />{t.undo}</button>}{making?.failed > 0 && left < 1 && <button disabled={busy} onClick={() => api("/make", { retry: true }).then(() => poll.current?.()).catch(setWrong)}>{t.retry}</button>}</div>
+    </div>
+  );
+  const parts = { t, lang, board, busy, change, api, go, setWrong }, Part = { sell: Sell, offers: Offers, hours: Hours, neighbours: Neighbours, limit: Limit, languages: Languages, bring: Bring, add: Add }[screen];
+  const title = screen === "today" ? null : screen === "voice" ? null : screen === "add" ? t.add_.title : t[screen].title;
 
   return (
-    <main className="keeper" lang={lang}>
+    <main className="keeper" lang={lang} data-screen={screen}>
       <header>
-        <p className="sign">{shop.name[lang]}</p>
-        <div className="langs" role="group" aria-label={t.language}>{Object.entries(LANGUAGES).map(([id, name]) => <button key={id} lang={id} aria-pressed={id === lang} onClick={() => setLang(id)}>{name}</button>)}</div>
+        <p className="sign">{first.name[lang] ?? first.name.en}</p>
+        <div className="langs" role="group" aria-label={t.page}>{Object.entries(LANGUAGES).map(([id, name]) => <button key={id} lang={id} aria-pressed={id === lang} onClick={() => setLang(id)}>{name}</button>)}</div>
       </header>
+      {screen !== "today" && <button className="back home" onClick={() => go("today")}><Icon id="back" />{t.back}</button>}
 
-      {gone ? (
-        <section className="step">
-          <h1 {...head}>{shop.undeleted ? t.drop.offTitle : t.drop.gone}</h1>
-          <p>{shop.undeleted ? t.drop.offText : shop.off ? t.drop.goneText : t.drop.backDone}</p>
-          {shop.undeleted > 0 && <div className="alarm" role="alert"><p>{t.drop.left(shop.undeleted)}</p><button disabled={busy} onClick={() => act(() => call("/forget", { retry: true }))}>{busy ? t.drop.doing : t.drop.retry}</button></div>}
-          <div className="pair">
-            {shop.off && <button className="main" disabled={busy} onClick={() => act(() => call("/back", {}))}>{t.drop.back}</button>}
-            <button disabled={busy} onClick={() => { setGone(false); go(0); }}>{t.drop.again}</button>
-          </div>
+      {screen === "voice" ? <Voice secret={secret} first={me.current} keep={(s) => { me.current = s; }} lang={lang} /> : (
+        <section className="step" key={screen}>
+          {title && <h1 ref={top} tabIndex={-1}>{title}</h1>}
+          {offline && <p className="wrong" role="alert">{t.errors.offline}</p>}
+          {wrong && <p className="wrong" role="alert">{t.errors[wrong.code] ?? t.errors.sorry}</p>}
+          {note && <p className="have" role="status"><Icon id="tick" />{note.text}</p>}
+          {screen === "today" ? (
+            <>
+              <h1 ref={top} tabIndex={-1} className={waiting.length ? "" : "calm"}>{waiting.length ? t.waiting(waiting.length) : now ? t.none : t.today}</h1>
+              {now && now.state !== "live" && <p className="alarm">{t.wait}</p>}
+              {now?.state === "live" && now.off && <div className="alarm"><p>{t.off}</p><button disabled={busy} onClick={() => api("/back", {}).then(again).catch(setWrong)}>{t.putBack}</button></div>}
+              {joining && <div className="change"><p role="status">{t.first(joining.ready, joining.total)}</p><div className="bar" data-enough="true" style={{ "--at": (joining.ready + joining.failed) / joining.total }}><i /></div>{!work && <button disabled={busy} onClick={() => api("/make", { retry: true }).then(() => poll.current?.()).catch(setWrong)}>{t.retry}</button>}</div>}
+              {now?.closed && <div className="alarm"><p>{t.closed}</p><button disabled={busy} onClick={() => change({ change: "open" })}>{t.open}</button></div>}
+              {!sound && <button className="hearing" onClick={wake}><Icon id="sound" /><span>{t.sound}</span></button>}
+              <ul className="orders" aria-live="polite">{waiting.map((o) => (
+                <li key={o.id}>
+                  <Goods id={o.icon} size={72} />
+                  <div><b>{o.n} × {o.name[lang] ?? o.name.en}</b><span>₹{o.price * o.n} · {ago(t, o.made, now.now)}</span>{o.via && <span className="via">{t.from(o.via[lang] ?? o.via.en)}</span>}</div>
+                  <button className="main big" disabled={readying.includes(o.id)} onClick={() => ready(o.id)}><Icon id="tick" />{t.ready}</button>
+                </li>
+              ))}</ul>
+              {now && !waiting.length && !done.length && <p className="soft">{t.noneMore}</p>}
+              {last && Making}
+              {wish && <div className="wish"><p>{t.wants(wish.n, t.topics[wish.topic])}</p><div className="two"><button className="main" onClick={() => { setTopic(wish.topic); go("add"); }}>{t.add}</button><button onClick={() => setLater([...later, wish.topic])}>{t.notNow}</button></div></div>}
+              {now?.free > 0 && <p className="free"><b>{t.free(now.free)}</b> <span>{t.freeWhy}</span></p>}
+              {done.length > 0 && <ul className="done">{done.slice(0, 5).map((o) => <li key={o.id}><Icon id="tick" /><span>{o.n} × {o.name[lang] ?? o.name.en}</span><em>{t.isReady}</em></li>)}</ul>}
+              <nav className="menu" aria-label={t.more}>
+                <h2>{t.more}</h2>
+                {lines && <p className="soft">{lines}</p>}
+                <div>{SCREENS.map((id) => <button key={id} onClick={() => go(id)}><Icon id={id} />{t.screens[id]}</button>)}</div>
+              </nav>
+            </>
+          ) : Part && (board || ["bring", "add"].includes(screen)) ? <Part {...parts} topic={topic} done={() => { setTopic(""); go("today"); }} /> : <p role="status">{t.thinking}</p>}
+          {screen !== "today" && t.hint[screen] && <p className="soft hint">{t.or}: “{t.hint[screen]}”</p>}
         </section>
-      ) : (
-        <>
-          <nav className="where" aria-label={t.step(step + 1, 5, t.steps[step])}>
-            {back ? <button className="back" onClick={back} disabled={busy}><Icon id="back" />{t.back}</button> : <span />}
-            <p>{t.step(step + 1, 5, t.steps[step])}</p>
-            <div className="bars" aria-hidden="true">{t.steps.map((name, i) => <i key={name} style={{ "--full": i < step ? 1 : i > step ? 0 : i === 1 ? (clip + 1) / 5 : 0.5 }} />)}</div>
-          </nav>
-          <section className="step" key={`${step}-${clip}`}>
-            {step === 0 && <Consent {...{ t, head, busy, shop }} send={(blob, more) => act(async () => { const s = (await call("/consent", form(blob, more))).shop; go(1, Math.max(0, missing(s))); })} on={() => go(1, Math.max(0, missing(shop)))} start={() => setWrong(null)} />}
-            {step === 1 && (
-              <>
-                <h1 {...head}>{t.clips[mood][0]}<small>{t.clips.count(clip + 1)}</small></h1>
-                <p className="scene">{t.clips[mood][1]}</p>
-                <p className="soft">{t.clips.how}</p>
-                {shop.voices.includes(mood) && <div className="have"><Icon id="tick" /><p>{t.clips.have}</p><button disabled={busy} onClick={onward}>{t.clips.keep}</button></div>}
-                <Mic key={mood} t={t} least={10} most={15} send={t.clips.use} sending={t.clips.making} busy={busy} onStart={() => setWrong(null)} onSend={(blob) => act(async () => { await call("/clip", form(blob, { mood })); onward(); })} />
-                {!shop.voices.includes(mood) && <button className="quiet" disabled={busy} onClick={onward}>{t.later}</button>}
-              </>
-            )}
-            {step === 2 && <Talk {...{ t, head, busy, shop, act, call, form }} on={() => go(3)} start={() => setWrong(null)} />}
-            {step === 3 && <Hear {...{ t, head, shop, lang, call, setWrong }} on={() => go(4)} />}
-            {step === 4 && <Use {...{ t, head, busy, shop, act, call, note }} back={async () => { if (await act(() => call("/back", {}))) setNote(t.drop.backDone); }} />}
-            {wrong && <p className="wrong" role="alert">{whyNot(t.errors, wrong)}</p>}
-          </section>
-        </>
       )}
-
-      <footer>
-        {!gone && (some || shop.consent) && <button className="drop" disabled={busy} onClick={() => dialog.current.showModal()}>{some ? t.drop.button : t.drop.takeBack}</button>}
-        <p>{t.invented(shop.name[lang])}</p>
-      </footer>
-      <dialog ref={dialog} aria-labelledby="drop-title" onCancel={(event) => busy && event.preventDefault()}>
-        <h2 id="drop-title">{some ? t.drop.title : t.drop.takeBack}</h2>
-        <p>{some ? t.drop.what : t.drop.whatNone}</p>
-        {wrong && <p className="wrong" role="alert">{whyNot(t.errors, wrong)}</p>}
-        <div className="pair"><button className="danger" disabled={busy} onClick={drop}>{busy ? t.drop.doing : some ? t.drop.yes : t.drop.yesNone}</button><button disabled={busy} autoFocus onClick={() => dialog.current.close()}>{t.drop.no}</button></div>
-      </dialog>
+      {!["voice", "add"].includes(screen) && <div className="ask"><button className="main" onClick={speak}><Icon id="mic" />{t.tell}</button></div>}
+      {tell && <Tell {...{ t, lang, api, voice }} start={tell.step ? tell : null} names={product} making={Making} live={making?.total > 0 && left < 1 && !making.failed} onShow={(to) => (to === "orders" ? put("today") : go(to))} onClose={() => { voice.stop(); setTell(null); }} onDone={again} />}
+      {screen === "today" && <footer><p>{t.sample}</p></footer>}
     </main>
   );
 }
-
-const Tick = ({ checked, onChange, children }) => <label className="tick"><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /><span><Icon id="tick" /></span>{children}</label>;
-
-function Consent({ t, head, busy, shop, send, on, start }) {
-  const [own, setOwn] = useState(shop.consent), [read, setRead] = useState(shop.consent), both = own && read;
-  return (
-    <>
-      <h1 {...head}>{t.consent.title}</h1>
-      <dl>{t.consent.parts.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
-      {shop.consent ? <button className="main big" onClick={on}>{t.next}</button> : (
-        <>
-          <Tick checked={own} onChange={setOwn}>{t.consent.own}</Tick>
-          <Tick checked={read} onChange={setRead}>{t.consent.read}</Tick>
-          <h2>{t.consent.aloud}</h2>
-          <Mic t={t} least={0.5} most={6} disabled={!both} note={both ? t.consent.say : t.consent.first} send={t.consent.send} sending={t.consent.sending} busy={busy} onStart={start} onSend={(blob) => (both ? send(blob, { own: "yes", read: "yes" }) : null)} />
-        </>
-      )}
-    </>
-  );
-}
-
-function Talk({ t, head, busy, shop, act, call, form, on, start }) {
-  const [found, setFound] = useState(null), [off, setOff] = useState(new Set());
-  const known = shop.words.map((word) => ({ word })), list = [...known, ...(found ?? []).filter((f) => !shop.words.includes(f.word))];
-  const flip = (word) => setOff((was) => { const now = new Set(was); if (!now.delete(word)) now.add(word); return now; });
-  const save = () => act(async () => { await call("/words", { words: list.filter((w) => !off.has(w.word)) }); on(); });
-  const words = <div className="words">{list.map(({ word }) => <Tick key={word} checked={!off.has(word)} onChange={() => flip(word)}>{word}</Tick>)}</div>;
-  if (found) return (
-    <>
-      <h1 {...head}>{t.talk.found}</h1>
-      <p>{found.length ? t.talk.choose : t.talk.none}</p>
-      {words}
-      <p className="soft">{t.talk.gone}</p>
-      <div className="pair"><button className="main" disabled={busy} onClick={save}>{list.length ? t.talk.save : t.next}</button><button disabled={busy} onClick={() => setFound(null)}><Icon id="mic" />{t.mic.again}</button></div>
-    </>
-  );
-  return (
-    <>
-      <h1 {...head}>{t.talk.title}</h1>
-      <p className="scene">{t.talk.how}</p>
-      <Mic t={t} least={10} most={60} send={t.talk.send} sending={t.talk.sending} busy={busy} onStart={start} onSend={(blob) => act(async () => setFound((await call("/talk", form(blob))).words))} />
-      <button className="quiet" disabled={busy} onClick={on}>{t.later}</button>
-    </>
-  );
-}
-
-function Hear({ t, head, shop, lang, call, setWrong, on }) {
-  const [say, setSay] = useState(lang), [seen, setSeen] = useState({}), player = usePlayer(), cache = useRef({});
-  function hear(mood, who) {
-    const id = `${say}-${mood}-${who}`;
-    setWrong(null);
-    player.play(id, async () => {
-      if (cache.current[id]) return cache.current[id];
-      const reply = await call(`/hear?mood=${mood}&lang=${say}&who=${who}`, undefined, true);
-      setSeen((was) => ({ ...was, [id]: { ok: reply.headers.get("x-check") === "ok", text: decodeURIComponent(reply.headers.get("x-text")) } }));
-      return (cache.current[id] = await reply.blob());
-    }).catch((error) => setWrong(error.code && typeof error.code === "string" ? error : { code: "play" }));
-  }
-  return (
-    <>
-      <h1 {...head}>{t.hear.title}</h1>
-      <p className="soft">{t.hear.how}</p>
-      <div className="langs" role="group" aria-label={t.hear.in}>{Object.entries(LANGUAGES).map(([id, name]) => <button key={id} lang={id} aria-pressed={id === say} onClick={() => { player.stop(); setSay(id); }}>{name}</button>)}</div>
-      <ul className="moods">{MOODS.map((mood) => {
-        const mine = seen[`${say}-${mood}-mine`], text = (mine ?? seen[`${say}-${mood}-usual`])?.text;
-        return (
-          <li key={mood}>
-            <h2>{t.hear.moods[mood]}</h2>
-            <div>{["mine", "usual"].map((who) => {
-              const id = `${say}-${mood}-${who}`, now = player.playing?.id === id, none = who === "mine" && !shop.voices.includes(mood);
-              return <button key={who} disabled={none} aria-pressed={now} aria-label={`${t.hear.moods[mood]}: ${none ? t.hear.missing : t.hear[who]}`} onClick={() => hear(mood, who)}>{!none && <Icon id={now ? "stop" : "play"} />}{now && player.playing.waiting ? t.hear.wait : none ? t.hear.missing : t.hear[who]}</button>;
-            })}</div>
-            {text && <p lang={say}>{text}</p>}
-            {mine && !mine.ok && <p className="caution">{t.hear.failed}</p>}
-          </li>
-        );
-      })}</ul>
-      <button className="main big" onClick={on}>{t.next}</button>
-    </>
-  );
-}
-
-function Use({ t, head, busy, shop, act, call, note, back }) {
-  const { total, ready, failed } = shop.recorded, left = total - ready - failed, [stopped, setStopped] = useState(false), asked = useRef(call);
-  asked.current = call;
-  // Nothing records in the background: while this page is open it keeps asking for a few more seconds of work.
-  useEffect(() => {
-    if (!shop.own || shop.off || left < 1) return;
-    let end = false;
-    (async () => {
-      while (!end) {
-        try { const answer = await asked.current("/work", {}); if (end) return; setStopped(answer.stopped); await new Promise((r) => setTimeout(r, answer.stopped ? 30_000 : 1000)); }
-        catch { await new Promise((r) => setTimeout(r, 5000)); }
-      }
-    })();
-    return () => { end = true; };
-  }, [shop.own, shop.off, left < 1]);
-  return (
-    <>
-      <h1 {...head}>{t.use.title}</h1>
-      {shop.off && <div className="alarm"><p>{t.use.adsOff}</p><button disabled={busy} onClick={back}>{t.drop.back}</button></div>}
-      {note && <p className="have" role="status"><Icon id="tick" />{note}</p>}
-      <button className="switch" role="switch" aria-checked={shop.own} disabled={busy || !shop.voices.length} onClick={() => act(() => call("/own", { on: !shop.own }))}><i /><span>{!shop.voices.length ? t.errors.noVoice : shop.own ? t.use.on : t.use.off}</span></button>
-      <p className="soft">{t.use.what}{shop.voices.length < 4 && ` ${t.use.missing}`}</p>
-      {shop.own && total > 0 && (
-        <div className="progress">
-          <p role="status">{left ? t.use.done(ready, total) : failed ? t.use.done(ready, total) : t.use.all}</p>
-          <div className="bar" data-enough="true" style={{ "--at": (ready + failed) / total }}><i /></div>
-          {failed > 0 && <p>{t.use.failed(failed)}</p>}
-          {left > 0 && <p className="soft">{stopped ? t.use.stopped : t.use.wait}</p>}
-        </div>
-      )}
-    </>
-  );
-}
+const ago = (t, made, now) => { const n = Math.floor((now - made) / 60_000); return n < 1 ? t.now : t.ago(n); };
