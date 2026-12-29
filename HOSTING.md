@@ -1,11 +1,12 @@
 # Putting Bhaava online (Vercel + Turso)
 
-Checked against the Vercel and Turso docs on 29 December 2026. Nothing here has been created or deployed yet. Only names of settings are written here, never their values.
+Checked against the Vercel and Turso docs on 29 December 2026. The site is online at https://bhaava-six.vercel.app. Only names of settings are written here, never their values.
 
 ## 1. Two accounts
 1. **Turso** (the database). Install and sign up; it opens the browser:
    ```
-   brew tap libsql/sqld                       # Homebrew asks for this first
+   brew trust --formula libsql/sqld/sqld      # Homebrew asks for these two first
+   brew trust --formula tursodatabase/tap/turso
    brew install tursodatabase/tap/turso
    turso auth signup
    ```
