@@ -35,7 +35,7 @@ export default function Tell({ t, lang, api, voice, start, text: tapped, names, 
     const mine = ++turn.current, mic = (hold.current = {});
     setWrong(null); if (!itself) setPhase("listening");
     try {
-      const sound = await listen(answer?.step === "confirm" ? ANSWER_S : TALK_S, level, Object.assign(mic, { itself }));
+      const sound = await listen(answer?.step === "confirm" ? ANSWER_S : TALK_S, level, Object.assign(mic, { itself })).catch((error) => { throw ["NotAllowedError", "NotFoundError"].includes(error?.name) || error?.code ? error : { code: "nomic" }; });
       if (mine !== turn.current || gone.current) return;
       if (!sound) { setPhase(answer ? "answer" : "idle"); return itself ? undefined : setWrong("silent"); }
       await send({ audio: sound }, answer);
@@ -48,7 +48,8 @@ export default function Tell({ t, lang, api, voice, start, text: tapped, names, 
     if (answer?.before && ["again", "confirm"].includes(answer.step)) form.set("before", answer.before);
     if (answer?.token) form.set("token", answer.token);
     setPhase("thinking"); setWrong(null);
-    try { const next = await api("/tell", form); if (mine === turn.current) await take(next.heard === "" ? { ...(answer ?? {}), ...next, quiet: true, ...(answer?.token && { step: "confirm" }) } : next); }
+    try { const ask = () => api("/tell", form), next = await ask().catch((error) => { if (!["sorry", "slow"].includes(error?.code ?? "sorry") || mine !== turn.current) throw error; return ask(); }); // hearing it again changes nothing, so one stumble is tried again
+      if (mine === turn.current) await take(next.heard === "" ? { ...(answer ?? {}), ...next, quiet: true, ...(answer?.token && { step: "confirm" }) } : next); }
     catch (error) { if (mine === turn.current && !gone.current) { setPhase(answer ? "answer" : "idle"); setWrong(said(error)); } }
   }
   async function yes(token) {
